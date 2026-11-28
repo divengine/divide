@@ -1537,6 +1537,8 @@ async def function_mock_simulation(rec_dir: Path) -> Recorder:
         await rec.until(lambda: dialog(MessageBox) is not None)
         await rec.snap(3.2)
         await pilot.press("a" if wiki_shots.LANGUAGE == "en" else "p")
+        rec.caption(tr("One real run; its summary: the Function's output, exit code, lines",
+                       "Una ejecución real; su resumen: salida de la Function, código, líneas"))
         await rec.box()
         await rec.until(lambda: isinstance(app.active_window(), FunctionPlaybackWindow))
         rec.caption(tr("Its lines, replayed in its code: the locals and the context before each one",
