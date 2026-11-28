@@ -66,7 +66,11 @@ jobs:
         shell: bash
         env:
           DIVIDE_DIV_PHP: ${{ github.workspace }}/examples/shop/vendor/autoload.php
-        run: MCP_TS_SDK="$RUNNER_TEMP/mcp-ts" python -m pytest -q -p no:cacheprovider -rs
+        # A job that hangs until timeout-minutes names where it hung (#30):
+        # -v prints each test's name before it runs, and faulthandler_timeout makes a test
+        # still running after 5 minutes dump every thread's traceback to the log and go on
+        # (it neither fails nor stops the test)
+        run: MCP_TS_SDK="$RUNNER_TEMP/mcp-ts" python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300
 
   release-note:
     name: A new version has its note
