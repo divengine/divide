@@ -263,3 +263,5 @@ multi-root workspaces, collaborative editing, a plug-in marketplace.
 Quality ranges are detailed in the [supplementary specification](supplementary-specification.md):
 responsiveness while typing, modest memory use, and behaviour that is the
 same in every terminal.
+
+<!-- throwaway line to try the documentation-only path of #44; this PR is never merged -->
