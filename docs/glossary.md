@@ -51,3 +51,5 @@
 | **Dialector** | Tools > Dialector: the assistant that builds and validates Div dialects (a port of divengine/dialector). |
 | **Messages window** | Turbo Pascal's list of errors and warnings. Enter goes to the place. |
 | **Wiki shots** | The screenshots of the manual, produced by `tools/wiki_shots.py` from a running divide. |
+
+<!-- throwaway: a head that does not contain its base (#44); never merged -->
