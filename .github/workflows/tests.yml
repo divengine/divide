@@ -1,4 +1,5 @@
 name: tests
+# throwaway comment to try ci-guard on a change under .github/ (#44); never merged
 
 on:
   push:
