@@ -15,9 +15,46 @@ concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
+# The policy (.github/scripts/ci_policy.py, #44): a pull request that changes only docs/**
+# gets the documentation checks and not the test matrix; anything else gets the full
+# matrix. ci-ok, which always runs, is the one check to require: it passes only on the
+# explicit results every job that applies gave.
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+      fast_forward: ${{ steps.classify.outputs.fast_forward }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the base, the head and GitHub's merge commit (the tree tested)
+
+      - name: Documentation only? (the whole pull request; any doubt is code)
+        id: classify
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/ci_policy.py classify --base "$BASE" --head "$HEAD_SHA" --tested "$GITHUB_SHA"
+
+  docs:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Links, anchors, UTF-8 and code fences in docs/ (offline)
+        run: python3 .github/scripts/ci_policy.py docs .
+
   tests:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -89,3 +126,17 @@ jobs:
           else
             echo "divide $version, with its note: merged into main, it is released."
           fi
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [changes, docs, tests, release-note]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every check that applies passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          EVENT: ${{ github.event_name }}
+        run: python3 .github/scripts/ci_policy.py gate
