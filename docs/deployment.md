@@ -9,11 +9,12 @@
 | A terminal with 16+ colours | display | truecolour preferred; any font with CP437 box characters |
 | PHP 8 CLI | render, checks of PHP, scripts, web server | `php` on `PATH` |
 | Div 6.x | render, include resolution, dialects, trace, translate | a Composer `vendor/autoload.php` in the project, or a `div.php`; Options > Div engine |
-| Xdebug 3 | debugger, debugging web requests | a `xdebug.so` path in Options > Xdebug if it is not loaded by PHP |
+| Xdebug 3 | debugger, debugging web requests, the Mock Simulation's line trace | a `xdebug.so` path in Options > Xdebug if it is not loaded by PHP; without it a Mock Simulation can run without the line trace |
 | phpactor or intelephense | PHP completion, hover, definitions | optional; Options > Language servers |
 | git | the Git menu, the project window's marks, the editor's margin; Go to file and Find in files respect `.gitignore` | optional; without it, no Git menu and a folder walk |
 | gh, tea | Git > Pull requests and issues (GitHub; Gitea, Forgejo, Codeberg) | optional; signed in with `gh auth login` / `tea login add` |
-| Runner 0.2+ | Ctrl+F9 on a Runner Flow | optional; `composer require divengine/runner` in the project (`vendor/divengine/runner/bin/run.php`) |
+| Runner 0.2+ (0.3+ to simulate a Flow) | Ctrl+F9 on a Runner Flow, Test Function; Flow Simulation (Shift+F9) needs 0.3.0 or newer | optional; `composer require divengine/runner` in the project (`vendor/divengine/runner/bin/run.php`) |
+| PHP 8.1+ | Function Mock Simulation | runs the Function's real PHP with its declared dependencies doubled: not a sandbox; Runner is not needed for it |
 | Composer | Tools > Composer packages | optional; `$DIVIDE_COMPOSER`, Options, a `composer.phar` in the project or `composer` on `PATH` |
 
 ## 2. Installation
@@ -90,6 +91,10 @@ hand is possible while divide is closed.
 | `recent` | opening a folder or a file | `folders` and `files` opened lately, newest first, 12 each (the Welcome window; Del forgets one) |
 | `composer` | Tools > Composer packages | the Composer to run, when it is not found by itself |
 | `git_diff_side_by_side` | S in a diff | the diffs side by side instead of unified |
+| `function_tests` | Test Function | per Function: the last context, expected return and expected keys typed (scenarios saved by name are in the project) |
+| `simulations` | Simulate Flow (Shift+F9) | per Flow: the initial context, the doubles file and whether Runner's messages are shown |
+| `function_simulation_trust` | the first Mock Simulation in a project | the projects the user allowed Mock Simulation in, with the date; never in the project |
+| `function_simulations` | Mock Simulation | per Function: the last scenario's name and the line trace and tripwire options; never a context or a double |
 
 The Div setup is not in this file: it is the project's `.div/setup.json` and
 the user's `~/.div/setup.json` (`$DIV_HOME` moves that folder), with the
@@ -101,6 +106,22 @@ too, one per Flow under `.div/runner/` (`flows/order.yml` ->
 `.div/runner/flows/order.yml.context.json`); divide writes a `.gitignore`
 there, so these checkpoints stay out of Git. The Run Flow dialog takes any
 other file.
+
+What the Flow and Function features keep in the project, under `.div/`:
+
+| Path | What | Kept out of Git by divide |
+|---|---|---|
+| `.div/runner.json` | where the project's Runner Functions are (function root, Module folders); optional | no |
+| `.div/function-tests/` | Test Function scenarios, saved only when asked | no |
+| `.div/simulations/` | Flow Simulation doubles files, the team's, meant to be versioned | no |
+| `.div/simulation/` | Flow Simulation sessions: the Flow's YAML snapshot, doubles, context, Runner's session and traces (the last 20, at most 64 MiB) | yes, a `.gitignore` there |
+| `.div/function-simulations/` | Mock Simulation scenarios, meant to be versioned | no |
+| `.div/function-simulation/` | traced Mock Simulation runs, with the same retention as Flow Simulation sessions | yes, a `.gitignore` there |
+
+A Flow Simulation runs Runner's own simulation, where no Function code runs. A
+Mock Simulation runs one Function's real PHP, with only its declared
+dependencies doubled: it is not a sandbox and not side-effect-free. Neither
+reads or writes `.div/runner/`.
 
 Environment variables:
 
