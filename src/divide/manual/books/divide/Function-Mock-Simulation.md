@@ -16,6 +16,8 @@ It is not the [[Flow Simulation]]. Each way divide runs a Function does somethin
 
 A Mock Simulation never reads or writes a Flow's saved context (`.div/runner/`) or a Flow simulation (`.div/simulation/`), and the Flow board never shows PHP lines.
 
+![The Mock Simulation window on a demonstration Function, checkout, at 120 columns: line 13 marked in the read-only file; on the right the warning that real PHP ran and that it is not a sandbox, the pin, what the lines before changed, the locals, the context so far, the two double calls, the logger and what it returned](images/function-mock-simulation.png)
+
 ## What you need
 
 - **PHP 8.1** or newer on the `PATH`.
@@ -41,6 +43,8 @@ Unsaved PHP files are saved first: PHP runs what is on disk.
 
 The **Mock Simulation** dialog holds a scenario. Its banner always says that real PHP runs, that it is not a sandbox and that it is not a Flow simulation.
 
+![The Mock Simulation dialog of checkout: pinned to the file's version, the MOCK SIMULATION banner (real PHP runs, not a sandbox, not a Flow simulation), the context, the doubles the scan found answering null, the limits and the options](images/function-mock-simulation-dialog.png)
+
 - **The first line**: the Function's file and its **pin** (below).
 - **Scenario**: a name. **Save** writes the scenario in the project, in `.div/function-simulations/<module>/<name>.<scenario>.json` (`_root` for a Function with no Module), for the team in Git. **Down** offers the saved ones, and choosing one fills the dialog. Your own settings remember only the options and the name of the scenario last used for each Function, and only after the project's opt-in: never its context or its doubles, which stay in the scenario's file.
 - **Context**: a JSON object, the context the Function gets, by reference. Keys starting with `_` belong to Runner and are refused.
@@ -56,6 +60,8 @@ The **Mock Simulation** dialog holds a scenario. Its banner always says that rea
 **The doubles are filled in for you.** divide reads the Function's file (it does not run it) and finds what it asks its context for: `$context['_importer']('name', 'module')` and `$context['key']->method(`, also through a variable they were assigned to. Each one it finds gets a placeholder that answers `null`, and the line under the fields names the placeholders until you change them. **Simulate** and **Save** ask before a placeholder answers `null`: **Keep null** when `null` is the answer you mean (it is a valid one), or **Back** to give it a value. A `null` in a saved scenario is what was saved, and is not asked about again. An import whose name is computed when it runs cannot be known: the line says where it is.
 
 `unknown` is always `fail`: **a dependency with no double is never the real one**. The simulation throws when the Function asks for it.
+
+![Simulate with doubles from the scan still answering null: billing:tax and mailer->send, Keep null and simulate or Back](images/function-mock-simulation-null.png)
 
 ### A scenario is refused before anything runs
 
@@ -76,9 +82,13 @@ A scenario is **pinned** when it holds the sha256 of the Function's file. Then t
 
 A pin says that the file is the one the scenario was written for. It says nothing about safety: a pinned Mock Simulation still runs real PHP.
 
+![A saved scenario whose file changed since its pin: STALE, nothing runs until Re-pin](images/function-mock-simulation-stale.png)
+
 ### The first time in a project
 
 The first Mock Simulation in a project asks you to allow it, after saying what it runs. Your answer is kept in your own settings, not in the project.
+
+![The first Mock Simulation in a project: what it runs for real, that it is not a sandbox and not side-effect-free, Allow in this project or Cancel](images/function-mock-simulation-opt-in.png)
 
 ## Simulate
 
@@ -98,7 +108,11 @@ The **Mock Simulation** window opens at the first line. The Function's file is o
 - **Double calls**, **Logger** and **Output**: what the doubles answered, in order, what was logged and what the Function printed;
 - the result: what it returned and its type, or the exception or error with its place (a missing double says so), and each expectation, `[OK]` or `[!!]`.
 
+![The playback at the last line, event 13 of 13: the locals and the context before it runs, the two double calls in order, the logger and the result, "notified" (string)](images/function-mock-simulation-result.png)
+
 Moving only moves a cursor: **nothing runs again**, and no file changes.
+
+![The same playback at 80 columns: the code above and the panel below it](images/function-mock-simulation-80.png)
 
 | Key | Action |
 |---|---|

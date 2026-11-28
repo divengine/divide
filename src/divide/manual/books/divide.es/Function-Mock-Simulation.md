@@ -16,6 +16,8 @@ No es la [[Simulación de Flows|Flow Simulation]]. Cada forma en que divide ejec
 
 Una Mock Simulation nunca lee ni escribe el contexto guardado de un Flow (`.div/runner/`) ni una simulación de Flow (`.div/simulation/`), y el tablero del Flow nunca muestra líneas PHP.
 
+![La ventana Mock Simulation de una Function de demostración, checkout, a 120 columnas: la línea 13 marcada en el archivo de solo lectura; a la derecha el aviso de que se ejecutó PHP real y de que no es un sandbox, la fijación, lo que cambiaron las líneas anteriores, las variables locales, el contexto hasta aquí, las dos llamadas a dobles, el logger y lo que devolvió](images/function-mock-simulation.png)
+
 ## Qué necesitas
 
 - **PHP 8.1** o posterior en el `PATH`.
@@ -41,6 +43,8 @@ Los archivos PHP sin guardar se guardan antes: PHP ejecuta lo que hay en disco.
 
 El diálogo **Mock Simulation** contiene un escenario. Su aviso siempre dice que se ejecuta PHP real, que no es un sandbox y que no es una simulación de Flow.
 
+![El diálogo Mock Simulation de checkout: fijado a la versión del archivo, el aviso MOCK SIMULATION (se ejecuta PHP real, no es un sandbox, no es una simulación de Flow), el contexto, los dobles que encontró el análisis respondiendo null, los límites y las opciones](images/function-mock-simulation-dialog.png)
+
 - **La primera línea**: el archivo de la Function y su **fijación** (abajo).
 - **Escenario**: un nombre. **Guardar** escribe el escenario en el proyecto, en `.div/function-simulations/<module>/<nombre>.<escenario>.json` (`_root` para una Function sin Module), para el equipo en Git. **Abajo** ofrece los guardados, y elegir uno llena el diálogo. Tus propios ajustes recuerdan solo las opciones y el nombre del último escenario usado de cada Function, y solo después del permiso del proyecto: nunca su contexto ni sus dobles, que quedan en el archivo del escenario.
 - **Contexto**: un objeto JSON, el contexto que recibe la Function, por referencia. Las claves que empiezan por `_` son de Runner y se rechazan.
@@ -56,6 +60,8 @@ El diálogo **Mock Simulation** contiene un escenario. Su aviso siempre dice que
 **Los dobles se rellenan solos.** divide lee el archivo de la Function (no lo ejecuta) y encuentra lo que pide a su contexto: `$context['_importer']('nombre', 'module')` y `$context['clave']->método(`, también a través de una variable a la que se asignaron. Cada uno que encuentra recibe un marcador que responde `null`, y la línea bajo los campos nombra los marcadores hasta que los cambies. **Simular** y **Guardar** preguntan antes de que un marcador responda `null`: **Mantener null** cuando `null` es la respuesta que quieres (es válida), o **Volver** para darle un valor. Un `null` de un escenario guardado es lo que se guardó, y no se vuelve a preguntar. Un import cuyo nombre se calcula al ejecutarse no se puede conocer: la línea dice dónde está.
 
 `unknown` siempre es `fail`: **una dependencia sin doble nunca es la real**. La simulación lanza una excepción cuando la Function la pide.
+
+![Simular con dobles del análisis que aún responden null: billing:tax y mailer->send, Mantener null y simular o Volver](images/function-mock-simulation-null.png)
 
 ### Un escenario se rechaza antes de ejecutar nada
 
@@ -76,9 +82,13 @@ Un escenario está **fijado** cuando guarda el sha256 del archivo de la Function
 
 La fijación dice que el archivo es aquel para el que se escribió el escenario. No dice nada de seguridad: una Mock Simulation fijada sigue ejecutando PHP real.
 
+![Un escenario guardado cuyo archivo cambió desde su fijación: DESACTUALIZADO, no se ejecuta nada hasta Refijar](images/function-mock-simulation-stale.png)
+
 ### La primera vez en un proyecto
 
 La primera Mock Simulation de un proyecto te pide que la permitas, después de decir qué ejecuta. Tu respuesta se guarda en tus propios ajustes, no en el proyecto.
+
+![La primera Mock Simulation de un proyecto: lo que ejecuta de verdad, que no es un sandbox ni está libre de efectos, Permitir en este proyecto o Cancelar](images/function-mock-simulation-opt-in.png)
 
 ## Simular
 
@@ -98,7 +108,11 @@ La ventana **Mock Simulation** se abre en la primera línea. El archivo de la Fu
 - **Llamadas a dobles**, **Logger** y **Salida**: lo que respondieron los dobles, en orden, lo que se registró y lo que imprimió la Function;
 - el resultado: lo que devolvió y su tipo, o la excepción o el error con su lugar (un doble que falta lo dice), y cada expectativa, `[OK]` o `[!!]`.
 
+![La reproducción en la última línea, evento 13 de 13: las variables locales y el contexto antes de ejecutarse, las dos llamadas a dobles en orden, el logger y el resultado, "notified" (string)](images/function-mock-simulation-result.png)
+
 Moverse solo mueve un cursor: **no se vuelve a ejecutar nada**, y no cambia ningún archivo.
+
+![La misma reproducción a 80 columnas: el código arriba y el panel debajo](images/function-mock-simulation-80.png)
 
 | Tecla | Acción |
 |---|---|
