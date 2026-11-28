@@ -1058,7 +1058,12 @@ def mock_project(work: Path) -> Path:
 
 
 def mock_xdebug() -> None:
+    """DIVIDE_XDEBUG into the run's own settings: never the user's (main() points
+    XDG_CONFIG_HOME at a temporary folder; called any other way, it refuses)."""
     if os.environ.get("DIVIDE_XDEBUG"):
+        home = os.environ.get("XDG_CONFIG_HOME", "")
+        if not home or not Path(home).resolve().is_relative_to(Path(tempfile.gettempdir()).resolve()):
+            sys.exit("mock_xdebug: XDG_CONFIG_HOME is not a temporary folder of this run: run through main()")
         from divide import config as _config
         settings = _config.load()
         settings["xdebug"] = os.environ["DIVIDE_XDEBUG"]
