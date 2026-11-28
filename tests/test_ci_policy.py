@@ -1,6 +1,7 @@
 """The CI policy (.github/scripts/ci_policy.py, #44): what a change is, what ci-ok accepts,
 and the documentation checks. Everything that decides what is required fails closed."""
 import importlib.util
+import re
 import subprocess
 from pathlib import Path
 
@@ -192,3 +193,42 @@ def test_doc_checks_find_what_leads_nowhere(tmp_path):
 
 def test_the_repository_docs_pass():
     assert policy.check_docs(ROOT) == []
+
+
+# ------------------------------------------------- the workflow keeps the policy
+# A change under .github/ is never documentation-only, so it runs the full matrix and
+# these tests: weakening the gate makes them fail, unless the same diff changes them too,
+# in plain sight of its review (#44).
+WORKFLOW = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+
+
+def job(name):
+    m = re.search(rf"^  {re.escape(name)}:\n((?:    .*\n|\n)*)", WORKFLOW, re.M)
+    assert m, f"no job {name}"
+    return m.group(1)
+
+
+def test_the_allow_list_is_docs_only():
+    assert policy.DOCS_ONLY == ("docs/",)
+
+
+def test_the_workflow_triggers_on_every_pull_request():
+    on = WORKFLOW.split("\nconcurrency:")[0]
+    assert re.search(r"^  pull_request:\s*$", on, re.M), "pull_request with no filter"
+    assert "paths" not in on.split("pull_request:")[1], "no paths filter on pull requests"
+
+
+def test_ci_ok_always_runs_and_needs_every_job():
+    gate = job("ci-ok")
+    assert re.search(r"^    if: always\(\)\s*$", gate, re.M)
+    assert re.search(r"^    needs: \[changes, docs, tests, release-note\]\s*$", gate, re.M)
+    assert "ci_policy.py gate" in gate and "toJSON(needs)" in gate
+    assert "continue-on-error" not in WORKFLOW
+
+
+def test_only_documentation_skips_the_matrix():
+    tests = job("tests")
+    assert re.search(r"^    needs: changes\s*$", tests, re.M)
+    assert re.search(r"^    if: needs\.changes\.outputs\.docs_only != 'true'\s*$", tests, re.M)
+    assert "ci_policy.py classify" in job("changes") and "ci_policy.py docs" in job("docs")
+    assert not re.search(r"^    if:", job("docs"), re.M) and not re.search(r"^    if:", job("changes"), re.M)
