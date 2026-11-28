@@ -966,7 +966,10 @@ class FunctionSimulationMixin:
             box.set(_('Output'), size_text(out + err))
 
         def verdict(sim: fs.Simulation) -> tuple[str, bool, list[tuple[str, str]]]:
-            rows = [(_('Exit code'), str(sim.exit_code))]
+            # the Function's output, as the playback's Output section counts it: not the process's whole
+            # stdout and stderr (the harness's result follows the output), never left at its opening 0 (#39)
+            rows = [(_('Output'), size_text(sim.output.encode()) + (_(' (cut)') if sim.output_cut else "")),
+                    (_('Exit code'), str(sim.exit_code))]
             if trace:
                 rows.append((_('Lines'), str(len(sim.events)) + (_(' (cut)') if sim.truncated else "")))
             return STATUS_WORDS.get(sim.status, sim.status), sim.ok, rows
