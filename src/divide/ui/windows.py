@@ -996,8 +996,14 @@ class ProjectTree(FilteredTree, DirectoryTree, TVViewMixin):
             if node is None:
                 continue
             on_disk = await asyncio.to_thread(disk_entries, folder)  # the disk, read off the UI thread
-            node = self._open_node(folder, root)  # the tree as it is now: it may have changed meanwhile
-            if node is None or (on_disk is not None and on_disk == shown_entries(node)):
+            # compared with the tree only once a reload at work (Ctrl+R, another notice) has ended: a
+            # folder half rebuilt never matches the disk, and reloading it again then would throw away
+            # the files and members that reload unfolds again (#16). Not held while reloading below:
+            # reload_node runs in a task of its own, which takes the same lock.
+            async with self.lock:
+                node = self._open_node(folder, root)  # the tree as it is now: it may have changed meanwhile
+                shown = None if node is None else shown_entries(node)
+            if node is None or (on_disk is not None and on_disk == shown):
                 continue  # gone or closed since, or already showing what the folder holds
             y = self.scroll_offset.y
             await self.reload_node(node)
