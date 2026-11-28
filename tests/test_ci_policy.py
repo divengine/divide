@@ -1,6 +1,7 @@
 """The CI policy (.github/scripts/ci_policy.py, #44): what a change is, what ci-ok accepts,
 and the documentation checks. Everything that decides what is required fails closed."""
 import importlib.util
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -232,3 +233,101 @@ def test_only_documentation_skips_the_matrix():
     assert re.search(r"^    if: needs\.changes\.outputs\.docs_only != 'true'\s*$", tests, re.M)
     assert "ci_policy.py classify" in job("changes") and "ci_policy.py docs" in job("docs")
     assert not re.search(r"^    if:", job("docs"), re.M) and not re.search(r"^    if:", job("changes"), re.M)
+
+
+# ------------------------------------- what may not pass as documentation (#48 review)
+def test_a_plain_docs_edit_reports_its_modes(repo):
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "docs" / "a.md").write_text("# A\n\nEdited.\n", encoding="utf-8")
+    head = commit(repo, "edit")
+    assert policy.changes(base, head, cwd=repo) == [("docs/a.md", "100644", "100644")]
+    assert policy.docs_only(policy.changes(base, head, cwd=repo))
+
+
+def test_a_symlink_under_docs_is_code(repo):
+    base = git(repo, "rev-parse", "HEAD")
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=repo, input="../tool.py",
+                          capture_output=True, text=True, check=True).stdout.strip()
+    git(repo, "update-index", "--add", "--cacheinfo", f"120000,{blob},docs/link.md")  # no symlink on disk needed
+    git(repo, "commit", "-qm", "symlink")
+    found = policy.changes(base, "HEAD", cwd=repo)
+    assert found == [("docs/link.md", "000000", "120000")] and not policy.docs_only(found)
+
+
+def test_a_submodule_under_docs_is_code(repo):
+    base = git(repo, "rev-parse", "HEAD")
+    git(repo, "update-index", "--add", "--cacheinfo", f"160000,{'1' * 40},docs/sub")
+    git(repo, "commit", "-qm", "gitlink")
+    found = policy.changes(base, "HEAD", cwd=repo)
+    assert found == [("docs/sub", "000000", "160000")] and not policy.docs_only(found)
+
+
+def test_an_executable_under_docs_is_code(repo):
+    base = git(repo, "rev-parse", "HEAD")
+    (repo / "docs" / "run.md").write_text("# Run\n", encoding="utf-8")
+    git(repo, "add", "--chmod=+x", "docs/run.md")
+    git(repo, "commit", "-qm", "exec")
+    found = policy.changes(base, "HEAD", cwd=repo)
+    assert found == [("docs/run.md", "000000", "100755")] and not policy.docs_only(found)
+
+
+def test_a_deleted_doc_is_documentation(repo):
+    base = git(repo, "rev-parse", "HEAD")
+    git(repo, "rm", "-q", "docs/a.md")
+    head = commit(repo, "delete")
+    assert policy.changes(base, head, cwd=repo) == [("docs/a.md", "100644", "000000")]
+    assert policy.docs_only(policy.changes(base, head, cwd=repo))
+
+
+@pytest.mark.parametrize("entry", [("docs/a.md", "100644", "120000"), ("docs/a.md", "120000", "100644"),
+                                   ("docs/a.md", "100644", "100755"), ("docs/a.md", "100644", "160000"),
+                                   ("docs/a.md", "100644", "040000")])
+def test_any_mode_but_a_plain_file_is_code(entry):
+    assert not policy.docs_only([entry])
+
+
+def test_a_sibling_folder_with_the_same_prefix_is_outside(tmp_path):
+    # /x/repo and /x/repo-evil: a string prefix would take the second for the first
+    root = tmp_path / "repo"
+    (root / "docs").mkdir(parents=True)
+    (tmp_path / "repo-evil").mkdir()
+    (tmp_path / "repo-evil" / "a.md").write_text("# A\n", encoding="utf-8")
+    (root / "docs" / "b.md").write_text("# B\n\n[x](../../repo-evil/a.md)\n", encoding="utf-8")
+    assert policy.check_docs(root) == ["docs/b.md:3: ../../repo-evil/a.md: outside the repository"]
+
+
+def _symlink(link, target, is_dir=False):
+    try:
+        os.symlink(target, link, target_is_directory=is_dir)
+    except (OSError, NotImplementedError):
+        pytest.skip("no symbolic links here")
+
+
+def test_symlinks_in_docs_are_reported_and_not_followed(tmp_path):
+    root = tmp_path / "repo"
+    (root / "docs").mkdir(parents=True)
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (outside / "secret.md").write_text("# S\n\n[gone](nowhere.md)\n", encoding="utf-8")
+    _symlink(root / "docs" / "file.md", outside / "secret.md")
+    _symlink(root / "docs" / "folder", outside, is_dir=True)
+    problems = policy.check_docs(root)
+    assert sorted(problems) == ["docs/file.md: a symbolic link (documentation holds ordinary files only)",
+                                "docs/folder: a symbolic link (documentation holds ordinary files only)"], problems
+
+
+def test_a_link_through_a_symlink_out_of_the_repository_is_outside(tmp_path):
+    root = tmp_path / "repo"
+    (root / "docs").mkdir(parents=True)
+    (tmp_path / "outside.md").write_text("# O\n", encoding="utf-8")
+    _symlink(root / "inside.md", tmp_path / "outside.md")  # outside docs/, pointing out of the repository
+    (root / "docs" / "b.md").write_text("# B\n\n[x](../inside.md)\n", encoding="utf-8")
+    assert policy.check_docs(root) == ["docs/b.md:3: ../inside.md: outside the repository"]
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="no named pipes here")
+def test_a_named_pipe_in_docs_is_reported_not_read(tmp_path):
+    root = tmp_path / "repo"
+    (root / "docs").mkdir(parents=True)
+    os.mkfifo(root / "docs" / "pipe.md")  # reading it would block
+    assert policy.check_docs(root) == ["docs/pipe.md: not an ordinary file"]

@@ -9,9 +9,14 @@ Three commands, used by .github/workflows/tests.yml (standard library only):
 
 The rules:
 - A pull request is *documentation-only* when every path it changes is in DOCS_ONLY,
-  the old and the new path of a rename alike. Anything else, an empty diff, or any
-  doubt (git failing, a path that cannot be read) means the full test matrix:
-  classification fails closed.
+  the old and the new path of a rename alike, and is an ordinary file before and after
+  (git mode 100644, or absent): a symbolic link, a submodule or an executable under
+  docs/ is code. Anything else, an empty diff, or any doubt (git failing, a path that
+  cannot be read) means the full test matrix: classification fails closed.
+- Nothing in divide reads its own docs/ (not the package, the tests, the help books
+  or the workflows; only this script's documentation checks): that is why docs/ alone
+  may skip the matrix. A change that makes something read docs/ belongs in DOCS_ONLY's
+  review.
 - ``ci-ok`` passes only on explicit results: every job that applies must be
   ``success``; the test matrix may be ``skipped`` only on a documentation-only pull
   request. A missing, failed, cancelled or unexpected result fails it.
@@ -29,30 +34,50 @@ import unicodedata
 from pathlib import Path
 
 DOCS_ONLY = ("docs/",)  # path prefixes a documentation-only pull request may touch
+PLAIN = {"000000", "100644"}  # git modes of a documentation file: absent, or an ordinary file
 
 
 # ------------------------------------------------------------------ classify
-def changed_paths(base: str, tested: str, cwd: str | None = None) -> list[str] | None:
-    """Every path that differs between the base and the tested tree; a rename gives
-    both its old and its new path (no rename detection). None when git fails."""
+def changes(base: str, tested: str, cwd: str | None = None) -> list[tuple[str, str, str]] | None:
+    """(path, mode before, mode after) for every path that differs between the base and
+    the tested tree; a rename gives both its old and its new path (no rename
+    detection). None when git fails or its output cannot be read."""
     try:
         out = subprocess.run(
-            ["git", "-c", "core.quotepath=off", "diff", "--name-only", "--no-renames", "-z", base, tested],
+            ["git", "-c", "core.quotepath=off", "diff", "--raw", "--no-renames", "--no-abbrev", "-z", base, tested],
             cwd=cwd, capture_output=True, check=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError):
+        ).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError, UnicodeDecodeError):
         return None
-    try:
-        return [p for p in out.decode("utf-8").split("\0") if p]
-    except UnicodeDecodeError:
+    fields = out.split("\0")
+    if fields and fields[-1] == "":
+        fields.pop()
+    if len(fields) % 2:
         return None
+    found = []
+    for meta, path in zip(fields[::2], fields[1::2]):
+        parts = meta.lstrip(":").split()
+        if not meta.startswith(":") or len(parts) != 5 or not path:
+            return None
+        found.append((path, parts[0], parts[1]))
+    return found
 
 
-def docs_only(paths: list[str] | None) -> bool:
-    """True only for a non-empty list of paths all under DOCS_ONLY (fail closed)."""
-    if not paths:
+def changed_paths(base: str, tested: str, cwd: str | None = None) -> list[str] | None:
+    found = changes(base, tested, cwd)
+    return None if found is None else [path for path, _, _ in found]
+
+
+def docs_only(changed: list[tuple[str, str, str]] | list[str] | None) -> bool:
+    """True only for a non-empty list of changes all under DOCS_ONLY, each an ordinary
+    file before and after (a bare path is taken as one); fail closed."""
+    if not changed:
         return False
-    return all(p.startswith(DOCS_ONLY) and ".." not in p.split("/") for p in paths)
+    for c in changed:
+        path, before, after = (c, "100644", "100644") if isinstance(c, str) else c
+        if not path.startswith(DOCS_ONLY) or ".." in path.split("/") or before not in PLAIN or after not in PLAIN:
+            return False
+    return True
 
 
 def is_ancestor(base: str, head: str, cwd: str | None = None) -> bool:
@@ -147,11 +172,26 @@ def anchors(text: str) -> set[str]:
 
 
 def check_docs(root: Path, files: list[Path] | None = None) -> list[str]:
-    """Problems in the documentation: encoding, unclosed fences, relative links and
-    anchors that lead nowhere. Offline: external links are not fetched."""
+    """Problems in the documentation: symbolic links and other files that are not
+    ordinary ones, encoding, unclosed fences, relative links and anchors that lead
+    nowhere or out of the repository. Offline: external links are not fetched, and no
+    symbolic link is followed."""
     root = root.resolve()
-    files = files if files is not None else sorted((root / "docs").rglob("*.md"))
     problems: list[str] = []
+    if files is None:
+        files = []
+        for top, dirs, names in os.walk(root / "docs", followlinks=False):
+            for name in sorted(dirs + names):
+                entry = Path(top) / name
+                rel = entry.relative_to(root).as_posix()
+                if entry.is_symlink():
+                    problems.append(f"{rel}: a symbolic link (documentation holds ordinary files only)")
+                elif name in names and not entry.is_file():
+                    problems.append(f"{rel}: not an ordinary file")
+                elif name in names and name.endswith(".md"):
+                    files.append(entry)
+            dirs[:] = [d for d in dirs if not (Path(top) / d).is_symlink()]
+        files.sort()
     cache: dict[Path, set[str]] = {}
 
     def anchors_of(p: Path) -> set[str]:
@@ -179,7 +219,7 @@ def check_docs(root: Path, files: list[Path] | None = None) -> list[str]:
                     continue
                 path, _, frag = target.partition("#")
                 dest = (f.parent / path).resolve() if path else f
-                if path and not str(dest).startswith(str(root)):
+                if path and not dest.is_relative_to(root):
                     problems.append(f"{rel}:{n}: {target}: outside the repository")
                     continue
                 if not dest.exists():
@@ -209,10 +249,10 @@ def main(argv: list[str] | None = None) -> int:
         if not (base and head and tested):  # not a pull request, or something is missing: the full matrix
             _output(docs_only="false", fast_forward="false")
             return 0
-        paths = changed_paths(base, tested)
-        print("changed:", *(paths if paths is not None else ["<git failed>"]), sep="\n  ")
+        found = changes(base, tested)
+        print("changed:", *([f"{b} {a} {p}" for p, b, a in found] if found is not None else ["<git failed>"]), sep="\n  ")
         ff = is_ancestor(base, head) and same_tree(head, tested)
-        _output(docs_only="true" if docs_only(paths) else "false", fast_forward="true" if ff else "false")
+        _output(docs_only="true" if docs_only(found) else "false", fast_forward="true" if ff else "false")
         return 0
     if cmd == "gate":
         try:
