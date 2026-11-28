@@ -20,7 +20,7 @@
 | Integration (system tools) | pytest + subprocesses | render and resolve through `bridge.php` and Div; `php -l`; scripts; `php -S`; Xdebug; LSP (a fake server and real ones); git on real repositories made by the test; `gh` and `tea` as fake programs that record what they were asked; Composer |
 | UI / system | pytest-asyncio + Textual `run_test` / `Pilot` | each window, dialog and command, driven by keys and mouse |
 | Visual | `tools/wiki_shots.py`, `tools/screencast.py` | screenshots and GIFs of the manual from the running app, reviewed by eye |
-| Packaging | pytest | the version manifest, the Homebrew, Scoop and winget manifests, the MSIX manifest |
+| Packaging | pytest | the version manifest, the Homebrew and Scoop manifests; the winget and MSIX manifests are generated and tested too, but those channels are deferred (the release sends nothing to winget or the Microsoft Store unless their secrets or variables are set) |
 
 `asyncio_mode = "auto"`. Tests that need Div read it from `DIVIDE_DIV_PHP`
 (a `vendor/autoload.php` or `div.php`), and those that need Xdebug use
@@ -28,6 +28,8 @@
 skipped.
 
 ## 3. Test suites
+
+At 6a6207d: 809 tests in 66 files (`pytest --collect-only`).
 
 | File | Area |
 |---|---|
@@ -70,6 +72,20 @@ skipped.
 | `test_forge.py`, `test_forge_ui.py` | GitHub and Gitea through fake `gh` and `tea`; the pull requests and issues window |
 | `test_composer.py` | Tools > Composer packages and its assistants |
 | `test_setup.py`, `test_divsetup.py` | the Div setup (layers, problems, trust, what the bridge gets) and Options > Div setup |
+| `test_fswatch.py` | changes made outside divide, through the system's notifications (watchdog): the watcher and the project window that follows them |
+| `test_messagebox.py` | MessageBox ends on its own buttons' commands (OK, Cancel, Yes, No, and its own such as the replace prompt's All), through `valid()` |
+| `test_mcp.py`, `test_mcp_http.py` | divide's MCP server: the tools and stdio through the official Python SDK's client, and the Streamable HTTP transport, its guards and its life (with the TypeScript SDK's client when `MCP_TS_SDK` is set) |
+| `test_flow.py` | Runner Flows run through the real Runner (`examples/runner`): pause and resume across processes, modules, contexts and errors |
+| `test_flowmodel.py` | the Flow window: a Flow's structure from its YAML, edits that change only what they must, Runner's compiler as the validator |
+| `test_flowedit.py`, `test_flowboard.py` | the Flow Designer: its structural edits of the YAML, and the board's layout and keyboard |
+| `test_flow_functions.py`, `test_flow_functions_ui.py` | Runner Modules and Functions (`.div/runner.json`, made from templates), the Functions window and the Step dialog's Function... button |
+| `test_functest.py`, `test_functest_ui.py` | Test Function: one Function called with a JSON context in its own PHP process, with its real dependencies, and Debug; from T on a Step and the Functions window |
+| `test_simulate.py`, `test_simulate_ui.py` | Flow Simulation: Runner's own simulation with test doubles (no Function code runs), its trace and playback, the Simulate Flow dialog and the Simulation window |
+| `test_funcscan.py` | what a Function asks its context for, read from its file without running it (the doubles the Mock Simulation dialog fills in) |
+| `test_funcsim.py`, `test_funcsim_output_count.py` | Function Mock Simulation: one Function's real PHP run in its own process with its declared dependencies doubled (not a sandbox), scenarios refused before anything runs, limits, the opt-in; the progress box's Output row |
+| `test_functrace.py` | the Mock Simulation's PHP line trace: divide's Xdebug client stepping through the Function with no person at it, the trace document and its playback |
+| `test_funcsim_ui.py` | the Mock Simulation dialog and playback window from the keyboard |
+| `test_generator_example.py` | `examples/generator`, a generator developed in divide, run through the real Runner and Div |
 | `test_packaging.py` | the release's manifests |
 
 ## 4. Environment and execution
