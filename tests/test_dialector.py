@@ -1,3 +1,4 @@
+import asyncio
 import json
 import os
 import shutil
@@ -334,13 +335,44 @@ async def test_div_tags_in_texts_are_not_markup(tmp_path):
         await settle(pilot)
         await pilot.press("alt+t", "d")
         await settle(pilot)
+        win = app.active_window()
+        await until(pilot, lambda: len(win.sections.items) == len(dx.SECTIONS))  # Div has read the file (#40)
         for _ in range(4):
             await pilot.press("down")
         await pilot.press("enter")  # Loops and iterations: its defaults include [/]
         await settle(pilot)
         assert isinstance(app.screen.dialog, SectionDialog)
+        assert app.screen.dialog.section.title == "Loops and iterations", app.screen.dialog.section.title
         assert any("default: [/]" in str(w.render()) for w in app.screen.dialog.query(".tr-default"))
 
+
+
+async def test_keys_before_div_has_read_the_dialect_do_nothing(tmp_path, monkeypatch):
+    # the sections are listed once Div has decoded the file (a PHP process): a key
+    # pressed before then neither moves to nor opens a section, so none is ever
+    # edited with Div's default tags in place of the file's (#40)
+    answer = asyncio.Event()
+    decode = Divide.decode_dialect_text
+
+    async def held(self, text):
+        await answer.wait()
+        return await decode(self, text)
+
+    monkeypatch.setattr(Divide, "decode_dialect_text", held)
+    (tmp_path / "x.dialect").write_text('{"DIV_TAG_EMPTY": "@none@"}', encoding="utf-8")
+    app = Divide(tmp_path, [tmp_path / "x.dialect"])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await settle(pilot)
+        await pilot.press("alt+t", "d")
+        await settle(pilot)
+        win = app.active_window()
+        assert isinstance(win, DialectorWindow) and win.sections.items == []
+        await pilot.press("down", "enter")
+        await settle(pilot)
+        assert not isinstance(app.screen, DialogScreen) and win.section_index == 0
+        answer.set()
+        await until(pilot, lambda: len(win.sections.items) == len(dx.SECTIONS))
+        assert win.tags["DIV_TAG_EMPTY"] == "@none@" and win.section_index == 0
 
 @needs_div
 async def test_translate_browse_puts_absolute_paths(tmp_path):
