@@ -57,8 +57,8 @@ divide is layered. Upper layers depend on lower ones, never the reverse.
 flowchart TB
     subgraph Presentation["Presentation: divide.ui, divide.app"]
         App["Divide app<br/>(menus, keys, commands, layout)"]
-        Mixins["Feature mixins<br/>Run, Lsp, Web, Trace, Outline, Palette,<br/>FindInFiles, Colors, Explorer, Language,<br/>Git, Forge, Composer"]
-        Windows["Windows & dialogs<br/>editor, project, messages, output, help,<br/>jsontree, dialector, tracer, git, diff,<br/>forge, composer, div setup, welcome"]
+        Mixins["Feature mixins<br/>Run, Lsp, Web, Trace, Outline, Palette,<br/>FindInFiles, Colors, Explorer, Language,<br/>Git, Forge, Composer, Mcp, Flow, FlowModel,<br/>FlowFunctions, FunctionTest, Simulation,<br/>FunctionSimulation"]
+        Windows["Windows & dialogs<br/>editor, project, messages, output, help,<br/>jsontree, dialector, tracer, git, diff,<br/>forge, composer, div setup, welcome, mcp,<br/>run flow, flow tree, flow designer, functions,<br/>test function, flow simulation, mock simulation"]
     end
     subgraph Editor["Editor: divide.editor"]
         DivEditor["DivEditor<br/>(TextArea + divide's highlighting)"]
@@ -71,7 +71,7 @@ flowchart TB
         Php["php (tree-sitter, php -l)"]
     end
     subgraph Services["Services"]
-        Run["divide.run: render, workbench, script, server,<br/>dbgp, trace, setup, git, forge,<br/>composer, children, bridge.php"]
+        Run["divide.run: render, workbench, script, server,<br/>dbgp, trace, setup, git, forge,<br/>composer, fswatch, children, bridge.php,<br/>flow, flowmodel, flowedit, flowfunctions,<br/>functest, simulate, funcscan, funcsim, functrace"]
         Mcp["divide.mcpserver: tools, protocol,<br/>http (Options > MCP server), stdio (divide --mcp)"]
         Outline["divide.outline"]
         Lsp["divide.lsp: servers, client"]
@@ -96,7 +96,7 @@ flowchart TB
 | `divide.ui` | Turbo Vision windows, dialogs and lists. One module per feature area, usually a window or dialog plus a mixin that adds the feature to the app. |
 | `divide.editor` | `DivEditor`, the text editor (Textual's TextArea with divide's highlighting for Div and Div JSON, tree-sitter for PHP), plus find/replace and the editor colour themes. |
 | `divide.lang` | The languages: which files they own, and their lexers, checkers, completion and outline. UI-independent. `treesitter`: the grammars of the other files of a project (HTML, CSS, JavaScript, Markdown, SQL, XML, YAML, TOML, shell); `plain`: INI and CSV. |
-| `divide.run` | Everything that runs an external program: render and resolve through the bridge, a template's engine, data file, dialect and checks as the IDE sees them (`workbench`, shared by the editor and the MCP server), scripts, the web server, the DBGp debugger, the render trace, the Div setup (`setup`), Runner Flows (`flow`: find Runner, run its bootstrap, read a saved context; `flowmodel`: a Flow's structure from its YAML, in-place edits, Runner's check; `flowedit`: the Designer's structural edits), git (`git`), the forges (`forge`, through `gh` and `tea`), Composer (`composer`), the folders watched for outside changes (`fswatch`), and the guard that no child outlives divide (`children`). UI-independent. |
+| `divide.run` | Everything that runs an external program: render and resolve through the bridge, a template's engine, data file, dialect and checks as the IDE sees them (`workbench`, shared by the editor and the MCP server), scripts, the web server, the DBGp debugger, the render trace, the Div setup (`setup`), Runner Flows (`flow`: find Runner, run its bootstrap, read a saved context; `flowmodel`: a Flow's structure from its YAML, in-place edits, Runner's check; `flowedit`: the Designer's structural edits; `flowfunctions`: the Flow's Modules and Functions), one Function tested with its real dependencies (`functest`), a Flow simulated by Runner with test doubles, no Function code run (`simulate`), a Function's Mock Simulation, its real PHP with its declared dependencies doubled (`funcscan`: what its file asks its context for; `funcsim`: the run; `functrace`: its PHP line trace), git (`git`), the forges (`forge`, through `gh` and `tea`), Composer (`composer`), the folders watched for outside changes (`fswatch`), and the guard that no child outlives divide (`children`). UI-independent. |
 | `divide.mcpserver` | divide's own MCP server, standard library only: `tools` (the seven tools, on `divide.run`), `protocol` (MCP's JSON-RPC in both eras), `http` (Streamable HTTP on `/mcp`, run by the IDE: Options > MCP server, `divide.ui.mcp`) and `stdio` (`divide --mcp PROJECT`). The project's setup, a template's checks, renders and the render trace for MCP clients, without the UI. See 4.1. |
 | `divide.outline` | The outline of every language divide colours, as trees of `Node`s (one builder per family: PHP, Div, markup, code, data). Search > Outline and the project window's file members use it. UI-independent. |
 | `divide.lsp` | The known language servers and the LSP client (pygls). |
@@ -221,6 +221,47 @@ flowchart TB
   the code editor; `run.flowmodel.context_data`/`render_context` read it from
   YAML (Runner's scalar rules) and write it back as a flow mapping, through
   the same Step edit (a block-style context changed key by key).
+- **Test Function.** `run.functest` calls one Runner Function as Runner
+  would, in a PHP process of its own (`functest.php`: the project's Composer
+  autoload, the Function resolved by Runner's own importer, then
+  `$func($context)` with the context by reference). It runs the project's
+  real PHP code with its real dependencies; a time, memory and output limit
+  bound the process, which is not a sandbox. What the harness reports goes to
+  a result file, apart from the Function's own output. Debug runs the same
+  call under divide's Xdebug session. `ui.functest` is the dialog (Ctrl+F9 in
+  the Functions window, T on a Step); named scenarios are saved in
+  `.div/function-tests/` only when asked.
+- **Flow Simulation.** divide does not interpret a Flow: `run.simulate` runs
+  Runner's own simulation (0.3.0 or newer, `run.php --json --simulate
+  DOUBLES --session SESSION --trace TRACE ... -- FLOW`), where every
+  `condition` and `activity` is answered from the declared doubles and **no
+  Function of the project is loaded or called**. Runner writes a trace of
+  semantic events (`divengine.runner.trace` v1) and a session from which a
+  paused simulation resumes in another process. Everything is kept in a
+  session folder of `.div/simulation/` (out of Git, bounded), with a snapshot
+  of the Flow's YAML; `.div/runner/` is never read or written. `ui.simulate`
+  (Shift+F9, S on the board) replays the trace on the Flow's board without
+  running PHP again.
+- **Function Mock Simulation.** One Runner Function's **real PHP** run, with
+  only its declared dependencies replaced by doubles: other Functions
+  (`$context['_importer']`), Runner's logger and service objects under context
+  keys. PHP's own functions (files, PDO, curl, `mail`, `time()`), the file's
+  top-level code and, when the scenario opts in, the project's Composer
+  classes run for real: **it is not a sandbox and never side-effect-free**, and
+  it is not a Flow Simulation. `run.funcscan` reads the Function's file with
+  tree-sitter, without running it, for what it asks its context for, and the
+  dialog pre-fills a placeholder double for each. `run.funcsim` checks a
+  `divide.function-simulation` v1 scenario (refused before anything runs) and
+  runs `funcsim.php` in a process of its own, tracked by `run.children`,
+  bounded (wall clock, `memory_limit`, output) and cancellable, with an
+  optional tripwire that is labelled as such. A per-project opt-in in the
+  user's settings comes first. `run.functrace` records the same run line by
+  line with divide's own Xdebug client (`run.dbgp.DebugSession`, no person at
+  it): only the Function's file, bounded by the scenario's line and time
+  limits, as a `divide.function-trace` v1 document under
+  `.div/function-simulation/` (out of Git). `ui.funcsim` is the dialog and the
+  playback window, which moves a cursor over the recorded lines and never runs
+  PHP again. The design is in [function-simulation.md](function-simulation.md).
 - **The MCP server.** Three layers, standard library only (no MCP SDK, no
   web framework). `mcpserver.tools`: each tool calls the same functions the
   IDE calls: `workbench.check_template` (the dialect Div loads, the lexer,
@@ -263,10 +304,12 @@ flowchart LR
     Lint["php -l<br/>(per check)"]
     Script["php script.php"]
     Server["php -S<br/>(long-lived)"]
-    XD["Xdebug<br/>(inside php)"]
+    XD["Xdebug<br/>(inside php: debugging,<br/>the Mock Simulation line trace)"]
     LS["language server<br/>(long-lived, stdio)"]
     Git["git, gh, tea<br/>(per command)"]
     Comp["composer<br/>(per command)"]
+    Runner["php run.php (Runner)<br/>(per Flow run or simulation)"]
+    Func["php functest.php / funcsim.php<br/>(per Function test or Mock Simulation)"]
     UI --> W
     W -- "JSON on stdin/stdout" --> Bridge
     W -- stdin --> Lint
@@ -277,6 +320,8 @@ flowchart LR
     T --> Git
     W -- "stdout line by line" --> Git
     W --> Comp
+    W --> Runner
+    W --> Func
 ```
 
 - The UI thread runs Textual's event loop. Commands run as workers on the
@@ -305,6 +350,13 @@ flowchart LR
 - **Debugging**: divide listens on a free local port. Xdebug, inside the PHP
   process of the script or of `php -S`, connects back. `DebugSession` drives
   it.
+- **Runner Flows** run in Runner's own process (`php
+  vendor/divengine/runner/bin/run.php`), one per run, resume or simulation
+  segment. A Flow Simulation calls no Function of the project.
+- **One Function**: Test Function and Mock Simulation each start a PHP process
+  of their own per call (`functest.php`, `funcsim.php`), bounded by its
+  limits and killed when cancelled. A traced Mock Simulation connects back to
+  divide's Xdebug client like a debugged script, with no person at it.
 - No child outlives divide (`run.children`): on Linux the kernel ends each
   one when divide dies (`PR_SET_PDEATHSIG`), and the ones still running are
   killed when the app closes, however it ends.
@@ -324,7 +376,8 @@ src/divide/
     div/               lexer, dialect, diagnostics, complete, outline, dialector, preview
   outline/             outlines: php, div, markup, code, data
   run/                 render.py, workbench.py, script.py, server.py, dbgp.py, trace.py, setup.py,
-                       git.py, forge.py, composer.py, children.py, bridge.php,
+                       git.py, forge.py, composer.py, fswatch.py, children.py, bridge.php,
+                       flow.py, flowmodel.py, flowedit.py, flowfunctions.py, flowcheck.php,
                        functest.py (+ .php), simulate.py, funcsim.py (+ .php), functrace.py, funcscan.py
   lsp/                 server table, client
   manual/              help engine, books.json, books/<id>/ and books/<id>.<lang>/ (copied pages)
@@ -381,6 +434,11 @@ divide has no database. Its persistent data:
 | Settings: palette, colours, icons, Div engine, Xdebug, LSP choices and commands, run arguments, web server, Composer, input histories, the diff's layout, recent folders and files | `$XDG_CONFIG_HOME/divide/config.json` | `divide.config` and the feature that uses each key |
 | Div setup of a project, of the user | `<project>/.div/setup.json`, `~/.div/setup.json` (`$DIV_HOME`) | the developer, through Options > Div setup (`divide.run.setup`) |
 | Trusted PHP settings of projects | `~/.div/trust.json` (a hash per setup file) | `divide.run.setup` |
+| Runner Flows' saved contexts (checkpoints) | `<project>/.div/runner/<flow path>.context.json` by default (out of Git by a `.gitignore` there), or a file the user chose | `divide.run.flow` |
+| Where a project's Runner Functions are (function root, Module folders) | `<project>/.div/runner.json` (optional) | the developer, read by `divide.run.flowfunctions` |
+| Test Function scenarios | `<project>/.div/function-tests/` (saved only when asked) | the developer, through `divide.run.functest` |
+| Flow Simulation doubles files | `<project>/.div/simulations/` (versioned, the team's) | the developer, through `divide.ui.simulate` |
+| Flow Simulation sessions (the YAML snapshot, doubles, context, Runner's session and traces) | `<project>/.div/simulation/<session>/` (out of Git, bounded by size and count) | `divide.run.simulate` |
 | Mock Simulation opt-in of projects | `$XDG_CONFIG_HOME/divide/config.json`, key `function_simulation_trust` (never in the project) | `divide.run.funcsim` |
 | Mock Simulation preferences of each Function (the options and the last scenario's name; never a context or a double, and only after the project's opt-in) | `$XDG_CONFIG_HOME/divide/config.json`, key `function_simulations` (never in the project) | `divide.ui.funcsim` |
 | Mock Simulation scenarios | `<project>/.div/function-simulations/<module>/<name>.<scenario>.json` (versioned) | the developer, through `divide.run.funcsim` |
@@ -392,8 +450,10 @@ divide has no database. Its persistent data:
 
 ## 9. Size and performance
 
-About 26,000 lines of Python in 74 modules, plus one PHP bridge, with about
-360 tests in 46 files, run on Linux, macOS and Windows. The design targets small virtual machines: on-demand
+About 40,000 lines of Python in 100 modules, plus four PHP harnesses (the
+bridge, Runner's Flow check, Test Function and Mock Simulation), with 807
+tests in 65 files, run on Linux, macOS and Windows (counted at 6e85a4e:
+`.py` files and their lines under `src/divide/`, `pytest --collect-only`). The design targets small virtual machines: on-demand
 processes, bounded searches, and an incremental lexer cache. See the
 [supplementary specification](supplementary-specification.md).
 
@@ -420,12 +480,9 @@ processes, bounded searches, and an incremental lexer cache. See the
 
 ## 11. Open questions (not designed)
 
-**Function Mock Simulation** (one Runner Function run with dependency doubles
-and a PHP line trace): the decision is in
-[function-simulation.md](function-simulation.md). Its engine
-(`divide.run.funcsim`, #21) and its PHP line trace (`divide.run.functrace`,
-#22) are built, and so is its UI (#23, `divide.ui.funcsim`: the dialog, the playback window, EN/ES help). A Mock Simulation runs real PHP: it is not a sandbox, and it is not the
-Flow simulation of `divide.run.simulate`, where no Function code runs.
+Function Mock Simulation is built (0.10.0, #21-#23) and is described in 4.1;
+its stronger isolation, class doubles and determinism are a separate
+investigation (#24).
 
 Orchestration and interfaces such as a CLI, an HTTP API or an MCP server may
 be implemented by generator projects; divide may offer tools to develop,
