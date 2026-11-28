@@ -26,7 +26,14 @@ classDiagram
     Divide --|> ExplorerMixin
     Divide --|> LspMixin
     Divide --|> RunMixin
+    Divide --|> FlowMixin
+    Divide --|> FlowModelMixin
+    Divide --|> FlowFunctionsMixin
+    Divide --|> FunctionTestMixin
+    Divide --|> SimulationMixin
+    Divide --|> FunctionSimulationMixin
     Divide --|> WebMixin
+    Divide --|> McpMixin
     Divide --|> TraceMixin
     Divide --|> OutlineMixin
     Divide --|> PaletteMixin
@@ -91,6 +98,16 @@ classDiagram
 | `ForgeWindow`, `NewItemDialog` | forge | Pull requests and issues; a new one. |
 | `ComposerWindow`, `ComposerLogWindow`, `AddPackageDialog`, `NewComposerDialog` | composer | Tools > Composer packages, Composer's output, the assistants. |
 | `DivSetupWindow`, `SetupSectionDialog` | divsetup | Options > Div setup over a setup file's buffer, as the dialector over a dialect. |
+| `FlowDialog` | flow | Run > Run (Ctrl+F9) on a Runner Flow: the initial context, the function root and the file the context is saved to, remembered per Flow; Run or Resume. |
+| `FlowWindow`, `FlowTree`, `FlowView`, `StepDialog` | flowmodel | The Flow window (Ctrl+T on a Flow): a tree of its Blocks and Steps, the inspector of the selected one and Runner's verdict. `FlowView` is what the tree and the Designer's board share (the source buffer, the inspector, the verdict, the Step edits). |
+| `FlowDesignWindow`, `FlowBoard`, `BlockDialog` | flowboard | The Flow Designer: the same buffer drawn as a board, the selected item and Runner's verdict. |
+| `Board`, `Overlay` | flowlayout | The board laid out as character cells, with no Textual: lanes of cards and their connections; `Overlay` is what a simulation's playback paints over it. |
+| `ContextDialog`, `ContextTree` | flowcontext | A Step's context as a tree or as JSON text, edited on a copy. |
+| `FunctionsWindow`, `FunctionTree`, `FunctionDialog`, `ModuleDialog` | flowfunctions | Run > Flow functions: the Flow's Modules and Functions, the Steps that use each one, and new Modules and Functions. |
+| `FunctionTestDialog` | functest | Test Function: one Function called with a JSON context, for real and with its real dependencies; Run or Debug. |
+| `SimulationDialog`, `SimulationWindow`, `PlaybackBoard` | simulate | Flow Simulation (Shift+F9): the initial context and the doubles, then Runner's trace replayed on a read-only board. No Function code runs. |
+| `FunctionSimulationDialog`, `FunctionPlaybackWindow`, `SaveScenarioDialog` | funcsim | Function Mock Simulation (Shift+T): its scenario; then the Function's file, read-only, with the line about to run marked. Its real PHP runs with only the declared dependencies doubled: not a sandbox, and not a Flow Simulation. |
+| `McpServerDialog` | mcp | Options > MCP server: state, address and settings of divide's MCP server; Start, Stop and Copy. |
 | `Filtered`, `FilterLine`, `FilteredList`, `FilteredTree` | filter | The filter line over every list and tree, typed into from the list itself. |
 | `WheelList` | windows | The mouse wheel for the Turbo Vision lists, which draw their own rows: a notch moves the bar three rows. |
 | `HRule` | windows | A rule across a window, joined to its frame. |
@@ -143,7 +160,45 @@ classDiagram
 | `server.WebServer` | `php -S`, its log, and Xdebug connections per request. |
 | `dbgp.DebugSession` | Xdebug over DBGp: breakpoints, run and step, `Frame`, `Variable`, eval. |
 | `trace.RenderTrace` | A traced render: `Mutation` and `Event` items in order. |
+| `workbench.check_template()` → `TemplateCheck` | A template's engine, data file, dialect and checks as the IDE sees them, shared by the editor and the MCP server. |
 | `bridge.php` | The PHP side of everything above: one JSON request, one JSON reply. |
+| `fswatch.FolderWatcher` | Folders watched one by one (not recursively) for outside changes, reported coalesced as a `Batch`. |
+
+### 5.1 Runner Flows and Functions
+
+divide does not interpret a Flow or call a Function itself: Runner, or a PHP
+harness of divide's beside the module, does, each in a PHP process of its
+own that is killed when the run is cancelled.
+
+| Class / function | Responsibility |
+|---|---|
+| `flow.find_runner()` → `Runner` | Runner as the project installed it: its bootstrap and version, or why it cannot be used. |
+| `flow.run_flow()` → `FlowRun` | Runner's bootstrap on a Flow (`--json`, `--context`, `--root`, `--save-context`); how the run ended. |
+| `flow.read_saved()` → `Saved` | What a saved context holds, to say it and to decide whether a resume is possible. |
+| `flowmodel.parse()` → `FlowDoc` | A Flow's Blocks and Steps from its YAML, with where each key and value is written. `edit_step()`, `add_step()`, `delete_step()` and `apply()` plan and verify the smallest edit. |
+| `flowmodel.Functions` | Where Runner's importer looks for activity and condition files. |
+| `flowmodel.check()` → `CheckResult` | Runner's own check of the YAML (`flowcheck.php`), without evaluating the code. |
+| `flowedit.Plan` | The Designer's structural edits (move, rename, delete, add a Block or a Step): one replacement and what the text must read back as. |
+| `flowfunctions.catalog()` → `Catalog` | The Flow's Modules and Functions, the Steps that reference them and the references that resolve to nothing; `create_module()`, `create_function()`. |
+| `functest.run_test()` → `TestResult` | Test Function: one Function called as Runner would (`functest.php`), its real PHP with its real dependencies, bounded and cancellable; not a sandbox. `check()` against an `Expectation`; `Scenario`s in `.div/function-tests/`. |
+| `simulate.run_segment()` → `Segment` | Flow Simulation: Runner's own `--simulate` with the declared doubles, where no Function of the project is loaded or called. A `Session` folder in `.div/simulation/` keeps the Flow as simulated, the doubles, Runner's session and a `Trace` per segment. |
+| `simulate.Playback`, `simulate.Cursor` | A simulation's events and a cursor over them. Moving it runs nothing; `Cursor` is shared with the Mock Simulation's line playback. |
+| `funcscan.scan_file()` → `Scan` | What a Function's file asks its context for, read with tree-sitter and never run: the doubles a Mock Simulation needs. A help, not a proof. |
+| `funcsim.simulate()` → `Simulation` | Function Mock Simulation: a checked `divide.function-simulation` v1 scenario (`SimRequest`) run by `funcsim.php`. The Function's real PHP runs; only its declared dependencies are doubled. It is not a sandbox, never side-effect-free, and not a Flow Simulation. An optional tripwire, a per-project opt-in first. |
+| `functrace.record()` → `Simulation` | The same run watched line by line with divide's own `DebugSession`: a `divide.function-trace` v1 document (`FunctionTrace`), kept in `.div/function-simulation/`. |
+| `functrace.LinePlayback` | A trace's PHP lines and a cursor over them. Moving it runs nothing. |
+
+The UI modules behind them are in section 2; Runner's protocols and the
+scenario and trace formats are in [function-simulation.md](function-simulation.md).
+
+### 5.2 divide's MCP server (`divide.mcpserver`)
+
+| Class / function | Responsibility |
+|---|---|
+| `tools.Tool`, `tools.Project` | The seven tools (`project_info`, `div_check`, `div_render`, `div_trace`, `div_trace_page`, `div_trace_mutation`, `div_check_dialect`), each on the same functions the IDE calls; the project the server is confined to, and the traces it keeps for paging. |
+| `protocol.Server` | MCP's JSON-RPC for one project, whatever carries its messages. |
+| `http.HttpServer` | The server over HTTP (`POST /mcp`) while divide runs, in threads of its own; `ui.mcp.McpMixin` starts and stops it. |
+| `stdio.serve()` | `divide --mcp PROJECT`: one message per line on stdin and stdout. |
 
 ## 6. Language servers (`divide.lsp`)
 
