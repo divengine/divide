@@ -11,7 +11,7 @@ UI has been reviewed. Dates are commit dates.
 | **Inception** | Is an IDE that speaks Div through Div worth building, and feasible on Textual? | Lifecycle Objectives: lexer prototype, TV shell, render through PHP | done (2026-11-12) |
 | **Elaboration** | Prove the architecture: bridge, background checks, layered core, plug-in tables | Lifecycle Architecture: check while typing, includes by Div, help books, LSP | done (2026-11-13) |
 | **Construction** | Build the features on that architecture | Initial Operational Capability: run and debug PHP, web server, trace, themes, navigation | done (2026-11-18) |
-| **Transition** | Release to Div users: packaging, installation, feedback | Product Release: 0.1.0 (2026-11-18) | in progress |
+| **Transition** | Release to Div users: packaging, installation, feedback | Product Release: 0.1.0 (2026-11-18); releases since then up to 0.10.0 (2026-11-26) | in progress: releases go on, each with its note in `releases/` |
 
 ## Iteration history
 
@@ -32,6 +32,13 @@ UI has been reviewed. Dates are commit dates.
 | T1 | Transition | 2026-11-18 | Standalone binaries (PyInstaller) and the Release workflow: archives, deb, rpm, apk, Arch, AppImage, MSI, Homebrew tap, Scoop; `VERSION` and `releases/<v>.md`; GPL-3.0-or-later. **0.1.0**. |
 | T2 | Transition | 2026-11-18 to 19 | Git: marks in the project window and the editor's margin, Changes, diffs as a code review, commit, history with its graph, branches, merge, stash, blame, pull, push; pull requests and issues (GitHub, Gitea). winget and the Microsoft Store wired, then turned off until their accounts are ready. **0.2.0**. |
 | T3 | Transition | 2026-11-19 | A folder only when it is given, the Welcome window (recent folders and files), File > Open folder and Close folder, files with no folder; the mouse wheel on the Turbo Vision lists; the technical documentation brought up to date. **0.3.0**. |
+| T4 | Transition | 2026-11-19 to 20 | divide's own MCP server: an MCP client checks, renders and traces the project's templates through the real Div, with the project's Div setup (Options > MCP server over HTTP, `divide --mcp` over stdio). **0.4.0**; `divide --mcp` answering a client that closes stdin at once, **0.4.1**. |
+| T5 | Transition | 2026-11-21 | Runner Flows: run, pause and resume, Blocks and Steps edited from the keyboard; the project window follows changes made outside divide; five phosphor themes. **0.5.0**. |
+| T6 | Transition | 2026-11-22 | The Flow Designer: a Flow as a board of Blocks and Steps designed from the keyboard, the YAML file still the Flow; the context as a tree or as JSON. **0.6.0**; the generator example (`examples/generator`) to try it on, **0.6.1**. |
+| T7 | Transition | 2026-11-22 | Runner's Modules and Functions in the Flow Designer: the Functions window, Functions made from templates, attached to Steps and opened in the PHP editor; `.div/runner.json`. **0.7.0**. |
+| T8 | Transition | 2026-11-22 | Test Function: one Runner Function called alone with a JSON context, as Runner would, with its real dependencies, and the same call debugged. **0.8.0**. |
+| T9 | Transition | 2026-11-23 | Flow Simulation: Runner 0.3 simulates a Flow with test doubles, no Function of the project loaded or called; its trace replayed on the board; a paused simulation resumed in a new process. **0.9.0**. |
+| T10 | Transition | 2026-11-23 to 26 | Function Mock Simulation: one Runner Function's real PHP run with its declared dependencies doubled (not a sandbox, not a Flow Simulation), its PHP lines traced with Xdebug and replayed in its code. **0.10.0**. |
 
 ## Next: plan
 
