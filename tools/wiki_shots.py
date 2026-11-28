@@ -1019,6 +1019,140 @@ async def simulation():
                 save(app, "flow-simulation-resumed")
 
 
+# A Function written for injection, for the Mock Simulation pictures: demonstration data only.
+MOCK_FUNCTION = """<?php
+
+declare(strict_types=1);
+
+// A Function written for injection: its dependencies come from the context.
+return function (array &$context): string {
+    $total = 0.0;
+    foreach ($context["items"] ?? [] as $item) {
+        $total += $item["price"] * $item["qty"];
+    }
+    $tax = $context["_importer"]("tax", "billing");
+    $total += $tax($context);
+    if ($total > 100) {
+        $context["_logger"]("INFO", "large order");
+        $context["review"] = true;
+    }
+    $sent = $context["mailer"]->send($context["email"], "Total: " . $total);
+    $context["total"] = $total;
+    echo "sent: ", $sent ? "yes" : "no", "\\n";
+    return $sent ? "notified" : "pending";
+};
+"""
+MOCK_CONTEXT = '{"items": [{"price": 60, "qty": 1}, {"price": 20, "qty": 2}], "email": "buyer@example.com"}'
+MOCK_DOUBLES = '{"importer": {"billing:tax": {"returns": 21.0}}, "services": {"mailer": {"send": {"returns": true}}}}'
+
+
+def mock_project(work: Path) -> Path:
+    """examples/runner copied, with the demonstration Function functions/checkout.php (nothing of a real project)."""
+    example = ROOT / "examples" / "runner"
+    root = work / "runner"
+    shutil.copytree(example, root, ignore=shutil.ignore_patterns("vendor", "composer.lock", ".div"))
+    (root / ".div").mkdir()
+    (root / ".div" / "runner.json").write_text('{"root": "functions", "modules": {}}', encoding="utf-8")
+    (root / "functions" / "checkout.php").write_text(MOCK_FUNCTION, encoding="utf-8")
+    return root
+
+
+def mock_xdebug() -> None:
+    if os.environ.get("DIVIDE_XDEBUG"):
+        from divide import config as _config
+        settings = _config.load()
+        settings["xdebug"] = os.environ["DIVIDE_XDEBUG"]
+        _config.save(settings)
+
+
+@shot
+async def mocksim():
+    """Function Mock Simulation (Xdebug: DIVIDE_XDEBUG or php.ini), on a demonstration Function: the
+    dialog with the doubles the scan found, the question about their null placeholders, the project's
+    opt-in, the playback at a line, the result, the playback at 80 columns, and a stale scenario."""
+    import json as _json
+    import tempfile as _tempfile
+    from divide.app import CM_FUNCTION_SIMULATE
+    from divide.run import funcsim as _fs
+    from divide.ui.dialogs import MessageBox
+    from divide.ui.funcsim import FunctionPlaybackWindow, FunctionSimulationDialog
+    mock_xdebug()
+    keep = "k" if LANGUAGE == "en" else "m"
+    allow = "a" if LANGUAGE == "en" else "p"
+
+    def dialog(app, kind):
+        d = getattr(app.screen, "dialog", None)
+        return d if isinstance(d, kind) else None
+
+    with _tempfile.TemporaryDirectory() as work:
+        root = mock_project(Path(work))
+        file = root / "functions" / "checkout.php"
+        for size in ((120, 34), (80, 24)):
+            app = Divide(root, [file])
+            async with app.run_test(size=size) as pilot:
+                await settle(pilot, 10)
+                app.run_command(CM_FUNCTION_SIMULATE)
+                await until(pilot, lambda: dialog(app, FunctionSimulationDialog), tries=200)
+                d = dialog(app, FunctionSimulationDialog)
+                await until(pilot, lambda: str(d.about.render()).strip(), tries=100)
+                if size == (80, 24):
+                    d.context_input.data = MOCK_CONTEXT
+                    d.doubles_input.data = MOCK_DOUBLES
+                    await pilot.press("alt+m")
+                    await close_box(pilot, app)
+                    await until(pilot, lambda: isinstance(app.active_window(), FunctionPlaybackWindow), tries=200)
+                    win = app.active_window()
+                    win.playback.go(6)
+                    win.refresh_view()
+                    await settle(pilot, 8)
+                    save(app, "function-mock-simulation-80")
+                    continue
+                d.context_input.data = MOCK_CONTEXT
+                d.show_state()
+                await settle(pilot, 6)
+                save(app, "function-mock-simulation-dialog")
+                await pilot.press("alt+m")
+                await until(pilot, lambda: dialog(app, MessageBox), tries=200)
+                await settle(pilot, 6)
+                save(app, "function-mock-simulation-null")
+                await pilot.press("escape")
+                await until(pilot, lambda: dialog(app, FunctionSimulationDialog) is d, tries=200)
+                d.doubles_input.data = MOCK_DOUBLES
+                d.show_state()
+                await settle(pilot, 4)
+                await pilot.press("alt+m")
+                await until(pilot, lambda: dialog(app, MessageBox), tries=200)
+                await settle(pilot, 6)
+                save(app, "function-mock-simulation-opt-in")
+                await pilot.press(allow)
+                await close_box(pilot, app)
+                await until(pilot, lambda: isinstance(app.active_window(), FunctionPlaybackWindow), tries=200)
+                win = app.active_window()
+                win.playback.go(6)
+                win.refresh_view()
+                await settle(pilot, 8)
+                save(app, "function-mock-simulation")
+                await pilot.press("ctrl+end")
+                await settle(pilot, 8)
+                save(app, "function-mock-simulation-result")
+        scenario = _fs.new_scenario(None, "checkout", file, context=_json.loads(MOCK_CONTEXT))
+        scenario["doubles"] = _json.loads(MOCK_DOUBLES)
+        _fs.save_scenario(root, "large", scenario)
+        file.write_text(MOCK_FUNCTION.replace("Total: ", "Sum: "), encoding="utf-8")  # changed since the pin
+        app = Divide(root, [file])
+        async with app.run_test(size=(120, 34)) as pilot:
+            await settle(pilot, 10)
+            app.run_command(CM_FUNCTION_SIMULATE)
+            await until(pilot, lambda: dialog(app, FunctionSimulationDialog), tries=200)
+            d = dialog(app, FunctionSimulationDialog)
+            d.scenario_input.data = "large"
+            d.on_input_line_changed(None)
+            await settle(pilot, 8)
+            save(app, "function-mock-simulation-stale")
+            await pilot.press("escape")
+            await settle(pilot)
+
+
 @shot
 async def trace():
     """Debug > Render trace on the shop: the row where Div decides the condition."""

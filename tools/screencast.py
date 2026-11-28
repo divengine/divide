@@ -1481,6 +1481,81 @@ async def flow_simulation(rec_dir: Path) -> Recorder:
 SCENES["flow-simulation"] = flow_simulation
 
 
+async def function_mock_simulation(rec_dir: Path) -> Recorder:
+    """Function-Mock-Simulation.md: a demonstration Function written for injection; Run > Mock Simulation
+    of a Function, its banner (real PHP, not a sandbox), the doubles the scan found and the question about
+    their nulls, the doubles given, the project's opt-in; the playback line by line in the Function's code,
+    and the result (Xdebug: DIVIDE_XDEBUG or php.ini)."""
+    from divide.app import CM_FUNCTION_SIMULATE  # noqa: F401  (the menu opens it here)
+    from divide.ui.dialogs import MessageBox
+    from divide.ui.funcsim import FunctionPlaybackWindow, FunctionSimulationDialog
+    wiki_shots.mock_xdebug()
+    root = wiki_shots.mock_project(rec_dir.parent)
+    app = Divide(root, [root / "functions" / "checkout.php"])
+
+    def dialog(kind=FunctionSimulationDialog):
+        d = getattr(app.screen, "dialog", None)
+        return d if isinstance(d, kind) else None
+
+    async def typed(field, text: str) -> None:
+        for end in range(8, len(text) + 8, 8):  # as typed (JSON's punctuation has no key names)
+            field.data = text[:end]
+            await rec.snap(0.1, 2)
+        dialog().show_state()
+
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(pilot, 10)
+        rec = Recorder(app, pilot, rec_dir)
+        rec.caption(tr("A Function written for injection: what it needs comes from its context",
+                       "Una Function escrita para inyección: lo que necesita viene de su contexto"))
+        await rec.snap(2.4, 8)
+        rec.caption(tr("Run > Mock Simulation of a Function (Shift+T on a Step does the same)",
+                       "Ejecutar > Mock Simulation de una Function (Shift+T en un Step hace lo mismo)"))
+        await rec.press(wiki_shots.key("run"), hold=1.4)
+        await pilot.press("k")
+        await rec.until(lambda: dialog() is not None)
+        await rec.until(lambda: str(dialog().about.render()).strip())
+        rec.caption(tr("MOCK SIMULATION: real PHP runs, only declared dependencies are replaced",
+                       "MOCK SIMULATION: se ejecuta PHP real, solo se reemplazan las dependencias declaradas"))
+        await rec.snap(3.2)
+        rec.caption(tr("The context; the doubles were found by reading the file, answering null",
+                       "El contexto; los dobles salen de leer el archivo, y responden null"))
+        await typed(dialog().context_input, wiki_shots.MOCK_CONTEXT)
+        await rec.snap(2.4)
+        rec.caption(tr("Null is asked about, never assumed: Back, to give them a value",
+                       "Null se pregunta, nunca se supone: Volver, para darles un valor"))
+        await pilot.press("alt+m")
+        await rec.until(lambda: dialog(MessageBox) is not None)
+        await rec.snap(3.0)
+        await pilot.press("escape")
+        await rec.until(lambda: dialog() is not None)
+        await typed(dialog().doubles_input, wiki_shots.MOCK_DOUBLES)
+        await rec.snap(1.6)
+        rec.caption(tr("The first time in a project, it asks to be allowed: it runs real PHP",
+                       "La primera vez en un proyecto pide permiso: ejecuta PHP real"))
+        await pilot.press("alt+m")
+        await rec.until(lambda: dialog(MessageBox) is not None)
+        await rec.snap(3.2)
+        await pilot.press("a" if wiki_shots.LANGUAGE == "en" else "p")
+        await rec.box()
+        await rec.until(lambda: isinstance(app.active_window(), FunctionPlaybackWindow))
+        rec.caption(tr("Its lines, replayed in its code: the locals and the context before each one",
+                       "Sus líneas, reproducidas en su código: las locales y el contexto antes de cada una"))
+        await rec.snap(2.2, 8)
+        await rec.press("f7", "f7", "f7", "f7", "f7", "f7", hold=0.8)
+        rec.caption(tr("The doubles' calls and the result; moving only moves a cursor, nothing runs",
+                       "Las llamadas a los dobles y el resultado; moverse solo mueve un cursor, no se ejecuta nada"))
+        await rec.press("f8", "f8", hold=1.0)
+        await rec.press("ctrl+end", hold=3.0)
+        await rec.press("ctrl+home", hold=1.6)
+        rec.finish()
+        await settle(pilot)
+    return rec
+
+
+SCENES["function-mock-simulation"] = function_mock_simulation
+
+
 # ------------------------------------------------------------------ output
 def _stamp(seconds: float) -> str:
     ms = round(seconds * 1000)
