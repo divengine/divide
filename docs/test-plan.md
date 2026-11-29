@@ -38,6 +38,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_complete.py`, `test_completion_ui.py` | completion logic and the popup |
 | `test_divjson.py`, `test_jsontree.py` | Div JSON and the tree editor |
 | `test_render.py` | render, includes, data files through Div |
+| `test_data_files.py` | the data file chosen for a template (Run > Data file) kept in `.div/data-files.json`: project paths only, read back when the project opens again, Default back to Div's convention, renames followed, a file of another shape never overwritten |
 | `test_dialector.py` | the dialect assistant and translation, by Div |
 | `test_help.py` | books, topics, links, the help window |
 | `test_helpsearch.py` | help full-text search: sections, ranking, stems and prefixes, stale index rebuilt, the shipped index current, the dialog and Ctrl+F1 |

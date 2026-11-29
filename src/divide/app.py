@@ -141,6 +141,7 @@ from divide.ui.git import (
 )
 from divide.run.script import size_text
 from divide.run import children
+from divide.run import datafiles
 from divide.run import setup as div_setup
 from divide.run import workbench
 from divide import lsp
@@ -172,6 +173,7 @@ CM_RENDER = Command.USER + 9
 CM_OUTPUT = Command.USER + 10
 CM_DATA_FILE = Command.USER + 11
 CM_EDIT_DATA = Command.USER + 12
+CM_DATA_DEFAULT = Command.USER + 13  # Run > Data file: back to Div's convention
 CM_DIV_ENGINE = Command.USER + 13
 CM_DIV_SETUP = Command.USER + 34
 CM_DS_EDIT = Command.USER + 35
@@ -680,6 +682,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     def on_mount(self) -> None:
         children.opening()  # a closed app may have run on this loop before
         self.apply_div_setup()
+        self.load_data_files()
         if self.folder is not None:
             recent.add("folders", self.folder)
         if self.initial_files:
@@ -835,6 +838,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self._loose_dir = None
         recent.add("folders", path)
         self.apply_div_setup()
+        self.load_data_files()
         self.toggle_project()
         self.call_after_refresh(self.refresh_git_state)
         self.call_after_refresh(self.update_status)
@@ -849,6 +853,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.folder = None
         self._loose_dir = None
         self.apply_div_setup()
+        self.load_data_files()
         self.show_welcome()
         self.call_after_refresh(self.refresh_git_state)
         self.call_after_refresh(self.update_status)
@@ -2017,16 +2022,46 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     async def rerender(self) -> None:
         await self.render_template(keep_focus=True)
 
+    def load_data_files(self) -> None:
+        """The data files chosen for the project's templates (``.div/data-files.json``); none without a folder."""
+        self.data_files = {}
+        if self.folder is None:
+            return
+        choices = datafiles.load(self.folder)
+        self.data_files = choices.chosen
+        for problem in choices.problems:
+            self.notify(problem, severity="warning", timeout=8)
+
+    def _remember_data_file(self, template: Path, data: Path | None) -> None:
+        """The choice in this session and, for a project's files, in ``.div/data-files.json``."""
+        if data is None:
+            self.data_files.pop(template, None)
+        else:
+            self.data_files[template] = data
+        problem = datafiles.choose(self.folder, template, data) if self.folder is not None else None
+        if data is None:
+            text = _('{name} renders with {name2} (Div\'s convention)').format(
+                name=template.name, name2=self.data_file_for(template).name)
+        else:
+            text = _('{name} renders with {name2}').format(name=template.name, name2=data.name)
+        self.notify(text + ("\n" + problem if problem else ""), severity="warning" if problem else "information",
+                    timeout=6 if problem else 2)
+
     async def choose_data_file(self) -> None:
         template = self.render_target()
         if template is None:
             await self.run_dialog(information(_('Data file'), _('Open a Div template first.')))
             return
         current = self.data_file_for(template)
-        dialog = FileDialog(_('Data for {name}').format(name=template.name), current.parent, name=current.name, pattern="*.json", ok_label=_('~O~K'))
-        if await self.run_dialog(dialog) == Command.OK and dialog.chosen:
-            self.data_files[template] = dialog.chosen
-            self.notify(_('{name} renders with {name2}').format(name=template.name, name2=dialog.chosen.name), timeout=2)
+        chosen = template in self.data_files
+        extra = [(_('~D~efault'), CM_DATA_DEFAULT, "default")] if chosen else []
+        dialog = FileDialog(_('Data for {name}').format(name=template.name), current.parent, name=current.name,
+                            pattern="*.json", ok_label=_('~O~K'), buttons=extra)
+        command = await self.run_dialog(dialog)
+        if command == Command.OK and dialog.chosen:
+            self._remember_data_file(template, dialog.chosen)
+        elif command == CM_DATA_DEFAULT:
+            self._remember_data_file(template, None)
 
     def edit_data(self) -> None:
         """Open the template's data file (a new one if it does not exist yet)."""

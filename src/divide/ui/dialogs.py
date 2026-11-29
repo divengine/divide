@@ -5,6 +5,7 @@ from __future__ import annotations
 from divide.i18n import _
 
 import fnmatch
+from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
 
@@ -256,10 +257,11 @@ class FileDialog(_Dialog):
 
     def __init__(
         self, title: str, directory: Path, *, name: str = "", pattern: str = "*", ok_label: str = _('~O~pen'),
-        folders: bool = False,
+        folders: bool = False, buttons: Sequence[tuple[str, Command, str]] = (),
     ) -> None:
         super().__init__(title=title)
         self.folders = folders
+        self.extra_buttons = tuple(buttons)  # (label, command, id): each ends the dialog with its command
         if folders:
             pattern = "."
         self.directory = directory.resolve()
@@ -288,6 +290,8 @@ class FileDialog(_Dialog):
             with Vertical(classes="fd-buttons"):
                 yield Button(self.ok_label, Command.OK, is_default=True, id="ok")
                 yield Button(_('Cancel'), Command.CANCEL, id="cancel")
+                for label, command, ident in self.extra_buttons:
+                    yield Button(label, command, id=ident)
         yield self.info
 
     def on_mount(self) -> None:
@@ -371,6 +375,11 @@ class FileDialog(_Dialog):
         self.end_modal(Command.OK)
 
     def on_command_message(self, message) -> None:
+        if any(message.command == command for _label, command, _ident in self.extra_buttons):
+            message.stop()
+            message.prevent_default()
+            self.end_modal(message.command)
+            return
         if message.command == Command.OK:
             message.stop()
             message.prevent_default()  # Dialog would end_modal(OK) without a chosen path

@@ -18,6 +18,7 @@ from textual.screen import ModalScreen
 from textual_vision.constants import Command
 from textual_vision.menus import Menu, MenuBox, MenuItem, Separator
 
+from divide.run import datafiles
 from divide.ui.dialogs import InputDialog, confirm, information
 from divide.ui.shadow import install_shadows
 from divide.ui.windows import ProjectTree
@@ -419,6 +420,9 @@ class ExplorerMixin:
                 win.editor.set_path(new_path)
                 self._relabel(win)  # type: ignore[attr-defined]
         self.data_files = {moved(k): moved(v) for k, v in self.data_files.items()}  # type: ignore[attr-defined]
+        folder = getattr(self, "folder", None)
+        if folder is not None and (problem := datafiles.moved(folder, old, new)):
+            self.notify(problem, severity="warning", timeout=8)  # type: ignore[attr-defined]
         breakpoints = getattr(self, "breakpoints", None)
         if breakpoints:
             moved_points: dict = {}

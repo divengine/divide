@@ -6754,3 +6754,41 @@ msgstr ""
 msgid "── web server {address} ──"
 msgstr ""
 
+
+msgid "~D~efault"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} renders with {name2} (Div's convention)"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is outside the project: its data file is chosen for this session only"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is outside the project: it is used for this session only"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: cannot be read ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: not valid JSON ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: expected {{\"templates\": {{\"template\": \"data file\"}}}}"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: skipped {template!r}: {data!r} (not two paths inside the project)"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: cannot be written ({error})"
+msgstr ""
+
+msgid ": not changed"
+msgstr ""

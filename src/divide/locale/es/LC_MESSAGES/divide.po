@@ -6616,3 +6616,41 @@ msgstr "~M~antener null y guardar"
 
 msgid "~K~eep null and simulate"
 msgstr "~M~antener null y simular"
+
+msgid "~D~efault"
+msgstr "~P~or defecto"
+
+#, python-brace-format
+msgid "{name} renders with {name2} (Div's convention)"
+msgstr "{name} se renderiza con {name2} (convención de Div)"
+
+#, python-brace-format
+msgid "{name} is outside the project: its data file is chosen for this session only"
+msgstr "{name} está fuera del proyecto: su archivo de datos se elige solo para esta sesión"
+
+#, python-brace-format
+msgid "{name} is outside the project: it is used for this session only"
+msgstr "{name} está fuera del proyecto: se usa solo en esta sesión"
+
+#, python-brace-format
+msgid "{file}: cannot be read ({error})"
+msgstr "{file}: no se puede leer ({error})"
+
+#, python-brace-format
+msgid "{file}: not valid JSON ({error})"
+msgstr "{file}: no es JSON válido ({error})"
+
+#, python-brace-format
+msgid "{file}: expected {{\"templates\": {{\"template\": \"data file\"}}}}"
+msgstr "{file}: se esperaba {{\"templates\": {{\"plantilla\": \"archivo de datos\"}}}}"
+
+#, python-brace-format
+msgid "{file}: skipped {template!r}: {data!r} (not two paths inside the project)"
+msgstr "{file}: se omite {template!r}: {data!r} (no son dos rutas dentro del proyecto)"
+
+#, python-brace-format
+msgid "{file}: cannot be written ({error})"
+msgstr "{file}: no se puede escribir ({error})"
+
+msgid ": not changed"
+msgstr ": sin cambios"
