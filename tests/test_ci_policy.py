@@ -17,9 +17,11 @@ OK = {"result": "success"}
 
 
 def needs(tests="success", docs_only="false", ff="true", **over):
+    """What ci-ok's needs look like; ``tests`` is the result of every job that tests the code."""
     n = {
         "changes": {"result": "success", "outputs": {"docs_only": docs_only, "fast_forward": ff}},
-        "docs": OK, "tests": {"result": tests}, "release-note": OK,
+        "docs": OK, "release-note": OK,
+        **{job: {"result": tests} for job in policy.TESTED_JOBS},
     }
     n.update(over)
     return n
@@ -117,12 +119,32 @@ def test_a_code_change_needs_every_job():
     assert policy.gate("pull_request", needs()) == []
 
 
-@pytest.mark.parametrize("tests", ["failure", "cancelled", "skipped", "missing"])
-def test_a_code_change_without_the_matrix_fails(tests):
-    n = needs(tests=tests)
-    if tests == "missing":
-        del n["tests"]
-    assert policy.gate("pull_request", n)
+def test_the_tested_jobs_are_the_matrix_and_the_acceptance_jobs():
+    assert policy.TESTED_JOBS == ("tests", "acceptance", "terminal")
+
+
+@pytest.mark.parametrize("job", ["tests", "acceptance", "terminal"])
+@pytest.mark.parametrize("result", ["failure", "cancelled", "skipped", "missing"])
+def test_a_code_change_without_any_tested_job_fails(job, result):
+    n = needs()
+    if result == "missing":
+        del n[job]
+    else:
+        n[job] = {"result": result}
+    problems = policy.gate("pull_request", n)
+    assert problems and all(p.startswith(f"{job}:") for p in problems), problems
+    assert policy.gate("push", n)  # main too
+
+
+@pytest.mark.parametrize("job", ["tests", "acceptance", "terminal"])
+def test_docs_only_may_skip_each_tested_job_but_not_fail_it(job):
+    for result in ("failure", "cancelled", "missing"):
+        n = needs(tests="skipped", docs_only="true")
+        if result == "missing":
+            del n[job]
+        else:
+            n[job] = {"result": result}
+        assert policy.gate("pull_request", n), (job, result)
 
 
 def test_docs_only_may_skip_the_matrix_and_nothing_else():
@@ -222,15 +244,33 @@ def test_the_workflow_triggers_on_every_pull_request():
 def test_ci_ok_always_runs_and_needs_every_job():
     gate = job("ci-ok")
     assert re.search(r"^    if: always\(\)\s*$", gate, re.M)
-    assert re.search(r"^    needs: \[changes, docs, tests, release-note\]\s*$", gate, re.M)
+    assert re.search(r"^    needs: \[changes, docs, tests, acceptance, terminal, release-note\]\s*$", gate, re.M)
     assert "ci_policy.py gate" in gate and "toJSON(needs)" in gate
     assert "continue-on-error" not in WORKFLOW
 
 
+@pytest.mark.parametrize("name", ["tests", "acceptance", "terminal"])
+def test_only_documentation_skips_a_tested_job(name):
+    tested = job(name)
+    assert re.search(r"^    needs: changes\s*$", tested, re.M)
+    assert re.search(r"^    if: needs\.changes\.outputs\.docs_only != 'true'\s*$", tested, re.M)
+
+
+def test_the_acceptance_jobs_run_on_linux_each_its_own_folder_and_nothing_twice():
+    """acceptance/ is outside the tests job's testpaths, and each acceptance job names one folder."""
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'^testpaths = \["tests"\]\s*$', pyproject, re.M)
+    assert re.search(r"python -m pytest [^\n]*-o faulthandler_timeout=300\s*$", job("tests"), re.M)  # no folder named
+    for name, folder in (("acceptance", "acceptance/journeys"), ("terminal", "acceptance/terminal")):
+        body = job(name)
+        assert re.search(r"^    runs-on: ubuntu-latest\s*$", body, re.M) and "matrix" not in body
+        runs = re.findall(r"python -m pytest .*$", body, re.M)
+        assert len(runs) == 1 and runs[0].rstrip().endswith(folder), runs
+        assert 'DIVIDE_ACCEPTANCE_STRICT: "1"' in body  # a scenario that cannot run fails, never skips
+
+
 def test_only_documentation_skips_the_matrix():
     tests = job("tests")
-    assert re.search(r"^    needs: changes\s*$", tests, re.M)
-    assert re.search(r"^    if: needs\.changes\.outputs\.docs_only != 'true'\s*$", tests, re.M)
     assert "ci_policy.py classify" in job("changes") and "ci_policy.py docs" in job("docs")
     assert not re.search(r"^    if:", job("docs"), re.M) and not re.search(r"^    if:", job("changes"), re.M)
 

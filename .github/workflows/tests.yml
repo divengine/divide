@@ -20,8 +20,9 @@ permissions:
 
 # The policy (.github/scripts/ci_policy.py, #44): a pull request that changes only docs/**
 # gets the documentation checks and not the test matrix; anything else gets the full
-# matrix. ci-ok, which always runs, is the one check to require: it passes only on the
-# explicit results every job that applies gave.
+# matrix, and the acceptance journeys and real-terminal tests (acceptance/, Linux only).
+# ci-ok, which always runs, is the one check to require: it passes only on the explicit
+# results every job that applies gave.
 jobs:
   changes:
     name: What changed
@@ -109,6 +110,82 @@ jobs:
         # (it neither fails nor stops the test)
         run: MCP_TS_SDK="$RUNNER_TEMP/mcp-ts" python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300
 
+  acceptance:
+    name: Acceptance journeys (Linux)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+          coverage: none
+
+      - name: Div and Runner for the generator example (its vendor/)
+        run: composer install --no-interaction --no-progress --working-dir examples/generator
+
+      - name: divide and the acceptance tests' tools
+        run: python -m pip install -e ".[dev]" -r acceptance/requirements.txt
+
+      - name: User journeys (acceptance/journeys, not in the tests job's testpaths)
+        env:
+          DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/acceptance-evidence
+          DIVIDE_ACCEPTANCE_STRICT: "1"  # a scenario that cannot run fails: nothing is skipped here
+        run: python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300 acceptance/journeys
+
+      - name: Evidence of the failures (screens, processes)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-evidence
+          path: ${{ runner.temp }}/acceptance-evidence
+          if-no-files-found: ignore
+
+  terminal:
+    name: Real terminal (Linux)
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: shivammathur/setup-php@v2  # php -S, served from divide
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - name: divide (its divide command) and the acceptance tests' tools
+        run: python -m pip install -e ".[dev]" -r acceptance/requirements.txt
+
+      - name: divide in a real terminal (acceptance/terminal, tui-test)
+        env:
+          DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/terminal-evidence
+          DIVIDE_ACCEPTANCE_STRICT: "1"
+        run: python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300 acceptance/terminal
+
+      - name: Evidence of the failures (screens, traces, processes)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-evidence
+          path: ${{ runner.temp }}/terminal-evidence
+          if-no-files-found: ignore
+
   release-note:
     name: A new version has its note
     if: github.event_name == 'pull_request'
@@ -134,7 +211,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, docs, tests, release-note]
+    needs: [changes, docs, tests, acceptance, terminal, release-note]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

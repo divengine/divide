@@ -1,8 +1,8 @@
 # Acceptance Test Catalogue
 
-**Status: proposal, under review.** Four scenarios are automated as a proof of concept (marked
-**PoC**). The others are the proposed catalogue, not tests yet. How they are automated, run and
-reported is in [acceptance-testing.md](acceptance-testing.md).
+**Status: under review.** Four scenarios are automated and run in CI on Linux (marked
+**automated**). The others are the proposed catalogue, not tests yet. How they are automated,
+run and reported is in [acceptance-testing.md](acceptance-testing.md).
 
 Each scenario states what a developer does and what they can observe. The use cases are those of
 the [use-case model](use-case-model.md).
@@ -28,19 +28,19 @@ the [use-case model](use-case-model.md).
   an HTTP answer, never a value read from divide's internals. A journey reaches its state only
   through keys and the command line. Its precondition files are made by the test before divide
   starts, the way a developer's project is already on disk.
-- **Every scenario** runs on a copy of the project, with settings, histories and Div setup of its
+- **Every scenario** runs on Linux, on a copy of the project, with settings, histories and Div setup of its
   own. After divide exits, no process the scenario started is left.
 
 ## Start, files, editing and exit
 
 | ID | Use cases | Layer | Preconditions | Actions | Expected results | Status |
 |---|---|---|---|---|---|---|
-| AT-001 | UC1, UC2 | J | A project with `page.tpl` holding `Hello`. | `divide PROJECT page.tpl`; type `World `; F2; Alt+X. Open the project again with the same file. | The window names `page.tpl`; after F2 the file on disk holds `World Hello`; divide exits. Opened again, the screen shows `World Hello` with no unsaved mark. | **PoC** |
-| RT-001 | UC1, UC2 | T | As AT-001, in a 120x34 terminal, with the installed `divide`. | The same as AT-001's first part. | As AT-001, plus: the screen is drawn (title, status line), the exit code is 0, and no process of the test is left. | **PoC** |
+| AT-001 | UC1, UC2 | J | A project with `page.tpl` holding `Hello`. | `divide PROJECT page.tpl`; type `World `; F2; Alt+X. Open the project again with the same file. | The window names `page.tpl`; after F2 the file on disk holds `World Hello`; divide exits. Opened again, the screen shows `World Hello` with no unsaved mark. | **automated** |
+| RT-001 | UC1, UC2 | T | As AT-001, in a 120x34 terminal, with the installed `divide`. | The same as AT-001's first part. | As AT-001, plus: the screen is drawn (title, status line), the exit code is 0, and no process of the test is left. | **automated** |
 | AT-002 | UC1 | J | A project with two files, one of them modified and not saved. | Alt+X; answer **No** (keep editing); Alt+X; answer **Yes** or **No** to saving. | Asked once per unsaved file. **No** keeps divide open. Saving writes the file; not saving leaves the disk as it was. | proposed |
 | AT-003 | UC1 | J | No folder given. | `divide`; open a folder from the Welcome window; File > Close folder. | The Welcome window lists the folder as recent; Close folder goes back to Welcome. | proposed |
 | AT-004 | UC13 | J | A project with files in subfolders. | Ctrl+P, type a few letters, Enter; Shift+F2, search a word, Enter. | The chosen file opens. Find in files lists every match, and Enter opens the line with the match selected. | proposed |
-| RT-002 | UC12, UC1 | T | A project with `index.php`; PHP; a free local port. | `divide PROJECT`; Run > Web server; empty the address and type a free one; Tab to "Open in the browser" and clear it; Start; fetch a page over HTTP from outside divide; Alt+X. | The page is served by divide's `php -S`, a real child process. divide exits with 0 within 15 s, and no process of the test is left, the server included. | **PoC** |
+| RT-002 | UC12, UC1 | T | A project with `index.php`; PHP; a free local port. | `divide PROJECT`; Run > Web server; empty the address and type a free one; Tab to "Open in the browser" and clear it; Start; fetch a page over HTTP from outside divide; Alt+X. | The page is served by divide's `php -S`, a real child process. divide exits with 0 within 15 s, and no process of the test is left, the server included. | **automated** |
 | RT-003 | UC1 | T | A project. | Start divide; resize the terminal to 80x24 and back; Alt+X. | The screen is redrawn at each size (status line visible); exit code 0. | proposed |
 | RT-004 | UC15 | T | A project; the interface in Spanish (`LANG=es_ES.UTF-8`). | Start divide; F10; Esc; Alt+X. | The menu bar and status line are in Spanish; only ASCII/CP437 glyphs are drawn; exit code 0. | proposed |
 
@@ -48,7 +48,7 @@ the [use-case model](use-case-model.md).
 
 | ID | Use cases | Layer | Preconditions | Actions | Expected results | Status |
 |---|---|---|---|---|---|---|
-| AT-010 | UC20 | J (+T proposed) | A copy of `examples/generator` with its Composer packages; no `build/`, no saved run. | `divide PROJECT flows/generate_php_dto.yml`; Alt+1; Ctrl+F9; type `generate.json`; Enter. Then the same again. | First run `done`, and the report says the class was generated. The artifacts pass the **independent check** (below). The second run is `done`, skips generation and leaves both files byte for byte as they were. No process left. | **PoC** |
+| AT-010 | UC20 | J (+T proposed) | A copy of `examples/generator` with its Composer packages; no `build/`, no saved run. | `divide PROJECT flows/generate_php_dto.yml`; Alt+1; Ctrl+F9; type `generate.json`; Enter. Then the same again. | First run `done`, and the report says the class was generated. The artifacts pass the **independent check** (below). The second run is `done`, skips generation and leaves both files byte for byte as they were. No process left. | **automated** |
 | AT-011 | UC20 | J | As AT-010; the model has a field of type `integer`. | Run the Flow. | The run ends in error before anything is written: no `build/`, the problem is in Messages. | proposed |
 | AT-012 | UC20 | J | A Flow whose Step pauses. | Run it; Resume. | The first run ends paused; Resume continues from the saved context and ends `done`; the Steps already run are not run again (their side effects are not repeated). | proposed |
 | AT-013 | UC23, UC20 | J | `examples/generator`; a doubles file that answers `outputs_current` with `false` and `true`. | Shift+F9 with each doubles file; then a real run. | The simulations take each path on the board, and no file of `build/` is written by them. The real run writes `build/`. A simulation never touches the real run's checkpoint. | proposed |

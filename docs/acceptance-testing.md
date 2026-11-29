@@ -1,8 +1,12 @@
 # Acceptance and End-to-End Testing
 
-**Status: proposal and proof of concept, under review.** Nothing here runs in CI yet. The CI
-design in [section 8](#8-ci-integration-design) is a plan to review before any workflow changes.
-The scenarios are in the [acceptance test catalogue](acceptance-catalogue.md).
+**Status: under review.** The four first scenarios and their CI jobs (Linux only) are in place for
+review: see [section 8](#8-ci-integration). The scenarios are in the
+[acceptance test catalogue](acceptance-catalogue.md).
+
+**Scope: Linux.** Both layers run on Linux only. Cross-platform behaviour stays covered by the
+existing unit and integration matrix (Linux, macOS and Windows), which is unchanged.
+Real-terminal and journey tests on macOS and Windows are not planned at this stage.
 
 ## 1. Purpose
 
@@ -84,10 +88,11 @@ What tui-test does that matters here:
 - On Windows, pexpect has no pseudo-terminal: `PopenSpawn` runs the program without a terminal, which is not a test of divide in a terminal. Windows would need `pywinpty` (ConPTY) as a second backend, with its own code.
 - pyte's last release is from 2023.
 
-### Recommendation (pending the cross-platform check)
+### Decision
 
-- **Use tui-test 0.1.1, pinned exactly**, behind the small fixture in `acceptance/support/terminal.py`, so that the tool can be replaced later without touching the scenarios. pexpect + pyte stays the fallback for Linux and macOS.
-- **The choice is not final** until the same tests have run on GitHub's `macos-latest` and `windows-latest` runners. This proof of concept has only run on Linux. See [section 11](#11-open-decisions).
+- **tui-test 0.1.1 is the real-terminal tool, for Linux.** It is pinned exactly in `acceptance/requirements.txt`.
+- **It stays replaceable.** The scenarios reach it only through the `terminal` fixture and `acceptance/support/terminal.py`, so another tool (pexpect + pyte, for one) can take its place without touching them.
+- **macOS and Windows** were not evaluated further: the layers run on Linux only (see the scope above).
 
 ## 4. Repository organization
 
@@ -173,34 +178,36 @@ The proof of concept met three traps that this rule makes visible:
 
 With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, that folder is copied to `<folder>/<test id>/`, which CI uploads as an artifact. A passing test keeps nothing.
 
-## 8. CI integration design
+## 8. CI integration
 
-This is a design to review. The workflow is not changed by this proof of concept.
+In this pull request, for review: `.github/workflows/tests.yml`, `.github/scripts/ci_policy.py` and
+`tests/test_ci_policy.py`.
 
-Two jobs are added to `.github/workflows/tests.yml`, beside `tests`:
+Two jobs beside `tests`, on Linux only:
 
-| Job | Runs on | What |
+| Job | Runs on | Runs |
 |---|---|---|
-| `acceptance` | ubuntu-latest, Python 3.12; windows-latest and macos-latest once layer J has run there | `pytest acceptance/journeys` |
-| `terminal` | ubuntu-latest, macos-latest, windows-latest, Python 3.12 | `pytest acceptance/terminal` |
+| `acceptance` | ubuntu-latest, Python 3.12, PHP 8.3 and Composer (the generator's `vendor/`) | `pytest acceptance/journeys` |
+| `terminal` | ubuntu-latest, Python 3.12, PHP 8.3 | `pytest acceptance/terminal` |
 
-- **Gating.** Both have `needs: changes` and `if: needs.changes.outputs.docs_only != 'true'`, as `tests` has.
-  - The documentation-only policy is unchanged: a pull request that touches only `docs/` gets the documentation checks, and neither job.
-  - Every other change, and every push to `main`, gets both.
-- **Setup.** Both prepare the environment the way `tests` does (PHP 8.3, Composer, the examples' `vendor/`, `pip install -e ".[dev]"`), plus `pip install -r acceptance/requirements.txt`.
-  - They do not need Node or the TypeScript MCP SDK.
-  - Xdebug is needed only by the scenarios that debug.
-- **No double run.** `tests` keeps running `pytest` with `testpaths = ["tests"]`, and the new jobs name their folders, so no test runs in two jobs. The suite's existing UI tests stay where they are; a journey does not copy them.
-- **Evidence.** Each job sets `DIVIDE_ACCEPTANCE_ARTIFACTS` and uploads that folder with `actions/upload-artifact` when it fails.
+- **The unit and integration matrix** (`tests`: Linux 3.11 and 3.12, macOS, Windows) is unchanged.
+- **Documentation-only policy.** Both jobs have `needs: changes` and `if: needs.changes.outputs.docs_only != 'true'`, as `tests` has, so the policy is unchanged.
+  - A pull request that touches only `docs/` gets the documentation checks and none of the three.
+  - Every other change, and every push to `main`, gets all three.
+- **No double run.**
+  - `tests` runs `pytest` with `testpaths = ["tests"]` and names no folder.
+  - Each acceptance job names its own folder.
+  - No test runs in two jobs. A test in `test_ci_policy.py` keeps it that way.
+- **Nothing skips in CI.** `DIVIDE_ACCEPTANCE_STRICT=1` turns a missing precondition (PHP, the generator's `vendor/`, tui-test) into a failure instead of a skip, so a scenario never passes by not running. Locally, without it, such a scenario is skipped.
+- **Evidence.** Each job sets `DIVIDE_ACCEPTANCE_ARTIFACTS`, and on failure uploads that folder (`actions/upload-artifact`).
 - **`ci-ok`:**
-  - gets `needs: [changes, docs, tests, acceptance, terminal, release-note]`;
-  - `ci_policy.py gate` checks `acceptance` and `terminal` exactly as it checks `tests`: skipped only on a documentation-only pull request, success otherwise. Anything else, a missing job included, fails;
+  - it needs `[changes, docs, tests, acceptance, terminal, release-note]`;
+  - `ci_policy.py gate` checks the three tested jobs (`TESTED_JOBS`) alike: each may be skipped only on a documentation-only pull request, and must succeed otherwise;
+  - a failure, a cancellation or a missing job fails `ci-ok`;
   - the ruleset keeps requiring `ci-ok` alone, so nothing changes on GitHub's side.
-
-**Before the gate changes**, in this order:
-1. `test_ci_policy.py` gains the gate's cases for the two jobs (success, failure, skipped on documentation only, missing), and the workflow invariants it already checks: every job that applies is in `ci-ok`'s `needs`, and both jobs carry the documentation-only condition.
-2. The jobs run first on a pull request **without** being in `ci-ok`, so their results on the three systems are seen before anything depends on them.
-3. Only then are they added to `ci-ok`'s `needs` and to `gate`.
+- **`test_ci_policy.py` covers:**
+  - the gate's cases for each tested job (failure, cancelled, skipped, missing; on a pull request and on `main`; on a documentation-only pull request);
+  - the workflow's invariants: `ci-ok`'s `needs`, the documentation-only condition on each tested job, Linux only for the acceptance jobs, one folder each, strict mode, and `testpaths`.
 
 ## 9. Packaged-binary smoke tests
 
@@ -209,21 +216,19 @@ Two jobs are added to `.github/workflows/tests.yml`, beside `tests`:
   - This proves that the packaged program starts in a real terminal, draws its screen, takes keys, saves and exits cleanly without leaving processes.
   - It catches what `--version` cannot: a missing data file in the bundle (themes, help books, grammars, locales), a terminal driver that fails, a native library that does not load.
 - **Proposed release gate.** `release` would then need both the build and its smoke test.
-- **Timing.** This is a later phase, after the CI jobs. No release or tag is part of this proposal.
+- **Timing.** This is a later phase, after the CI jobs, on Linux like them. No release or tag is part of this proposal.
 
 ## 10. What the proof of concept found about divide
 
-These findings come from the tests. They are not fixed here; each is to be triaged on its own:
+These findings come from the tests. They are recorded in the backlog and are not part of this
+change:
 - **Re-running a Flow.** After a Flow run, the Output window has the focus, and Ctrl+F9 there does not run the Flow again: the developer must first go back to the Flow's window (Alt+1). Whether Ctrl+F9 in a run's Output should re-run its Flow is a product decision.
 - **The Web server dialog's check box.** "Open in the browser" (`~O~`) cannot be reached with Alt+O while the address field has the focus.
   - With Pilot, Alt+O does nothing.
   - In a real terminal, the field receives `^o`.
 - **Dialog fields and early keys.** A dialog's field is selected only after the first refresh, so keys that arrive right after the dialog shows (a fast typist, a paste) are inserted before the default instead of replacing it.
 
-## 11. Open decisions
+## 11. Next
 
-- **The real-terminal tool.** tui-test needs to run on `macos-latest` and `windows-latest` before it is chosen.
-  - The proposal is one temporary run of `acceptance/terminal` on those runners: a job on this proof of concept's pull request, outside `ci-ok`, removed afterwards.
-  - It needs the owner's approval, because it touches CI.
-- **The first scenarios to automate after review.** The catalogue's AT-002, AT-011, AT-013, AT-016 (after H1a), RT-003 and RT-004 are proposed.
-- **Whether layer J also runs on Windows and macOS**, or only on Ubuntu, with layer T covering the platform differences.
+- **Integrate first.** The four scenarios (AT-001, AT-010, RT-001, RT-002) and their two jobs come first, before the catalogue grows.
+- **Then extend the catalogue.** The candidates are AT-002, AT-011, AT-013, AT-016 (after H1a), RT-003 and RT-004.

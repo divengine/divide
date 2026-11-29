@@ -46,6 +46,16 @@ def evidence(request, tmp_path) -> Path:
         print(f"\nevidence: {dest}")
 
 
+def need(ok: bool, reason: str) -> None:
+    """A scenario's precondition on the machine. Locally it is skipped without it; in CI
+    (``DIVIDE_ACCEPTANCE_STRICT=1``) it fails, so a missing tool never passes as a skipped test."""
+    if ok:
+        return
+    if os.environ.get("DIVIDE_ACCEPTANCE_STRICT") == "1":
+        pytest.fail(f"cannot run: {reason}")
+    pytest.skip(reason)
+
+
 @pytest.fixture
 def box(tmp_path) -> Sandbox:
     return sandbox(tmp_path)
@@ -55,9 +65,13 @@ def box(tmp_path) -> Sandbox:
 def generator_project(box) -> Path:
     root = copy_example(box, "generator")
     runner = root / "vendor" / "divengine" / "runner" / "bin" / "run.php"
-    if not shutil.which("php") or not runner.is_file():
-        pytest.skip("needs php and composer install --working-dir examples/generator")
+    need(bool(shutil.which("php")) and runner.is_file(), "needs php and composer install --working-dir examples/generator")
     return root
+
+
+@pytest.fixture
+def php():
+    need(bool(shutil.which("php")), "needs php")
 
 
 @pytest.fixture
@@ -76,7 +90,10 @@ def no_process_left(box):
 @pytest.fixture
 async def terminal(request, evidence):
     """A tui-test terminal for one test. On a failure, its trace and the screen go to the evidence."""
-    tui_test = pytest.importorskip("tui_test", reason="pip install -r acceptance/requirements.txt")
+    try:
+        import tui_test
+    except ImportError:
+        need(False, "needs pip install -r acceptance/requirements.txt (tui-test)")
     tt = tui_test.TuiTest(trace=tui_test.TraceOptions(mode="on-failure", directory=str(evidence / "trace")))
     try:
         yield tt

@@ -19,7 +19,7 @@
 | Unit | pytest | lexer, dialect, diagnostics, completion, outline, Div JSON, search, fuzzy matching, themes, help parsing, DBGp parsing |
 | Integration (system tools) | pytest + subprocesses | render and resolve through `bridge.php` and Div; `php -l`; scripts; `php -S`; Xdebug; LSP (a fake server and real ones); git on real repositories made by the test; `gh` and `tea` as fake programs that record what they were asked; Composer |
 | UI / system | pytest-asyncio + Textual `run_test` / `Pilot` | each window, dialog and command, driven by keys and mouse |
-| Acceptance (proposal) | pytest + Pilot; tui-test in a real terminal | complete user journeys and the real program in a terminal, in `acceptance/`, apart from this suite: see [acceptance-testing.md](acceptance-testing.md) and the [catalogue](acceptance-catalogue.md) |
+| Acceptance | pytest + Pilot; tui-test in a real terminal (Linux) | complete user journeys and the real program in a terminal, in `acceptance/`, apart from this suite: see [acceptance-testing.md](acceptance-testing.md) and the [catalogue](acceptance-catalogue.md) |
 | Visual | `tools/wiki_shots.py`, `tools/screencast.py` | screenshots and GIFs of the manual from the running app, reviewed by eye |
 | Packaging | pytest | the version manifest, the Homebrew and Scoop manifests; the winget and MSIX manifests are generated and tested too, but those channels are deferred (the release sends nothing to winget or the Microsoft Store unless their secrets or variables are set) |
 
@@ -119,6 +119,10 @@ every push to `main`, runs the whole suite: Ubuntu with Python 3.11 and 3.12,
 macOS and Windows with 3.12, with PHP 8.3, Composer, Xdebug and Div installed
 in the shop example. Each test is named (`-v`), and a test running past
 5 minutes has every thread's traceback dumped (`faulthandler_timeout=300`).
+Two more jobs, on Linux only and under the same rule, run the
+[acceptance tests](acceptance-testing.md): `acceptance` (the user journeys,
+`acceptance/journeys`) and `terminal` (divide in a real terminal,
+`acceptance/terminal`). Neither folder is in `testpaths`, so no test runs twice.
 `ci-ok` always runs and passes only on the explicit success of every job that
 applies, on a head that contains its base. It is the check `main` requires. A
 release is built only from a commit whose tests passed.

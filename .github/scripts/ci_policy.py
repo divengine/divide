@@ -97,6 +97,12 @@ def same_tree(a: str, b: str, cwd: str | None = None) -> bool:
 
 
 # ---------------------------------------------------------------------- gate
+# The jobs that test the code: each runs on every change but a documentation-only pull request.
+# tests: the unit and integration matrix (Linux, macOS, Windows); acceptance: the user journeys
+# (acceptance/journeys) and terminal: divide in a real terminal (acceptance/terminal), both on Linux.
+TESTED_JOBS = ("tests", "acceptance", "terminal")
+
+
 def gate(event: str, needs: dict) -> list[str]:
     """What keeps ``ci-ok`` from passing (empty: it passes)."""
     problems: list[str] = []
@@ -113,12 +119,13 @@ def gate(event: str, needs: dict) -> list[str]:
         problems.append(f"docs: {result('docs')}")
     pr = event == "pull_request"
     docs = output("changes", "docs_only") == "true" and pr  # anything but an explicit "true" is code
-    tests = result("tests")
-    if docs:
-        if tests not in ("skipped", "success"):
-            problems.append(f"tests: {tests} (documentation-only: skipped expected)")
-    elif tests != "success":
-        problems.append(f"tests: {tests} (this change needs the full matrix)")
+    for job in TESTED_JOBS:
+        got = result(job)
+        if docs:
+            if got not in ("skipped", "success"):
+                problems.append(f"{job}: {got} (documentation-only: skipped expected)")
+        elif got != "success":
+            problems.append(f"{job}: {got} (this change needs it)")
     if pr:
         if result("release-note") != "success":
             problems.append(f"release-note: {result('release-note')}")

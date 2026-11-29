@@ -8,17 +8,12 @@ Expected: the page is served by divide's ``php -S`` (the server is a real child 
 the test's mark); divide exits with code 0 within 15 s of Alt+X; no process of the test is left,
 the server included.
 """
-import shutil
 import socket
 import urllib.request
 
-import pytest
 
 from support import processes
 from support import terminal as term
-
-pytestmark = pytest.mark.skipif(not shutil.which("php"), reason="needs php")
-
 
 def free_address() -> str:
     with socket.socket() as s:
@@ -26,7 +21,7 @@ def free_address() -> str:
         return f"127.0.0.1:{s.getsockname()[1]}"
 
 
-async def test_exit_stops_the_web_server_and_leaves_nothing(box, no_process_left, terminal):
+async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, no_process_left, terminal):
     (box.root / "index.php").write_text("<?php echo 'served by divide';\n", encoding="utf-8")
     address = free_address()
     await term.start(terminal, box, str(box.root))
