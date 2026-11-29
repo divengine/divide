@@ -26,6 +26,34 @@ def marked(run_id: str) -> list[psutil.Process]:
     return found
 
 
+def left_behind(run_id: str, evidence, timeout: float) -> list[psutil.Process]:
+    """The marked processes still alive after ``timeout`` seconds; when there are any, what is known
+    of each is written to ``evidence/processes.txt`` before anything kills them."""
+    left = wait_none_left(run_id, timeout)
+    if left:
+        (evidence / "processes.txt").write_text(details(left), encoding="utf-8")
+    return left
+
+
+def details(procs: list[psutil.Process]) -> str:
+    """Each process as the evidence keeps it: pid, parent, state, start, folder and command line."""
+    lines = []
+    for proc in procs:
+        try:
+            with proc.oneshot():
+                info = {"pid": proc.pid, "ppid": proc.ppid(), "name": proc.name(), "status": proc.status(),
+                        "started": time.strftime("%H:%M:%S", time.localtime(proc.create_time()))}
+                try:
+                    info["cwd"] = proc.cwd()
+                except psutil.Error:
+                    info["cwd"] = "?"
+                info["cmdline"] = " ".join(proc.cmdline())
+        except psutil.Error as e:
+            info = {"pid": proc.pid, "gone": type(e).__name__}
+        lines.append("  ".join(f"{k}={v}" for k, v in info.items()))
+    return "\n".join(lines) + "\n"
+
+
 def describe(procs: list[psutil.Process]) -> str:
     lines = []
     for proc in procs:

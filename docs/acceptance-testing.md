@@ -174,9 +174,19 @@ The proof of concept met three traps that this rule makes visible:
 **On a failure** the test keeps evidence in its `evidence/` folder:
 - the screen as text;
 - for layer T, an SVG screenshot and tui-test's trace;
-- the processes left behind.
+- `processes.txt`, for each process left behind: pid, parent, state, start time, folder and command line. It is written before the processes are killed.
 
-With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, that folder is copied to `<folder>/<test id>/`, which CI uploads as an artifact. A passing test keeps nothing.
+A failure can be found after the scenario's body has passed. The usual case is processes still running when `no_process_left` ends, found in a fixture's teardown. That failure keeps its evidence too:
+- `evidence` is the first acceptance fixture to start (`box` asks for it) and the last to end, so the other fixtures have written their evidence before it decides.
+- The terminal fixture always writes the screen, because a later fixture may still fail the test.
+- `no_process_left` marks the test failed before it kills anything.
+
+With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, the folder of a failed test is copied to `<folder>/<test id>/`, which CI uploads as an artifact. A passing test keeps nothing.
+
+`test_support_checks.py` runs a scenario in a pytest of its own to prove this. The scenario passes but leaves a process running. The test checks three things:
+- the run fails in the teardown;
+- `processes.txt`, with that process's pid and command line, is in `DIVIDE_ACCEPTANCE_ARTIFACTS`;
+- the process was killed.
 
 ## 8. CI integration
 

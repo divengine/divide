@@ -30,14 +30,24 @@ def pytest_runtest_makereport(item, call):
     setattr(item, f"report_{report.when}", report)
 
 
+def mark_failed(node) -> None:
+    """A failure found while the test ends (a fixture's teardown): its evidence is kept too."""
+    node.acceptance_failed_in_teardown = True
+
+
 @pytest.fixture
 def evidence(request, tmp_path) -> Path:
-    """A folder for what explains a failure. Kept, and copied out, only when the test failed."""
+    """A folder for what explains a failure. Copied out only when the test failed: in its setup,
+    in its body, or in a fixture's teardown that found a problem (processes left behind).
+
+    It is the first of the acceptance fixtures to start and the last to end, so every other
+    fixture has written its evidence by the time it is copied."""
     folder = tmp_path / "evidence"
     folder.mkdir()
     yield folder
-    failed = any(getattr(request.node, f"report_{when}", None) and getattr(request.node, f"report_{when}").failed
-                 for when in ("setup", "call"))
+    failed = getattr(request.node, "acceptance_failed_in_teardown", False) or any(
+        getattr(request.node, f"report_{when}", None) and getattr(request.node, f"report_{when}").failed
+        for when in ("setup", "call"))
     target = os.environ.get("DIVIDE_ACCEPTANCE_ARTIFACTS")
     if failed and target and any(folder.iterdir()):
         name = re.sub(r"[^A-Za-z0-9_.-]+", "_", request.node.nodeid)
@@ -57,7 +67,7 @@ def need(ok: bool, reason: str) -> None:
 
 
 @pytest.fixture
-def box(tmp_path) -> Sandbox:
+def box(evidence, tmp_path) -> Sandbox:
     return sandbox(tmp_path)
 
 
@@ -75,16 +85,18 @@ def php():
 
 
 @pytest.fixture
-def no_process_left(box):
-    """After the test: no process carrying this test's mark is alive (those left are killed).
+def no_process_left(request, box, evidence):
+    """After the test: no process carrying this test's mark is alive. Those left are described in
+    the evidence (``processes.txt``), the test is failed, and they are killed.
 
     Ask for it before ``terminal``: fixtures end in reverse order, so the terminal closes first."""
     yield
-    left = processes.wait_none_left(box.run_id, timeout=10)
+    left = processes.left_behind(box.run_id, evidence, timeout=10)
     if left:
         text = processes.describe(left)
+        mark_failed(request.node)
         processes.kill(left)
-        pytest.fail(f"processes left behind after divide closed:\n{text}")
+        pytest.fail(f"processes left behind after the scenario:\n{text}")
 
 
 @pytest.fixture
@@ -100,10 +112,9 @@ async def terminal(request, evidence):
     finally:
         report = getattr(request.node, "report_call", None)
         failed = report is None or report.failed
-        if failed:
-            try:
-                (evidence / "screen.txt").write_text(await tt.text(), encoding="utf-8")
-                await tt.screenshot(str(evidence / "screen.svg"))
-            except Exception:  # the session may be gone: the evidence is best effort
-                pass
+        try:  # always: a later fixture (no_process_left) may still fail the test; copied only then
+            (evidence / "screen.txt").write_text(await tt.text(), encoding="utf-8")
+            await tt.screenshot(str(evidence / "screen.svg"))
+        except Exception:  # the session may be gone: the evidence is best effort
+            pass
         await tt.close(failed=failed)

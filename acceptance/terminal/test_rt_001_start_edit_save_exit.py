@@ -9,7 +9,7 @@ from support import processes
 from support import terminal as term
 
 
-async def test_start_edit_save_exit(box, no_process_left, terminal):
+async def test_start_edit_save_exit(box, evidence, no_process_left, terminal):
     page = box.root / "page.tpl"
     page.write_text("Hello\n", encoding="utf-8")
     await term.start(terminal, box, str(box.root), str(page))
@@ -26,5 +26,5 @@ async def test_start_edit_save_exit(box, no_process_left, terminal):
     await terminal.wait_exit(timeout=15_000)
     assert await term.exit_code(terminal) == 0
     # Checked while the terminal is still open: closing it would end what is still attached to it.
-    left = processes.wait_none_left(box.run_id, timeout=10)
+    left = processes.left_behind(box.run_id, evidence, timeout=10)  # described in the evidence
     assert left == [], "left behind:\n" + processes.describe(left)

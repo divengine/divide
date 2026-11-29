@@ -21,7 +21,7 @@ def free_address() -> str:
         return f"127.0.0.1:{s.getsockname()[1]}"
 
 
-async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, no_process_left, terminal):
+async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, no_process_left, terminal):
     (box.root / "index.php").write_text("<?php echo 'served by divide';\n", encoding="utf-8")
     address = free_address()
     await term.start(terminal, box, str(box.root))
@@ -57,5 +57,5 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, no_process
     await terminal.wait_exit(timeout=15_000)
     assert await term.exit_code(terminal) == 0
     # Checked while the terminal is still open: closing it would end what is still attached to it.
-    left = processes.wait_none_left(box.run_id, timeout=10)
+    left = processes.left_behind(box.run_id, evidence, timeout=10)  # described in the evidence
     assert left == [], "left behind:\n" + processes.describe(left)
