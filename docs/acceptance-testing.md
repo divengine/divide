@@ -1,0 +1,229 @@
+# Acceptance and End-to-End Testing
+
+**Status: proposal and proof of concept, under review.** Nothing here runs in CI yet. The CI
+design in [section 8](#8-ci-integration-design) is a plan to review before any workflow changes.
+The scenarios are in the [acceptance test catalogue](acceptance-catalogue.md).
+
+## 1. Purpose
+
+The [test plan](test-plan.md)'s suite checks divide feature by feature: units, integration with
+the real tools, and each window and dialog with Textual's Pilot. Many of those tests reach their
+state through divide's own methods (`app.run_command`, settings written before the app starts),
+and none starts divide as a user does. Acceptance tests answer a different question: **can a
+developer do the job, from the keyboard, start to finish, and does divide end cleanly?**
+
+They add to the suite, and do not replace it:
+- the existing tests stay, unchanged;
+- an acceptance test checks a whole journey, and leaves the details of each feature to the tests
+  that already have them;
+- no testing DSL is introduced. The tests are pytest functions, with plain fixtures and helpers.
+
+## 2. Two layers
+
+| | User journeys (J) | Real terminal (T) |
+|---|---|---|
+| Runs | divide inside the test's process, with Textual's Pilot (`app.run_test`) | the installed `divide` (or a packaged binary) in a pseudo-terminal, with [tui-test](https://github.com/microsoft/tui-test) |
+| Input | Pilot's keys | the byte sequences a terminal sends (`ESC x`, `ESC [1;5F`...) |
+| Observes | the screen as Textual draws it (`screen()`: the compositor's lines), files, processes | the screen a terminal emulator shows, the exit code, files, processes, HTTP |
+| Covers | complete workflows: generator runs, simulations, debugging, Git... | process start (entry point, arguments, environment), keyboard decoding, terminal rendering, resizing, shutdown and child processes |
+| Does not cover | the entry point, the terminal driver, key decoding, real shutdown | detailed workflow checks: each is a short smoke test of a journey that J checks fully |
+| Cost (PoC, Linux) | 1.6 to 8 s per journey | 2.9 to 4.8 s per test, the process checks included |
+
+A journey's rule is **no internal shortcuts**:
+- It gets to a state only through keys and the command line.
+- It reads only what a user can see, or the effects outside divide: files, processes, a server's
+  answers.
+- Files that a precondition needs are written before divide starts, as a developer's project is
+  already on disk.
+
+## 3. Tool for the real terminal
+
+### Evaluated: Microsoft tui-test
+
+Facts checked on 2026-11-29 (sources: the repository, its CI workflow, PyPI and npm):
+
+- **There are two different tools under this name.**
+  - **0.0.x** (2024 to 2026-04): a Node test runner in the style of Playwright, on node-pty and xterm.js.
+  - **0.1.x** (0.1.0 on 2026-10-03, 0.1.1 on 2026-10-23): a rewrite with a native Rust engine and bindings for Rust, **Python**, JavaScript and Go.
+- **The Python binding** is `pip install tui-test`, at 0.1.1, for Python 3.8 or newer.
+  - Its wheels carry the engine for manylinux 2.28 (x86_64, aarch64), musllinux, macOS (x86_64, arm64) and Windows x64. It needs no Node.
+  - The API is asyncio only, and there is no pytest plugin: divide writes its own fixture.
+- **What it is built on:**
+  - the pseudo-terminal is `portable-pty`;
+  - on Windows it ships Microsoft's ConPTY (`conpty.dll`, `OpenConsole.exe`);
+  - the default emulator is alacritty's.
+- **What its API offers:**
+  - locators (`get_by_text(...).expect()`) that wait up to a deadline;
+  - `press`, `type` and `write`;
+  - `wait_exit` and the process's exit code;
+  - screenshots in SVG or PNG;
+  - a trace kept on failure.
+- **Its own CI** runs the Python binding on `ubuntu-24.04`, `macos-latest` and `windows-2022` (not `windows-latest`), with Python 3.11, plus 3.8 and 3.14 on Ubuntu.
+- **Risks:**
+  - 0.1 is a young rewrite, maintained almost entirely by one person;
+  - few projects use it from Python;
+  - five issues are open (one about flaky readiness detection in its own tests under load).
+
+### Proof of concept on Linux, measured
+
+- **Same journey with both tools:** open, type, save and exit ran through tui-test 0.1.1 and through pexpect 4.9 + pyte 0.8.2.
+  - Both worked.
+  - One run took 1.7 to 2.7 s with tui-test and 2.4 to 3.2 s with pexpect + pyte.
+- **The PoC's tests are stable:**
+  - RT-001 and RT-002 passed 8 out of 8 times each (5 runs before the in-test process check was added, 3 after);
+  - the journeys AT-001 and AT-010 passed 5 out of 5 times each.
+
+What tui-test does that matters here:
+- **Alt keys.** `press("Alt+x")` sends the right bytes (`ESC x`), but divide received Esc, then `x`. Sending the sequence in one `write("\x1bx")` works, so the terminal fixture sends Alt keys that way.
+- **Unknown key names.** A key name it does not know (`ctrl+end` instead of `Ctrl+End`) is ignored without an error.
+- **Exit code.** The program's exit code is in `(await tt.state()).exited`. `get_exit_code()` is for a shell command's exit code.
+
+### pexpect + pyte
+
+- It works on Linux and macOS.
+- On Windows, pexpect has no pseudo-terminal: `PopenSpawn` runs the program without a terminal, which is not a test of divide in a terminal. Windows would need `pywinpty` (ConPTY) as a second backend, with its own code.
+- pyte's last release is from 2023.
+
+### Recommendation (pending the cross-platform check)
+
+- **Use tui-test 0.1.1, pinned exactly**, behind the small fixture in `acceptance/support/terminal.py`, so that the tool can be replaced later without touching the scenarios. pexpect + pyte stays the fallback for Linux and macOS.
+- **The choice is not final** until the same tests have run on GitHub's `macos-latest` and `windows-latest` runners. This proof of concept has only run on Linux. See [section 11](#11-open-decisions).
+
+## 4. Repository organization
+
+```
+acceptance/
+  conftest.py                 fixtures: box, generator_project, evidence, no_process_left, terminal
+  requirements.txt            the acceptance tools, pinned (tui-test, psutil)
+  support/
+    isolation.py              a project copy and settings of the test's own; the process mark
+    processes.py              the test's processes, found by that mark (psutil)
+    pilot.py                  screen() and until() for journeys
+    terminal.py               starting divide in a real terminal; Alt keys; exit code
+    generated.py              the independent check of examples/generator's artifacts
+  journeys/                   layer J: test_at_<id>_<what>.py, plus the support checks
+  terminal/                   layer T: test_rt_<id>_<what>.py
+docs/acceptance-catalogue.md  the scenarios, with IDs, use cases and status
+docs/acceptance-testing.md    this document
+```
+
+- A test file is named after its catalogue ID, and its docstring repeats the scenario's preconditions, actions and expected results. A test and its scenario are changed together.
+- `pyproject.toml` keeps `testpaths = ["tests"]`, so `pytest` alone still runs only the existing suite. `acceptance/` runs only when it is named on the command line. No test runs in two jobs.
+- `acceptance/journeys/test_support_checks.py` checks the checks:
+  - the process check finds a survivor of its own test, and nothing of another's;
+  - the artifact check reports each kind of broken class, README and manifest.
+
+## 5. Running them
+
+After the usual setup (`pip install -e ".[dev]"`, and `composer install --working-dir examples/generator` for the generator scenarios):
+
+```sh
+pip install -r acceptance/requirements.txt
+python -m pytest acceptance/journeys        # layer J
+python -m pytest acceptance/terminal        # layer T (the installed divide)
+python -m pytest acceptance/journeys/test_at_010_run_the_generator.py   # one scenario
+```
+
+- **Small machines.** One file per process, as with the rest of the suite (see the test plan).
+- **Keeping the evidence.** Set `DIVIDE_ACCEPTANCE_ARTIFACTS=<folder>` to keep the evidence of failures.
+- **Testing a packaged binary.** Set `DIVIDE_ACCEPTANCE_COMMAND=<path>` to run layer T against that binary instead of the installed entry point (see [section 9](#9-packaged-binary-smoke-tests)).
+
+## 6. Fixtures and isolation
+
+- **`box`** gives each test a project folder and a home of its own:
+  - `XDG_CONFIG_HOME` and `DIV_HOME` point inside the test's temporary folder, outside the project. divide writes the recent folders at start, so they must stay out of the project's searches.
+  - Trust is never inherited from the developer's machine. A scenario that needs a trust decision makes it through the UI.
+- **The process mark.** `box` also gives the test a unique value, `DIVIDE_ACCEPTANCE_RUN`, in the environment of everything it starts. Children inherit the environment, so `support/processes.py` finds every process of the test with psutil, without asking divide what it started.
+- **`generator_project`** copies `examples/generator` without `build/` or divide's run state, and links its installed `vendor/`. Where links are not allowed (Windows), it copies `vendor/`. Without PHP or the packages, the test is skipped.
+- **`no_process_left`** kills and reports any marked process still alive after the test. Ask for it before `terminal`: fixtures end in reverse order.
+  - On Linux, divide's children die with it (`PR_SET_PDEATHSIG`), and closing a pseudo-terminal ends what is attached to it.
+  - That is why the terminal tests also check, inside the test, right after `wait_exit` and before the terminal closes, that nothing is left.
+
+## 7. Synchronization, timeouts and diagnostics
+
+**Waits are conditions with a deadline, never fixed sleeps.**
+- `until(pilot, condition, what)` polls between Pilot pauses.
+- tui-test's locators wait for their text.
+- Processes are polled until none is left.
+
+The proof of concept met three traps that this rule makes visible:
+- **Text shown is not the same as ready.**
+  - The Web server dialog is drawn before its field is selected (the selection comes after the first refresh), so keys sent as soon as it shows are inserted before the default address instead of replacing it.
+  - The test empties the field explicitly, the way a user does after seeing it.
+- **Look for text only the target shows.**
+  - "Initial context" is also in Runner's log in the Output window, so a wait for the Run Flow dialog on that text passed with no dialog open.
+  - The test waits for the dialog's own label.
+- **A transient is not a signal.**
+  - The progress box closes on its own after a few seconds.
+  - A run is over when its effect is there: `build/report.json` rewritten, and the box gone.
+
+**Deadlines.**
+
+| Level | Default | Where |
+|---|---|---|
+| A wait | 20 s; 60 s for a generator run | `until()` / `until_on_screen()` |
+| A tui-test wait | 5 s for text; 15 s for exit | tui-test's own defaults; `wait_exit(timeout=15_000)` |
+| A test | 300 s, then every thread's traceback is dumped | `-o faulthandler_timeout=300`, as in the suite |
+| A CI job | 20 minutes | `timeout-minutes` |
+
+**On a failure** the test keeps evidence in its `evidence/` folder:
+- the screen as text;
+- for layer T, an SVG screenshot and tui-test's trace;
+- the processes left behind.
+
+With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, that folder is copied to `<folder>/<test id>/`, which CI uploads as an artifact. A passing test keeps nothing.
+
+## 8. CI integration design
+
+This is a design to review. The workflow is not changed by this proof of concept.
+
+Two jobs are added to `.github/workflows/tests.yml`, beside `tests`:
+
+| Job | Runs on | What |
+|---|---|---|
+| `acceptance` | ubuntu-latest, Python 3.12; windows-latest and macos-latest once layer J has run there | `pytest acceptance/journeys` |
+| `terminal` | ubuntu-latest, macos-latest, windows-latest, Python 3.12 | `pytest acceptance/terminal` |
+
+- **Gating.** Both have `needs: changes` and `if: needs.changes.outputs.docs_only != 'true'`, as `tests` has.
+  - The documentation-only policy is unchanged: a pull request that touches only `docs/` gets the documentation checks, and neither job.
+  - Every other change, and every push to `main`, gets both.
+- **Setup.** Both prepare the environment the way `tests` does (PHP 8.3, Composer, the examples' `vendor/`, `pip install -e ".[dev]"`), plus `pip install -r acceptance/requirements.txt`.
+  - They do not need Node or the TypeScript MCP SDK.
+  - Xdebug is needed only by the scenarios that debug.
+- **No double run.** `tests` keeps running `pytest` with `testpaths = ["tests"]`, and the new jobs name their folders, so no test runs in two jobs. The suite's existing UI tests stay where they are; a journey does not copy them.
+- **Evidence.** Each job sets `DIVIDE_ACCEPTANCE_ARTIFACTS` and uploads that folder with `actions/upload-artifact` when it fails.
+- **`ci-ok`:**
+  - gets `needs: [changes, docs, tests, acceptance, terminal, release-note]`;
+  - `ci_policy.py gate` checks `acceptance` and `terminal` exactly as it checks `tests`: skipped only on a documentation-only pull request, success otherwise. Anything else, a missing job included, fails;
+  - the ruleset keeps requiring `ci-ok` alone, so nothing changes on GitHub's side.
+
+**Before the gate changes**, in this order:
+1. `test_ci_policy.py` gains the gate's cases for the two jobs (success, failure, skipped on documentation only, missing), and the workflow invariants it already checks: every job that applies is in `ci-ok`'s `needs`, and both jobs carry the documentation-only condition.
+2. The jobs run first on a pull request **without** being in `ci-ok`, so their results on the three systems are seen before anything depends on them.
+3. Only then are they added to `ci-ok`'s `needs` and to `gate`.
+
+## 9. Packaged-binary smoke tests
+
+- **What the release does now.** `release.yml` builds divide with PyInstaller (and an AppImage, MSI and MSIX), and runs only `--version` on the result.
+- **Proposed smoke step.** After each build, and before the `release` job publishes anything, run `pytest acceptance/terminal` with `DIVIDE_ACCEPTANCE_COMMAND` pointing at the built binary. These are the same tests, with no copy.
+  - This proves that the packaged program starts in a real terminal, draws its screen, takes keys, saves and exits cleanly without leaving processes.
+  - It catches what `--version` cannot: a missing data file in the bundle (themes, help books, grammars, locales), a terminal driver that fails, a native library that does not load.
+- **Proposed release gate.** `release` would then need both the build and its smoke test.
+- **Timing.** This is a later phase, after the CI jobs. No release or tag is part of this proposal.
+
+## 10. What the proof of concept found about divide
+
+These findings come from the tests. They are not fixed here; each is to be triaged on its own:
+- **Re-running a Flow.** After a Flow run, the Output window has the focus, and Ctrl+F9 there does not run the Flow again: the developer must first go back to the Flow's window (Alt+1). Whether Ctrl+F9 in a run's Output should re-run its Flow is a product decision.
+- **The Web server dialog's check box.** "Open in the browser" (`~O~`) cannot be reached with Alt+O while the address field has the focus.
+  - With Pilot, Alt+O does nothing.
+  - In a real terminal, the field receives `^o`.
+- **Dialog fields and early keys.** A dialog's field is selected only after the first refresh, so keys that arrive right after the dialog shows (a fast typist, a paste) are inserted before the default instead of replacing it.
+
+## 11. Open decisions
+
+- **The real-terminal tool.** tui-test needs to run on `macos-latest` and `windows-latest` before it is chosen.
+  - The proposal is one temporary run of `acceptance/terminal` on those runners: a job on this proof of concept's pull request, outside `ci-ok`, removed afterwards.
+  - It needs the owner's approval, because it touches CI.
+- **The first scenarios to automate after review.** The catalogue's AT-002, AT-011, AT-013, AT-016 (after H1a), RT-003 and RT-004 are proposed.
+- **Whether layer J also runs on Windows and macOS**, or only on Ubuntu, with layer T covering the platform differences.

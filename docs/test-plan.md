@@ -19,6 +19,7 @@
 | Unit | pytest | lexer, dialect, diagnostics, completion, outline, Div JSON, search, fuzzy matching, themes, help parsing, DBGp parsing |
 | Integration (system tools) | pytest + subprocesses | render and resolve through `bridge.php` and Div; `php -l`; scripts; `php -S`; Xdebug; LSP (a fake server and real ones); git on real repositories made by the test; `gh` and `tea` as fake programs that record what they were asked; Composer |
 | UI / system | pytest-asyncio + Textual `run_test` / `Pilot` | each window, dialog and command, driven by keys and mouse |
+| Acceptance (proposal) | pytest + Pilot; tui-test in a real terminal | complete user journeys and the real program in a terminal, in `acceptance/`, apart from this suite: see [acceptance-testing.md](acceptance-testing.md) and the [catalogue](acceptance-catalogue.md) |
 | Visual | `tools/wiki_shots.py`, `tools/screencast.py` | screenshots and GIFs of the manual from the running app, reviewed by eye |
 | Packaging | pytest | the version manifest, the Homebrew and Scoop manifests; the winget and MSIX manifests are generated and tested too, but those channels are deferred (the release sends nothing to winget or the Microsoft Store unless their secrets or variables are set) |
 

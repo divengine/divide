@@ -1,0 +1,34 @@
+"""Driving divide in the test's own process with Textual's Pilot, as a user would.
+
+A journey only presses keys and reads what is on the screen or on disk. It never calls divide's
+methods to get somewhere (no ``app.run_command``, no settings written behind divide's back).
+
+- :func:`screen` is the screen as text: the lines Textual draws, nothing of divide's state.
+- :func:`until` waits for a condition, polling between Pilot pauses, with a deadline. It never
+  waits a fixed time. Its failure says what it waited for, and the evidence keeps the screen.
+"""
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+
+import pytest
+
+
+def screen(app) -> str:
+    return "\n".join(strip.text for strip in app.screen._compositor.render_strips())
+
+
+async def until(pilot, condition: Callable[[], object], what: str, timeout: float = 20.0):
+    deadline = time.monotonic() + timeout
+    while True:
+        value = condition()
+        if value:
+            return value
+        if time.monotonic() >= deadline:
+            pytest.fail(f"waited {timeout:.0f} s for {what}\n--- screen ---\n{screen(pilot.app)}")
+        await pilot.pause()
+
+
+async def until_on_screen(pilot, text: str, timeout: float = 20.0) -> None:
+    await until(pilot, lambda: text in screen(pilot.app), f"{text!r} on the screen", timeout)

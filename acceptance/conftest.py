@@ -1,0 +1,92 @@
+"""Fixtures of the acceptance tests (acceptance/journeys and acceptance/terminal).
+
+Not collected by the unit and integration suite (``testpaths = ["tests"]``): this folder runs only
+when it is named, ``pytest acceptance/journeys`` or ``pytest acceptance/terminal``.
+
+On a failure, the test's evidence (the screen, the terminal's trace, the processes left) is kept
+in ``$DIVIDE_ACCEPTANCE_ARTIFACTS/<test>/`` when that variable is set (CI uploads that folder),
+and the path is printed.
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from support import processes  # noqa: E402
+from support.isolation import Sandbox, copy_example, sandbox  # noqa: E402
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call):
+    outcome = yield
+    report = outcome.get_result()
+    setattr(item, f"report_{report.when}", report)
+
+
+@pytest.fixture
+def evidence(request, tmp_path) -> Path:
+    """A folder for what explains a failure. Kept, and copied out, only when the test failed."""
+    folder = tmp_path / "evidence"
+    folder.mkdir()
+    yield folder
+    failed = any(getattr(request.node, f"report_{when}", None) and getattr(request.node, f"report_{when}").failed
+                 for when in ("setup", "call"))
+    target = os.environ.get("DIVIDE_ACCEPTANCE_ARTIFACTS")
+    if failed and target and any(folder.iterdir()):
+        name = re.sub(r"[^A-Za-z0-9_.-]+", "_", request.node.nodeid)
+        dest = Path(target) / name
+        shutil.copytree(folder, dest, dirs_exist_ok=True)
+        print(f"\nevidence: {dest}")
+
+
+@pytest.fixture
+def box(tmp_path) -> Sandbox:
+    return sandbox(tmp_path)
+
+
+@pytest.fixture
+def generator_project(box) -> Path:
+    root = copy_example(box, "generator")
+    runner = root / "vendor" / "divengine" / "runner" / "bin" / "run.php"
+    if not shutil.which("php") or not runner.is_file():
+        pytest.skip("needs php and composer install --working-dir examples/generator")
+    return root
+
+
+@pytest.fixture
+def no_process_left(box):
+    """After the test: no process carrying this test's mark is alive (those left are killed).
+
+    Ask for it before ``terminal``: fixtures end in reverse order, so the terminal closes first."""
+    yield
+    left = processes.wait_none_left(box.run_id, timeout=10)
+    if left:
+        text = processes.describe(left)
+        processes.kill(left)
+        pytest.fail(f"processes left behind after divide closed:\n{text}")
+
+
+@pytest.fixture
+async def terminal(request, evidence):
+    """A tui-test terminal for one test. On a failure, its trace and the screen go to the evidence."""
+    tui_test = pytest.importorskip("tui_test", reason="pip install -r acceptance/requirements.txt")
+    tt = tui_test.TuiTest(trace=tui_test.TraceOptions(mode="on-failure", directory=str(evidence / "trace")))
+    try:
+        yield tt
+    finally:
+        report = getattr(request.node, "report_call", None)
+        failed = report is None or report.failed
+        if failed:
+            try:
+                (evidence / "screen.txt").write_text(await tt.text(), encoding="utf-8")
+                await tt.screenshot(str(evidence / "screen.svg"))
+            except Exception:  # the session may be gone: the evidence is best effort
+                pass
+        await tt.close(failed=failed)

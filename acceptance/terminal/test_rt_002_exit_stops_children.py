@@ -1,0 +1,66 @@
+"""RT-002 Exiting divide stops what it started: no hang, no process left (UC12, UC1).
+
+Preconditions: a project with ``index.php``; PHP installed; a free local port; no settings.
+Actions: ``divide PROJECT``; Run > Web server (Alt+R, W); empty the address and type a free one;
+Tab three times to "Open in the browser" and Space to clear it; Enter (Start); fetch a page over
+HTTP from outside divide; Alt+X.
+Expected: the page is served by divide's ``php -S`` (the server is a real child process, carrying
+the test's mark); divide exits with code 0 within 15 s of Alt+X; no process of the test is left,
+the server included.
+"""
+import shutil
+import socket
+import urllib.request
+
+import pytest
+
+from support import processes
+from support import terminal as term
+
+pytestmark = pytest.mark.skipif(not shutil.which("php"), reason="needs php")
+
+
+def free_address() -> str:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return f"127.0.0.1:{s.getsockname()[1]}"
+
+
+async def test_exit_stops_the_web_server_and_leaves_nothing(box, no_process_left, terminal):
+    (box.root / "index.php").write_text("<?php echo 'served by divide';\n", encoding="utf-8")
+    address = free_address()
+    await term.start(terminal, box, str(box.root))
+    await terminal.get_by_text("Alt+X Exit").expect()
+
+    await term.alt(terminal, "r")                            # Run menu
+    await terminal.get_by_text("Web server...").expect()
+    await terminal.press("w")
+    await terminal.get_by_text("Address (host:port)").expect()
+    # The field is selected once the dialog has refreshed; keys can arrive before that, so the
+    # field is emptied explicitly rather than relying on the selection.
+    await terminal.press("End")
+    await terminal.press(*["Backspace"] * 40)
+    await terminal.type(address)
+    await terminal.get_by_text(f" {address} ").expect()
+    await terminal.press("Tab", "Tab", "Tab")                # Document root, Router script, the check box
+    await terminal.press("Space")                            # "Open in the browser": off
+    await terminal.get_by_text("[ ] Open in the browser").expect()
+    await terminal.press("Enter")                            # Start
+
+    body = None
+    for _ in range(100):                                     # the server answers: the condition, bounded
+        try:
+            with urllib.request.urlopen(f"http://{address}/", timeout=0.2) as answer:
+                body = answer.read().decode()
+                break
+        except OSError:
+            await terminal.get_by_text("Web server").expect()  # yields to the session between tries
+    assert body == "served by divide"
+    assert any("php" in " ".join(p.cmdline()) for p in processes.marked(box.run_id)), "no php -S of the test"
+
+    await term.alt(terminal, "x")
+    await terminal.wait_exit(timeout=15_000)
+    assert await term.exit_code(terminal) == 0
+    # Checked while the terminal is still open: closing it would end what is still attached to it.
+    left = processes.wait_none_left(box.run_id, timeout=10)
+    assert left == [], "left behind:\n" + processes.describe(left)
