@@ -111,6 +111,56 @@ def test_dbgp_packets_and_values():
     assert dbgp.uri_path("file:///a%20b/c.php") == Path("/a b/c.php") and dbgp.uri_path("dbgp://1") is None
 
 
+
+class _Xdebug:
+    """A fake engine: each command's reply arrives in the next turn of the loop, as from a socket."""
+
+    def __init__(self, reader: asyncio.StreamReader) -> None:
+        self.reader = reader
+
+    def write(self, data: bytes) -> None:
+        tx = data.rstrip(b"\0").split(b" -i ")[1].split(b" ")[0].decode()
+        xml = f'<response xmlns="{dbgp.NS["d"]}" command="step_into" transaction_id="{tx}"/>'.encode()
+        asyncio.get_running_loop().call_soon(self.reader.feed_data, str(len(xml)).encode() + b"\0" + xml + b"\0")
+
+    async def drain(self) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+class _CancelledWithTheReply(dbgp.DebugSession):
+    """Cancels ``task`` once, in the very turn of the loop in which a reply arrives, before it reaches the command."""
+
+    task: asyncio.Task | None = None
+
+    async def _packet(self) -> ET.Element:
+        reply = await super()._packet()
+        if self.task is not None:
+            asyncio.get_running_loop().call_soon(self.task.cancel)
+            self.task = None
+        return reply
+
+
+async def test_a_cancellation_that_comes_with_a_reply_is_never_lost():
+    """#30, CPython gh-86296: on Python 3.11 an asyncio.wait_for whose reply had just arrived returned it and lost
+    the cancellation of the task awaiting it, so the time limit of a line trace (functrace.record) could not stop
+    the stepping. The cancellation lands here in that very turn of the loop, with no timing involved."""
+    reader = asyncio.StreamReader()
+    session = _CancelledWithTheReply(Path("?"))
+    session._reader, session._writer = reader, _Xdebug(reader)
+
+    async def step() -> str:
+        for _ in range(50):
+            await session.command("step_into")
+        return "stepped on"
+
+    task = asyncio.ensure_future(step())
+    session.task = task
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
 @needs_php
 async def test_run_script_and_stop(tmp_path):
     script = tmp_path / "a.php"

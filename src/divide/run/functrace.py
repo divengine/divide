@@ -218,7 +218,8 @@ async def record(request: fs.SimRequest, *, tripwire: bool = False, php: str | N
                                limit=fs.RESULT_BYTES)
         recorder = _Recorder(session, request.file, fs.limit(request.scenario, "lines"), request.project)  # type: ignore[arg-type]
         try:
-            await asyncio.wait_for(recorder.run(), fs.limit(request.scenario, "seconds"))
+            async with asyncio.timeout(fs.limit(request.scenario, "seconds")):  # not wait_for: see DebugSession.command
+                await recorder.run()
         except TimeoutError:
             sim.status = "timeout"
         except (DebugError, OSError, ET.ParseError) as exc:

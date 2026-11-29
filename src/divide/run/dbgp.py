@@ -258,7 +258,8 @@ class DebugSession:
         session = cls(Path("?"))
         session._reader, session._writer = reader, writer
         try:
-            init = await asyncio.wait_for(session._handshake(), CONNECT_TIMEOUT)
+            async with asyncio.timeout(CONNECT_TIMEOUT):
+                init = await session._handshake()
         except (DebugError, TimeoutError, OSError, ET.ParseError) as exc:
             await session._shutdown()
             raise DebugError(_('Xdebug connection failed: {exc}').format(exc=exc)) from None
@@ -298,7 +299,11 @@ class DebugSession:
             self._writer.write(line.encode() + b"\0")
             await self._writer.drain()
             while True:
-                reply = await asyncio.wait_for(self._packet(), timeout)
+                # asyncio.timeout, never wait_for, in this module: on Python 3.11 a wait_for whose reply had just
+                # arrived returned it and lost the caller's cancellation (CPython gh-86296, #30), so a time limit
+                # around the stepping (functrace.record) could not stop it
+                async with asyncio.timeout(timeout):
+                    reply = await self._packet()
                 if reply.tag == f"{{{NS['d']}}}response" and reply.get("transaction_id") == tx:
                     return reply
 
@@ -375,7 +380,8 @@ class DebugSession:
                 self._proc.kill()  # busy in PHP: Xdebug would not read a command before the next break
         elif self._writer is not None and self.state != "stopped":
             try:
-                await asyncio.wait_for(self.command("stop"), 2)
+                async with asyncio.timeout(2):
+                    await self.command("stop")
             except (DebugError, TimeoutError, OSError):
                 pass
         await self._shutdown()
@@ -399,7 +405,8 @@ class DebugSession:
         if self._proc is not None:
             if self._proc.returncode is None:
                 try:
-                    await asyncio.wait_for(self._proc.wait(), wait)
+                    async with asyncio.timeout(wait):
+                        await self._proc.wait()
                 except TimeoutError:
                     self._proc.kill()
                     await self._proc.wait()
