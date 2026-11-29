@@ -38,7 +38,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_complete.py`, `test_completion_ui.py` | completion logic and the popup |
 | `test_divjson.py`, `test_jsontree.py` | Div JSON and the tree editor |
 | `test_render.py` | render, includes, data files through Div |
-| `test_data_files.py` | the data file chosen for a template (Run > Data file) kept in `.div/data-files.json`: project paths only, read back when the project opens again, Default back to Div's convention, renames followed, a file of another shape never overwritten |
+| `test_data_files.py` | the data file chosen for a template (Run > Data file) kept in `.div/data-files.json`: project paths only, read back when the project opens again, Default back to Div's convention, renames followed, a file of another shape never overwritten; the Default button's hotkey free and its label fitting in every language |
 | `test_dialector.py` | the dialect assistant and translation, by Div |
 | `test_help.py` | books, topics, links, the help window |
 | `test_helpsearch.py` | help full-text search: sections, ranking, stems and prefixes, stale index rebuilt, the shipped index current, the dialog and Ctrl+F1 |
@@ -75,7 +75,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_setup.py`, `test_divsetup.py` | the Div setup (layers, problems, trust, what the bridge gets) and Options > Div setup |
 | `test_fswatch.py` | changes made outside divide, through the system's notifications (watchdog): the watcher and the project window that follows them |
 | `test_messagebox.py` | MessageBox ends on its own buttons' commands (OK, Cancel, Yes, No, and its own such as the replace prompt's All), through `valid()` |
-| `test_mcp.py`, `test_mcp_http.py` | divide's MCP server: the tools and stdio through the official Python SDK's client, and the Streamable HTTP transport, its guards and its life (with the TypeScript SDK's client when `MCP_TS_SDK` is set) |
+| `test_mcp.py`, `test_mcp_http.py` | divide's MCP server: the tools and stdio through the official Python SDK's client (a render takes the data file chosen in divide unless the request names one or gives data), and the Streamable HTTP transport, its guards and its life (with the TypeScript SDK's client when `MCP_TS_SDK` is set) |
 | `test_flow.py` | Runner Flows run through the real Runner (`examples/runner`): pause and resume across processes, modules, contexts and errors |
 | `test_flowmodel.py` | the Flow window: a Flow's structure from its YAML, edits that change only what they must, Runner's compiler as the validator |
 | `test_flowedit.py`, `test_flowboard.py` | the Flow Designer: its structural edits of the YAML, and the board's layout and keyboard |

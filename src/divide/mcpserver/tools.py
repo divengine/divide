@@ -31,7 +31,7 @@ from typing import Any
 
 from divide import __version__, config
 from divide.lang.div.diagnostics import line_col
-from divide.run import children, workbench
+from divide.run import children, datafiles, workbench
 from divide.run import setup as div_setup
 from divide.run.render import (ENV_ENGINE, TIMEOUT as RENDER_TIMEOUT, RenderError, RenderMessage, RenderResult,
                                check_dialect, check_setup, load_dialect, render)
@@ -195,9 +195,12 @@ class Inputs:
         self.template = project.path(template, what="template", must_exist=source is None)
         self.source_given = source is not None
         self.code = _bounded_input(source, "source") if source is not None else project.read(self.template, "template")
-        default = workbench.data_file(project.root, self.template)
-        self.data_path = project.path(data_file if data_file is not None else str(default), what="data_file",
-                                      must_exist=data_file is not None)
+        self.warnings: list[str] = []
+        if data_file is not None:  # an explicit data file wins over the project's choice
+            self.data_path = project.path(data_file, what="data_file", must_exist=True)
+            self.data_file_from = "argument"
+        else:
+            self.data_path, self.data_file_from = self._chosen(project)
         if data is not None:
             self.data: str | None = _bounded_input(data, "data")
             self.data_from = "argument"
@@ -208,10 +211,28 @@ class Inputs:
             self.data, self.data_from = None, "none"
         self.engine = project.engine(self.template.parent)
 
+    def _chosen(self, project: Project) -> tuple[Path, str]:
+        """The data file chosen for the template in divide (Run > Data file, ``.div/data-files.json``),
+        else Div's convention. A choice that is not a file of the project is not used, and is reported."""
+        choices = datafiles.load(project.root)
+        self.warnings.extend(choices.problems)
+        chosen = choices.chosen.get(self.template)
+        if chosen is not None:
+            try:
+                return project.path(str(chosen), what="data_file", must_exist=False), "chosen"
+            except ToolError as e:
+                self.warnings.append(f"{datafiles.FILE.as_posix()}: not used: {e}")
+        return project.path(str(workbench.data_file(project.root, self.template)), what="data_file",
+                            must_exist=False), "convention"
+
     def describe(self, project: Project) -> dict[str, Any]:
-        return {"template": project.rel(self.template), "source": "argument" if self.source_given else "file",
-                "data_file": project.rel(self.data_path) if self.data_from == "file" else None,
-                "data": self.data_from, "engine": project.rel(self.engine)}
+        described = {"template": project.rel(self.template), "source": "argument" if self.source_given else "file",
+                     "data_file": project.rel(self.data_path) if self.data_from == "file" else None,
+                     "data_file_from": self.data_file_from if self.data_from == "file" else None,
+                     "data": self.data_from, "engine": project.rel(self.engine)}
+        if self.warnings:
+            described["warnings"] = list(self.warnings)
+        return described
 
 
 # ---------------------------------------------------------------- trace rows
@@ -290,7 +311,8 @@ async def project_info(project: Project) -> dict[str, Any]:
         "engine": {"path": project.rel(engine), "origin": project.engine_origin(engine)} if engine else None,
         "conventions": {
             "template_ext": setup.template_ext, "data_ext": setup.data_ext,
-            "data_file": f"a template takes its data from the file beside it with the data extension "
+            "data_file": f"a template takes its data from the file chosen for it in divide (Run > Data file, "
+                         f"kept in {datafiles.FILE.as_posix()}), else from the file beside it with the data extension "
                          f"(page{setup.template_ext} -> page{setup.data_ext})",
         },
         "setup": {
@@ -461,7 +483,8 @@ def _optional(kind: str | dict[str, Any], description: str, default: Any = None)
 
 
 TEMPLATE = _string("The template, relative to the project")
-DATA_FILE = _optional("string", "The data file (default: the template's, by Div's convention)")
+DATA_FILE = _optional("string", "The data file (default: the one chosen for the template in divide, "
+                                 "kept in .div/data-files.json, else the template's by Div's convention)")
 DATA = _optional("string", "The data as Div JSON text, instead of the data file")
 USE_DATA_FILE = {"type": "boolean", "default": True, "description": "false: render without data when no data is given"}
 OUTPUT_CHARS = {"type": "integer", "default": DEFAULT_OUTPUT, "description": f"Characters of output returned (1..{MAX_OUTPUT})"}

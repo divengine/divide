@@ -17,7 +17,7 @@
 | **Double** | A stand-in answer for something a Flow or a Function asks for: in Flow Simulation, for a Step's `condition` or `activity`; in a Mock Simulation, for a declared dependency of the Function. Each one returns a value, throws or follows a sequence (Runner's `--simulate` outcomes; Flow Simulation also pauses or runs a nested Flow). |
 | **Template** | A Div source file (`.tpl` and other extensions Div accepts). |
 | **Dialect** | A set of `DIV_TAG_*` overrides that changes the tags of the language (for example ERB-like `<%= %>`), so the generator's syntax does not collide with the syntax it generates. A template chooses one with `@_DIALECT = file`. Defaults mirror the `define()` calls of `div.php`. |
-| **Data file** | The JSON (Div JSON) a template is rendered with. By default it is the template's name with `.json`, and it can be chosen per template in Run > Data file. |
+| **Data file** | The JSON (Div JSON) a template is rendered with. By default it is the template's name with `.json`, and it can be chosen per template in Run > Data file, which keeps the choice in the project's `.div/data-files.json`. |
 | **Div JSON** | Div's own JSON, decoded by `div::jsonDecode`: it accepts variable references (`$name`), comments and single quotes. |
 | **Fixed point** | The moment Div stops: a whole cycle of the engine changes nothing. |
 | **Mutation** | One change Div makes to the template during a render (a condition decided, an include pasted, a list unrolled, a value replaced). The render trace lists them. |

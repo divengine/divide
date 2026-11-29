@@ -215,6 +215,58 @@ async def test_render_takes_source_and_data_unsaved(tmp_path):
 
 
 @needs_div
+async def test_render_takes_the_data_file_chosen_in_divide_unless_told_otherwise(tmp_path):
+    from divide.run import datafiles
+    root = project(tmp_path)
+    (root / "fixtures").mkdir()
+    (root / "fixtures" / "ana.json").write_text('{"name": "Ana", "items": [3]}', encoding="utf-8")
+    assert datafiles.choose(root.resolve(), (root / "page.tpl").resolve(), (root / "fixtures" / "ana.json").resolve()) is None
+    async with served(root) as client:
+        chosen = content(await call(client, "div_render", template="page.tpl"))
+        assert chosen["output"] == "Hi Ana!|<3>"
+        assert (chosen["data_file"], chosen["data_file_from"]) == ("fixtures/ana.json", "chosen")
+        given = content(await call(client, "div_render", template="page.tpl", data_file="page.json"))
+        assert given["output"] == "Hi Rafa!|<1><2>" and given["data_file_from"] == "argument"
+        typed = content(await call(client, "div_render", template="page.tpl", data='{name: "Eva", items: []}'))
+        assert typed["output"] == "Hi Eva!|" and typed["data"] == "argument" and typed["data_file"] is None
+        bare = content(await call(client, "div_render", template="page.tpl", use_data_file=False))
+        assert bare["data"] == "none"
+        traced = content(await call(client, "div_trace", template="page.tpl"))
+        assert traced["data_file"] == "fixtures/ana.json"
+
+
+@needs_div
+async def test_a_chosen_data_file_outside_the_project_is_never_read(tmp_path):
+    from divide.run import datafiles
+    root = project(tmp_path)
+    secret = tmp_path / "secret.json"
+    secret.write_text('{"name": "secret"}', encoding="utf-8")
+    try:
+        (root / "fixtures").symlink_to(tmp_path, target_is_directory=True)  # inside by name, outside for real
+    except OSError:
+        pytest.skip("this system does not let the test make a link")
+    (root / ".div").mkdir()
+    (root / ".div" / "data-files.json").write_text(json.dumps({"templates": {"page.tpl": "fixtures/secret.json"}}),
+                                                   encoding="utf-8")
+    assert datafiles.load(root.resolve()).chosen == {}  # resolved through the link: outside, skipped
+    project_ = tools.Project(root.resolve())
+    inputs = tools.Inputs(project_, "page.tpl", None, None, None, True)
+    assert inputs.data_file_from == "convention" and inputs.data_path == (root / "page.json").resolve()
+    assert "secret" not in (inputs.data or "")
+    assert any("fixtures/secret.json" in w for w in inputs.warnings)
+
+
+@needs_div
+async def test_a_data_files_file_divide_cannot_read_is_reported_and_the_convention_used(tmp_path):
+    root = project(tmp_path)
+    (root / ".div").mkdir()
+    (root / ".div" / "data-files.json").write_text("{broken", encoding="utf-8")
+    inputs = tools.Inputs(tools.Project(root.resolve()), "page.tpl", None, None, None, True)
+    assert inputs.data_file_from == "convention" and inputs.data_from == "file"
+    assert any("not valid JSON" in w for w in inputs.describe(tools.Project(root.resolve())).get("warnings", []))
+
+
+@needs_div
 async def test_render_reports_div_messages_and_fatal(tmp_path):
     root = project(tmp_path)
     (root / "bad.json").write_text('{"name": ', encoding="utf-8")

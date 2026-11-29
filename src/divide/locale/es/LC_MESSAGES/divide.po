@@ -6618,7 +6618,7 @@ msgid "~K~eep null and simulate"
 msgstr "~M~antener null y simular"
 
 msgid "~D~efault"
-msgstr "~P~or defecto"
+msgstr "~C~onvención"
 
 #, python-brace-format
 msgid "{name} renders with {name2} (Div's convention)"

@@ -154,7 +154,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 **Goal:** prepare the data a template is rendered with.
 1. The data file opens as Div JSON, highlighted and validated.
 2. Ctrl+T switches to a tree editor over the same buffer. Its edits are text edits, so undo, save and the dirty flag work as usual.
-- *Alt:* Run > Data file chooses another data file for the template. In a project, the choice is kept in `.div/data-files.json`, as two paths relative to the project, and holds when the project is opened again; **Default** forgets it, and the template takes its data by Div's convention again (`page.tpl`: `page.json`). A template or data file outside the project is chosen for the session only. A `.div/data-files.json` divide cannot read is reported and never overwritten.
+- *Alt:* Run > Data file chooses another data file for the template. In a project, the choice is kept in `.div/data-files.json`, as two paths relative to the project, and holds when the project is opened again; **Default** forgets it, and the template takes its data by Div's convention again (`page.tpl`: `page.json`). A template or data file outside the project is chosen for the session only. A `.div/data-files.json` divide cannot read is reported and never overwritten. divide's MCP server renders and traces a template with the same choice when its request names no data file and gives no data; a `data_file` or `data` in the request takes precedence, and the server still reads only the project's files.
 
 ### UC7 Build a dialect
 

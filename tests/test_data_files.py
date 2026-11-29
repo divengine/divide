@@ -176,3 +176,22 @@ async def test_a_rename_in_the_project_window_is_followed_in_the_file(tmp_path):
         app.paths_moved(data, renamed)  # what the project window calls after it renames a file
         assert app.data_file_for(tpl) == renamed
     assert stored(root) == {"templates": {"templates/dto.tpl": "fixtures/package.json"}}
+
+
+def test_the_default_buttons_hotkey_is_free_in_every_language():
+    """Alt+<its letter> must reach the button: no application-wide Alt binding may take it (Alt+P is
+    the command palette, Alt+X exits), and it must fit the button (12 columns, 2 of them padding)."""
+    import re
+    from babel.messages.pofile import read_po
+    from divide import i18n
+    from divide.app import Divide
+    taken = {key.strip() for b in Divide.BINDINGS for key in b.key.split(",") if key.strip().startswith("alt+")}
+    labels = {"en": "~D~efault"}
+    for po in i18n.LOCALE_DIR.glob("*/LC_MESSAGES/divide.po"):
+        with po.open("rb") as f:
+            message = read_po(f).get("~D~efault")
+        labels[po.parent.parent.name] = message.string
+    for language, label in labels.items():
+        hotkey = re.search(r"~(.)~", label).group(1).lower()
+        assert f"alt+{hotkey}" not in taken, f"{language}: Alt+{hotkey.upper()} is taken"
+        assert len(label.replace("~", "")) <= 10, f"{language}: {label!r} does not fit the button"
