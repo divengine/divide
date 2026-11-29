@@ -257,6 +257,25 @@ async def test_a_chosen_data_file_outside_the_project_is_never_read(tmp_path):
 
 
 @needs_div
+async def test_a_div_folder_linked_outside_the_project_is_never_read_by_the_server(tmp_path):
+    root = project(tmp_path)
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "secret.json").write_text('{"name": "secret", "items": []}', encoding="utf-8")
+    (elsewhere / "data-files.json").write_text(json.dumps({"templates": {"page.tpl": "page.json"}}), encoding="utf-8")
+    try:
+        (root / ".div").symlink_to(elsewhere, target_is_directory=True)
+    except OSError:
+        pytest.skip("this system does not let the test make a link")
+    async with served(root) as client:
+        got = content(await call(client, "div_render", template="page.tpl"))
+        assert got["data_file_from"] == "convention" and got["output"] == "Hi Rafa!|<1><2>"
+        assert any("leads outside the project" in w for w in got["warnings"])
+        refused = error(await call(client, "div_render", template="page.tpl", data_file=".div/secret.json"))
+        assert "outside the project" in refused
+
+
+@needs_div
 async def test_a_data_files_file_divide_cannot_read_is_reported_and_the_convention_used(tmp_path):
     root = project(tmp_path)
     (root / ".div").mkdir()

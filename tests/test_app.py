@@ -277,3 +277,33 @@ async def test_status_line_spinner(tmp_path):
                 assert status._hint_text.endswith("Starting phpactor...")
             assert status._hint_text.endswith("Rendering page.tpl...")
         assert status._hint_text == plain and status._timer is None
+
+
+def test_the_applications_commands_are_unique():
+    """Each command of the application (``CM_*`` in divide.app) has a number of its own: two with the same
+    number would run each other (Run > Data file's Default once had Options > Div engine's)."""
+    import divide.app as app_module
+    commands: dict[int, list[str]] = {}
+    for name, value in vars(app_module).items():
+        if name.startswith("CM_") and isinstance(value, int):
+            commands.setdefault(int(value), []).append(name)
+    shared = {number: names for number, names in commands.items() if len(names) > 1}
+    assert shared == {}, shared
+
+
+def test_run_data_files_default_is_no_other_command_of_divide():
+    """The Default button's command ends its dialog: no other command of divide may have its number."""
+    import importlib
+    import pkgutil
+    import divide
+    from divide.app import CM_DATA_DEFAULT
+    clashes = []
+    for info in pkgutil.walk_packages(divide.__path__, "divide."):
+        if info.name.endswith(("__main__", ".http", ".stdio")):
+            continue
+        module = importlib.import_module(info.name)
+        for name, value in vars(module).items():
+            if name.startswith("CM_") and name != "CM_DATA_DEFAULT" and value == CM_DATA_DEFAULT \
+                    and getattr(value, "__class__", None) is type(CM_DATA_DEFAULT):
+                clashes.append(f"{info.name}.{name}")
+    assert clashes == []

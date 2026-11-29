@@ -12,11 +12,17 @@ template or data file outside the project is not remembered (the choice lasts fo
 The file is read and changed one entry at a time, keeping every other entry and key as it is.
 A file that is not valid JSON, or not this shape, is never overwritten: :func:`choose` refuses
 and says why. An entry that is not two project paths is skipped when read, and kept in the file.
+
+Nothing is read or written outside the project through a symbolic link: ``.div`` may be a link
+only to a folder inside the project, ``data-files.json`` must be a file and not a link, and a
+write goes through a new temporary file of a random name in that folder (created exclusively, so
+no file or link already there is followed), then a rename.
 """
 from __future__ import annotations
 
 import json
 import os
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -48,9 +54,29 @@ def _inside(root: Path, text: object) -> Path | None:
     return path if relative(root, path) is not None else None
 
 
+def _place(root: Path) -> tuple[Path | None, str | None]:
+    """The real path of the file, inside the project, or a problem (nothing to read or write)."""
+    root = root.resolve()
+    folder = root / FILE.parent
+    if folder.is_symlink() or folder.exists():
+        real_folder = folder.resolve()
+        if not real_folder.is_relative_to(root):
+            return None, _('{file}: {folder} leads outside the project: not read or written').format(
+                file=FILE.as_posix(), folder=FILE.parent.as_posix())
+        if not real_folder.is_dir():
+            return None, _('{file}: {folder} is not a folder').format(file=FILE.as_posix(), folder=FILE.parent.as_posix())
+        folder = real_folder
+    path = folder / FILE.name
+    if path.is_symlink():
+        return None, _('{file} is a symbolic link: not read or written').format(file=FILE.as_posix())
+    return path, None
+
+
 def _read(root: Path) -> tuple[dict, str | None]:
     """The file's JSON object ({} when there is none), or a problem."""
-    path = root / FILE
+    path, problem = _place(root)
+    if path is None:
+        return {}, problem
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
@@ -80,15 +106,31 @@ def load(root: Path) -> Choices:
 
 
 def _write(root: Path, value: dict) -> str | None:
-    path = root / FILE
     text = json.dumps(value, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
-    temporary = path.with_name(path.name + ".tmp")
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temporary.write_text(text, encoding="utf-8")
-        os.replace(temporary, path)
+        (root.resolve() / FILE.parent).mkdir(exist_ok=True)  # never through a link: mkdir does not follow one
+    except FileExistsError:
+        pass  # a link or a file named .div: _place says what it is
     except OSError as e:
         return _('{file}: cannot be written ({error})').format(file=FILE.as_posix(), error=e)
+    path, problem = _place(root)  # checked after the folder exists
+    if path is None:
+        return problem
+    temporary = None
+    try:
+        handle, temporary = tempfile.mkstemp(prefix=".data-files.", suffix=".tmp", dir=path.parent)  # O_EXCL
+        with os.fdopen(handle, "w", encoding="utf-8", newline="\n") as f:
+            f.write(text)
+        os.replace(temporary, path)  # replaces the name; follows no link (the file is checked not to be one)
+        temporary = None
+    except OSError as e:
+        return _('{file}: cannot be written ({error})').format(file=FILE.as_posix(), error=e)
+    finally:
+        if temporary is not None:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
     return None
 
 

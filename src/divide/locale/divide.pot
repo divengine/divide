@@ -6792,3 +6792,15 @@ msgstr ""
 
 msgid ": not changed"
 msgstr ""
+
+#, python-brace-format
+msgid "{file}: {folder} leads outside the project: not read or written"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: {folder} is not a folder"
+msgstr ""
+
+#, python-brace-format
+msgid "{file} is a symbolic link: not read or written"
+msgstr ""

@@ -6654,3 +6654,15 @@ msgstr "{file}: no se puede escribir ({error})"
 
 msgid ": not changed"
 msgstr ": sin cambios"
+
+#, python-brace-format
+msgid "{file}: {folder} leads outside the project: not read or written"
+msgstr "{file}: {folder} lleva fuera del proyecto: no se lee ni se escribe"
+
+#, python-brace-format
+msgid "{file}: {folder} is not a folder"
+msgstr "{file}: {folder} no es una carpeta"
+
+#, python-brace-format
+msgid "{file} is a symbolic link: not read or written"
+msgstr "{file} es un enlace simbólico: no se lee ni se escribe"

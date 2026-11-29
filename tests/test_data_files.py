@@ -6,6 +6,8 @@ holds (page.tpl takes page.json). A file divide cannot read as that shape is nev
 import json
 from pathlib import Path
 
+import pytest
+
 from divide.app import Divide
 from divide.run import datafiles
 from divide.ui.dialogs import FileDialog
@@ -195,3 +197,80 @@ def test_the_default_buttons_hotkey_is_free_in_every_language():
         hotkey = re.search(r"~(.)~", label).group(1).lower()
         assert f"alt+{hotkey}" not in taken, f"{language}: Alt+{hotkey.upper()} is taken"
         assert len(label.replace("~", "")) <= 10, f"{language}: {label!r} does not fit the button"
+
+
+# ---------------------------------------------------------------- never outside the project
+
+
+def link(path: Path, target: Path, directory: bool = False) -> None:
+    try:
+        path.symlink_to(target, target_is_directory=directory)
+    except OSError:
+        pytest.skip("this system does not let the test make a symbolic link")
+
+
+def outside_mapping(tmp_path: Path) -> Path:
+    """A folder outside the project, with a data-files.json of its own."""
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "data-files.json").write_text('{"templates": {"templates/dto.tpl": "fixtures/dto.json"}}',
+                                               encoding="utf-8")
+    return elsewhere
+
+
+def snapshot(folder: Path) -> dict:
+    return {p.name: p.read_bytes() for p in folder.iterdir()}
+
+
+def test_a_div_folder_that_links_outside_is_neither_read_nor_written(tmp_path):
+    root = project(tmp_path)
+    elsewhere = outside_mapping(tmp_path)
+    before = snapshot(elsewhere)
+    link(root / ".div", elsewhere, directory=True)
+    choices = datafiles.load(root)
+    assert choices.chosen == {} and any("leads outside the project" in p for p in choices.problems)
+    problem = datafiles.choose(root, root / "templates" / "dto.tpl", None)
+    assert problem and "leads outside the project" in problem
+    assert datafiles.moved(root, root / "templates", root / "tpl")
+    assert snapshot(elsewhere) == before  # nothing written, nothing added (no temporary file either)
+
+
+def test_a_data_files_json_that_is_a_link_is_neither_read_nor_written(tmp_path):
+    root = project(tmp_path)
+    elsewhere = outside_mapping(tmp_path)
+    before = snapshot(elsewhere)
+    (root / ".div").mkdir()
+    link(root / FILE, elsewhere / "data-files.json")
+    assert any("symbolic link" in p for p in datafiles.load(root).problems)
+    assert datafiles.load(root).chosen == {}
+    assert "symbolic link" in datafiles.choose(root, root / "templates" / "dto.tpl", root / "fixtures" / "dto.json")
+    assert (root / FILE).is_symlink() and snapshot(elsewhere) == before
+
+
+def test_a_dangling_div_link_is_not_followed_to_create_a_folder(tmp_path):
+    root = project(tmp_path)
+    target = tmp_path / "made-by-divide"
+    link(root / ".div", target, directory=True)
+    assert datafiles.choose(root, root / "templates" / "dto.tpl", root / "fixtures" / "dto.json")
+    assert not target.exists()
+
+
+def test_a_planted_temporary_file_or_link_is_never_followed(tmp_path):
+    root = project(tmp_path)
+    elsewhere = outside_mapping(tmp_path)
+    before = snapshot(elsewhere)
+    (root / ".div").mkdir()
+    link(root / ".div" / "data-files.json.tmp", elsewhere / "data-files.json")  # the old fixed name
+    assert datafiles.choose(root, root / "templates" / "dto.tpl", root / "fixtures" / "dto.json") is None
+    assert stored(root) == {"templates": {"templates/dto.tpl": "fixtures/dto.json"}}
+    assert snapshot(elsewhere) == before
+    assert sorted(p.name for p in (root / ".div").iterdir()) == ["data-files.json", "data-files.json.tmp"]
+
+
+def test_a_div_link_inside_the_project_is_followed(tmp_path):
+    root = project(tmp_path)
+    (root / "settings").mkdir()
+    link(root / ".div", root / "settings", directory=True)
+    assert datafiles.choose(root, root / "templates" / "dto.tpl", root / "fixtures" / "dto.json") is None
+    assert json.loads((root / "settings" / "data-files.json").read_text(encoding="utf-8"))["templates"]
+    assert datafiles.load(root).chosen == {root / "templates" / "dto.tpl": root / "fixtures" / "dto.json"}
