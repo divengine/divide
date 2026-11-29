@@ -29,7 +29,7 @@ skipped.
 
 ## 3. Test suites
 
-At 6a6207d: 809 tests in 66 files (`pytest --collect-only`).
+At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 
 | File | Area |
 |---|---|
@@ -65,7 +65,7 @@ At 6a6207d: 809 tests in 66 files (`pytest --collect-only`).
 | `test_alt_keys.py` | Alt+letter opens its menu in every language |
 | `test_selection.py` | a selected block drawn over the syntax colours |
 | `test_reveal.py` | a jump centres its line and scrolls sideways only as needed; the project window's bar on the revealed file |
-| `test_members.py` | the project window unfolds a file into its members |
+| `test_members.py`, `test_members_reload_overlap.py` | the project window unfolds a file into its members; a folder read again while Ctrl+R is still reloading it keeps what the reload unfolds, and a folder that really changed is still reloaded (#16), synchronised on events, with no fixed waits |
 | `test_children.py` | no process divide starts outlives it |
 | `test_git.py`, `test_git_ui.py` | `run.git` (git's output parsed, its commands on real repositories) and the Git menu's windows: stage, commit, branches, merge, stash, discard, history, blame, pull and push |
 | `test_diffview.py` | diffs unified and side by side, line numbers, the words that changed |
@@ -78,15 +78,16 @@ At 6a6207d: 809 tests in 66 files (`pytest --collect-only`).
 | `test_flow.py` | Runner Flows run through the real Runner (`examples/runner`): pause and resume across processes, modules, contexts and errors |
 | `test_flowmodel.py` | the Flow window: a Flow's structure from its YAML, edits that change only what they must, Runner's compiler as the validator |
 | `test_flowedit.py`, `test_flowboard.py` | the Flow Designer: its structural edits of the YAML, and the board's layout and keyboard |
-| `test_flow_functions.py`, `test_flow_functions_ui.py` | Runner Modules and Functions (`.div/runner.json`, made from templates), the Functions window and the Step dialog's Function... button |
+| `test_flow_functions.py`, `test_flow_functions_ui.py`, `test_flow_functions_narrow.py` | Runner Modules and Functions (`.div/runner.json`, made from templates), the Functions window and the Step dialog's Function... button; the window's narrow layout from its own width once filled, with no Resize (#33) |
 | `test_functest.py`, `test_functest_ui.py` | Test Function: one Function called with a JSON context in its own PHP process, with its real dependencies, and Debug; from T on a Step and the Functions window |
 | `test_simulate.py`, `test_simulate_ui.py` | Flow Simulation: Runner's own simulation with test doubles (no Function code runs), its trace and playback, the Simulate Flow dialog and the Simulation window |
 | `test_funcscan.py` | what a Function asks its context for, read from its file without running it (the doubles the Mock Simulation dialog fills in) |
 | `test_funcsim.py`, `test_funcsim_output_count.py` | Function Mock Simulation: one Function's real PHP run in its own process with its declared dependencies doubled (not a sandbox), scenarios refused before anything runs, limits, the opt-in; the progress box's Output row |
 | `test_functrace.py` | the Mock Simulation's PHP line trace: divide's Xdebug client stepping through the Function with no person at it, the trace document and its playback |
-| `test_funcsim_ui.py` | the Mock Simulation dialog and playback window from the keyboard |
+| `test_funcsim_ui.py`, `test_funcsim_playback_text.py` | the Mock Simulation dialog and playback window from the keyboard; the playback's text written from the trace when the window is made, before its first refresh (#33) |
 | `test_generator_example.py` | `examples/generator`, a generator developed in divide, run through the real Runner and Div |
 | `test_packaging.py` | the release's manifests |
+| `test_ci_policy.py` | the CI policy (`.github/scripts/ci_policy.py`): a pull request's whole diff classified (documentation only, or code at any doubt, renames by both paths, git's file modes), the `ci-ok` gate, the documentation checks, and the workflow's own invariants (#44) |
 
 ## 4. Environment and execution
 
@@ -108,11 +109,17 @@ settings, histories or recent lists. That folder must not be inside a project
 made by the test: divide writes the recent folders at start, and searches
 would find them. Likewise the user's Div setup (`DIV_HOME`) is kept out.
 
-**Continuous integration.** `.github/workflows/tests.yml` runs the whole suite
-on every push to `main` and every pull request: Ubuntu with Python 3.11 and
-3.12, macOS and Windows with 3.12, with PHP 8.3, Composer, Xdebug and Div
-installed in the shop example. A release is built only from a commit whose
-tests passed.
+**Continuous integration.** `.github/workflows/tests.yml` runs on every push
+to `main` and every pull request (#44). A pull request whose whole diff is
+ordinary files under `docs/` gets the documentation checks (links, anchors,
+UTF-8, code fences; offline) and not the test matrix. Every other change, and
+every push to `main`, runs the whole suite: Ubuntu with Python 3.11 and 3.12,
+macOS and Windows with 3.12, with PHP 8.3, Composer, Xdebug and Div installed
+in the shop example. Each test is named (`-v`), and a test running past
+5 minutes has every thread's traceback dumped (`faulthandler_timeout=300`).
+`ci-ok` always runs and passes only on the explicit success of every job that
+applies, on a head that contains its base. It is the check `main` requires. A
+release is built only from a commit whose tests passed.
 
 ## 5. Entry and exit criteria
 
