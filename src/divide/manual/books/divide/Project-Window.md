@@ -66,7 +66,7 @@ Good to know:
 
 - Deleting is permanent (nothing goes to a trash can), which is why divide always asks.
 - Windows of deleted files close, except those with unsaved changes: your work stays open and can be saved again.
-- A data file chosen with Run > Data file stays with its template when either is renamed.
+- A data file chosen with Run > Data file stays with its template when either is renamed, in the project's `.div/data-files.json` too.
 - Names and paths that would leave the project are refused.
 - After any of these operations, includes are checked again (see [[Checking Templates]]).
 

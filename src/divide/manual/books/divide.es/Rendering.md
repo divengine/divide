@@ -19,7 +19,7 @@ Debajo corre una barra al estilo de Norton Commander, dibujada con los bloques d
 ## Qué se renderiza
 
 - **La plantilla**: la activa; o, desde un archivo de datos, la plantilla a la que pertenece; o la última renderizada. Sus **cambios sin guardar se incluyen**, y a Div se le da su ruta real para que funcionen los includes relativos. Las plantillas sin título no se renderizan: ver *Save first* en [[Verificación de plantillas|Checking Templates]].
-- **Los datos**: por convención de Div, `page.tpl` toma `page.json`, a su lado. **Ejecutar > Archivo de datos…** elige otro archivo; **Ejecutar > Editar datos** lo abre (creándolo si hace falta). Si el archivo de datos está abierto, se usa el buffer del editor.
+- **Los datos**: por convención de Div, `page.tpl` toma `page.json`, a su lado. **Ejecutar > Archivo de datos…** elige otro archivo, y divide recuerda la elección en `.div/data-files.json` del proyecto (dos rutas relativas al proyecto), así que se mantiene al volver a abrirlo; el botón **Convención** del diálogo la olvida y vuelve a la convención. Una plantilla o un archivo de datos fuera del proyecto se elige solo para la sesión. **Ejecutar > Editar datos** abre el archivo de datos (creándolo si hace falta). Si el archivo de datos está abierto, se usa el buffer del editor.
 - **El directorio de trabajo** es la carpeta del proyecto, como en las verificaciones de includes.
 
 El primer render coloca la plantilla a la izquierda y la Salida a la derecha. La ventana Salida es de solo lectura y está resaltada, así que las etiquetas de Div que quedaron sin procesar destacan. Su línea de estado dice qué se renderizó: `index.tpl + index.json · Div 6.1.2 · 0.08s`.

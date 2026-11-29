@@ -19,7 +19,7 @@ Under them runs a bar in Norton Commander's style, drawn with the blocks of the 
 ## What is rendered
 
 - **The template**: the active one; or, from a data file, the template it belongs to; or the last rendered one. Its **unsaved edits are included**, and its real path is given to Div so that relative includes work. Untitled templates are not rendered: see *Save first* in [[Checking Templates]].
-- **The data**: by Div's convention `page.tpl` takes `page.json`, next to it. **Run > Data file…** chooses another file; **Run > Edit data** opens it (creating it if needed). The editor buffer is used if the data file is open.
+- **The data**: by Div's convention `page.tpl` takes `page.json`, next to it. **Run > Data file…** chooses another file, and divide remembers the choice in the project's `.div/data-files.json` (two paths relative to the project), so it holds when you open the project again; the dialog's **Default** button forgets it and goes back to the convention. A template or data file outside the project is chosen for the session only. **Run > Edit data** opens the data file (creating it if needed). The editor buffer is used if the data file is open.
 - **The working directory** is the project folder, as for include checks.
 
 The first render places the template on the left and the Output on the right. The Output window is read-only and highlighted, so Div tags that were left unprocessed stand out. Its status line says what was rendered: `index.tpl + index.json · Div 6.1.2 · 0.08s`.
