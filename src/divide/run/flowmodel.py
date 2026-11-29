@@ -1000,10 +1000,9 @@ async def check(runner_bootstrap: Path | None, text: str, name: str, names: list
     with tempfile.TemporaryDirectory(prefix="divide-flow-") as work:
         flow = Path(work) / (name or "flow.yml")
         flow.write_text(text, encoding="utf-8")
-        proc = children.track(await asyncio.create_subprocess_exec(
+        proc = await children.start(
             php, "-d", "display_errors=stderr", "-d", "log_errors=0", str(CHECKER), str(source), str(flow),
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-            **children.options()))
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
         try:
             out, err = await asyncio.wait_for(proc.communicate(json.dumps(names).encode("utf-8")), timeout)
         except asyncio.TimeoutError:

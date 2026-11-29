@@ -140,13 +140,13 @@ async def run_script(
     kept of each stream."""
     argv = command(script, args or [], php=php, ini=ini)
     started = time.monotonic()
-    proc = children.track(await asyncio.create_subprocess_exec(
+    proc = await children.start(
         *argv,
         cwd=str(cwd or script.parent),
         stdin=asyncio.subprocess.DEVNULL,
         stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE, **children.options()
-    ))
+        stderr=asyncio.subprocess.PIPE,
+    )
     out, err = bytearray(), bytearray()
     result = ScriptResult()
     seen = (lambda: on_data(bytes(out), bytes(err))) if on_data is not None else None

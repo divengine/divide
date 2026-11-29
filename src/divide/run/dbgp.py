@@ -136,9 +136,9 @@ async def xdebug_ini(php: str | None = None, extension: str | None = None) -> li
     php = php or shutil.which("php")
     if not php:
         return None
-    proc = children.track(await asyncio.create_subprocess_exec(
-        php, "-m", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL, **children.options()
-    ))
+    proc = await children.start(
+        php, "-m", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
+    )
     out, _ = await proc.communicate()
     if "xdebug" in out.decode("utf-8", "replace").lower().split():
         return []
@@ -233,10 +233,10 @@ class DebugSession:
             "-d", "xdebug.log_level=0",
             str(self.script), *self.args,
         ]
-        self._proc = children.track(await asyncio.create_subprocess_exec(
+        self._proc = await children.start(
             *argv, cwd=str(self.cwd), stdin=asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **children.options()
-        ))
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )
         self._pipes = [asyncio.create_task(self._pipe(self._proc.stdout, self._out)),  # type: ignore[arg-type]
                        asyncio.create_task(self._pipe(self._proc.stderr, self._err))]  # type: ignore[arg-type]
         exited = asyncio.ensure_future(self._proc.wait())

@@ -260,9 +260,9 @@ def _page(rows: list[Mutation], offset: int, limit: int, kind: str | None, run: 
 
 async def _php_version(php: str) -> str | None:
     try:
-        proc = children.track(await asyncio.create_subprocess_exec(
+        proc = await children.start(
             php, "-r", "echo PHP_VERSION;", stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL, **children.options()))
+            stderr=asyncio.subprocess.DEVNULL)
     except OSError:
         return None
     try:

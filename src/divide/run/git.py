@@ -99,11 +99,11 @@ async def run(args: list[str], cwd: Path, on_line: Callable[[str], None] | None 
     if git is None:
         raise GitError(_('git was not found: install it (https://git-scm.com) and start divide again'))
     try:
-        proc = children.track(await asyncio.create_subprocess_exec(
+        proc = await children.start(
             git, *BASE, *args, cwd=str(cwd), env=_env(),
             stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **_options(),
-        ))
+        )
     except OSError as exc:
         raise GitError(_('git could not start: {exc}').format(exc=exc)) from None
     output: list[str] = []

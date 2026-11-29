@@ -104,11 +104,11 @@ async def _run(forge: Forge, args: list[str], root: Path, stdin: str | None = No
     if os.name != "nt":
         options["start_new_session"] = True  # nothing of divide's screen to ask on
     try:
-        proc = children.track(await asyncio.create_subprocess_exec(
+        proc = await children.start(
             *program, *args, cwd=str(root), env=env,
             stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **options,
-        ))
+        )
     except OSError as exc:
         raise ForgeError(_('{program} could not start: {exc}').format(program=forge.program, exc=exc)) from None
     try:

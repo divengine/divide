@@ -60,10 +60,10 @@ async def lint(text: str, php: str | None = None, timeout: float = 10.0) -> list
     php = php or shutil.which("php")
     if not php:
         return None
-    proc = children.track(await asyncio.create_subprocess_exec(
+    proc = await children.start(
         php, "-d", "display_errors=stderr", "-d", "log_errors=0", "-l",
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **children.options()
-    ))
+        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+    )
     try:
         out, err = await asyncio.wait_for(proc.communicate(text.encode("utf-8")), timeout)
     except asyncio.TimeoutError:

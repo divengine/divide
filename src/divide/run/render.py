@@ -161,14 +161,14 @@ async def _call_bridge(request: dict, *, cwd: Path, php: str | None, timeout: fl
 
 async def _raw_bridge(request: dict, *, cwd: Path, php: str, timeout: float) -> dict:
     """The bridge's reply to ``request`` as it is (no setup added)."""
-    proc = children.track(await asyncio.create_subprocess_exec(
+    proc = await children.start(
         php,
         str(BRIDGE),
         cwd=str(cwd),
         stdin=asyncio.subprocess.PIPE,
         stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE, **children.options()
-    ))
+        stderr=asyncio.subprocess.PIPE,
+    )
     try:
         out, err = await asyncio.wait_for(proc.communicate(json.dumps(request).encode()), timeout)
     except TimeoutError:

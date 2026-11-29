@@ -177,10 +177,10 @@ class WebServer:
             )
             port = self._listener.sockets[0].getsockname()[1]
         argv = self.command(port)
-        self._proc = children.track(await asyncio.create_subprocess_exec(
+        self._proc = await children.start(
             *argv, cwd=str(self.root), stdin=asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **children.options()
-        ))
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
+        )
         self._pipes = [asyncio.create_task(self._pipe(self._proc.stdout)),  # type: ignore[arg-type]
                        asyncio.create_task(self._pipe(self._proc.stderr))]  # type: ignore[arg-type]
         loop = asyncio.get_running_loop()

@@ -186,11 +186,10 @@ async def run(command: list[str], args: list[str], cwd: Path, on_line: Callable[
     if sys.platform == "win32" and command[0].lower().endswith((".bat", ".cmd")):
         args = [batch_arg(a) for a in args]
     try:
-        proc = children.track(await asyncio.create_subprocess_exec(
+        proc = await children.start(
             *command, *args, "--no-ansi", "--no-interaction", cwd=str(cwd), env=env,
             stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-            **children.options(),
-        ))
+        )
     except OSError as exc:
         raise ComposerError(_('composer could not start: {exc}').format(exc=exc)) from None
     lines: list[str] = []

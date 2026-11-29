@@ -658,9 +658,12 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 self._menu_bar = widget
             yield widget
 
-    def on_unmount(self) -> None:
+    async def on_unmount(self) -> None:
         # however divide ends (Alt+X stops them politely first): nothing it started outlives it
         self.mcp_stop_now()
+        # and its loop can close: nothing new starts, and what is starting finishes starting (#30)
+        children.closing()
+        await children.settle()
         children.kill_all()
 
     @property
@@ -675,6 +678,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         return self._loose_dir or Path.home()
 
     def on_mount(self) -> None:
+        children.opening()  # a closed app may have run on this loop before
         self.apply_div_setup()
         if self.folder is not None:
             recent.add("folders", self.folder)
