@@ -22,6 +22,8 @@ divide .
 | `lib/generator.php` | What the functions share: paths, the model as the templates read it, rendering with Div, hashes, writing |
 | `generate.json` | The initial context: which model, and the output folder |
 | `.div/runner.json` | divide's project setting for Runner: the function root, `functions/`, so the Designer and a run find the Functions without typing it |
+| `tools/template-data.php` | The templates' data provider: prints, as JSON, the data `lib/generator.php` gives the templates for a model |
+| `.div/data-files.json` | divide's project setting for the templates' data: both templates take theirs from `tools/template-data.php` |
 | `build/` | The outputs, made by the generator and not kept in Git: `src/PackageInfo.php`, `README.md`, `manifest.json` and `report.json` |
 
 ## The Flow
@@ -61,6 +63,15 @@ Change the model and try:
 - a field with `"type": "integer"`, or a field twice: `validate` stops the run and lists the problems;
 - `"nullable": true` on a field: `?string` in the class and `?? null` in `fromArray()`;
 - a template that writes broken PHP: `quality.lint` stops the run.
+
+## The templates' data in divide
+
+The templates do not render with the model as it is: `template_data()` in `lib/generator.php` adds the model file's
+name and gives every field all its keys. So the templates take their data from a **provider**,
+`tools/template-data.php`, which prints that data (`.div/data-files.json` says so). In divide, open
+`templates/dto.tpl` and use Run > Refresh template data: divide asks you to trust the script (it is real PHP), runs
+it once, and keeps what it printed. Ctrl+F9, the render trace and completion then use that data, and render the
+same class as the generator. Change the script and divide shows what changed before it runs it again.
 
 ## Determinism and safety
 

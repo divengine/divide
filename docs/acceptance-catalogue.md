@@ -1,6 +1,6 @@
 # Acceptance Test Catalogue
 
-**Status: under review.** Four scenarios are automated and run in CI on Linux (marked
+**Status: under review.** Ten scenarios are automated and run in CI on Linux (marked
 **automated**). The others are the proposed catalogue, not tests yet. How they are automated,
 run and reported is in [acceptance-testing.md](acceptance-testing.md).
 
@@ -43,6 +43,7 @@ the [use-case model](use-case-model.md).
 | RT-002 | UC12, UC1 | T | A project with `index.php`; PHP; a free local port. | `divide PROJECT`; Run > Web server; empty the address and type a free one; Tab to "Open in the browser" and clear it; Start; fetch a page over HTTP from outside divide; Alt+X. | The page is served by divide's `php -S`, a real child process. divide exits with 0 within 15 s, and no process of the test is left, the server included. | **automated** |
 | RT-003 | UC1 | T | A project. | Start divide; resize the terminal to 80x24 and back; Alt+X. | The screen is redrawn at each size (status line visible); exit code 0. | proposed |
 | RT-004 | UC15 | T | A project; the interface in Spanish (`LANG=es_ES.UTF-8`). | Start divide; F10; Esc; Alt+X. | The menu bar and status line are in Spanish; only ASCII/CP437 glyphs are drawn; exit code 0. | proposed |
+| RT-005 | UC6, UC1 | T | A project with `templates/page.tpl` whose provider sleeps 60 s (its limit 60 s); PHP. | `divide PROJECT templates/page.tpl`; Alt+R, H; T; once the progress box shows, Esc; Alt+X. | The provider's PHP (a child of divide) is gone after Esc, long before its 60 s; the box says Stopped; divide exits with 0; no process of the test is left. | **automated** |
 
 ## Generators
 
@@ -57,6 +58,11 @@ the [use-case model](use-case-model.md).
 | AT-016 | UC6, UC4 | J | `templates/dto.tpl` and a data file `fixtures/dto.json` elsewhere. | Run > Data file, choose it; Ctrl+F9; close divide and open the project again; Ctrl+F9. | The render uses the chosen data both times. Run > Data file > Default goes back to Div's convention. (Needs H1a, divide#59.) | proposed |
 | AT-017 | UC3, UC4, UC5 | J | A template with an unclosed block, then fixed. | Alt+F9; fix it; Ctrl+F9; F7. | Messages lists the unclosed block. After the fix, Output shows Div's result and the trace lists Div's mutations. | proposed |
 | AT-018 | UC21 | J | A Flow. | Ctrl+T; Ins a Step; Ctrl+Z. | The YAML file gains exactly that Step, with comments kept. Ctrl+Z gives the file back byte for byte. | proposed |
+| AT-019 | UC6, UC4 | J | A copy of `examples/generator` with its Composer packages; its `.div/data-files.json` gives `templates/dto.tpl` the provider `tools/template-data.php`; no snapshot; nothing trusted. | `divide PROJECT templates/dto.tpl`; Run > Refresh template data (Alt+R, H); Trust and refresh (T); Ctrl+F9. | The trust question names the script and says it is real PHP, not a sandbox. One snapshot is written under `.div/data-snapshots` (kept out of git there). Output holds, byte for byte, what the generator's own `render()` gives for the model, with PHP started by the test. No process left. | **automated** |
+| AT-020 | UC6 | J | As AT-019; the provider leaves a witness file when it runs. | Run > Refresh template data; Cancel; again; Cancel. | Asked both times. No witness file, no snapshot, no PHP of the provider at any point. | **automated** |
+| AT-021 | UC6 | J | As AT-019, with a time limit of 2 s; trusted and refreshed once from divide. | The script exits with 1, then prints JSON that is not valid, then sleeps past the limit; Run > Refresh template data and Refresh (R) on the changes each time. | Messages says why each time (exit code 1; no valid JSON with its line and column; longer than 2 s and stopped) and that the last valid data is kept. The snapshot keeps the first refresh's data and records the failure. The sleeping PHP is stopped. No process left. | **automated** |
+| AT-022 | UC6, UC4, UC17 | J | As AT-020; trusted with one refresh from divide, then the snapshot removed from Run > Template data provider and the witness deleted. | Type in the template; Ctrl+Space; Alt+F9; divide's MCP server `div_render` of the template. | No witness file and no snapshot afterwards: nothing but the user's refresh runs a provider. MCP refuses: the template has no valid snapshot, and the server never runs providers (no other file is used instead). | **automated** |
+| AT-023 | UC6 | J | As AT-019; trusted and refreshed once from divide. | Add one line to the script; Run > Template data provider (Alt+R, V); Close; Run > Refresh template data; Refresh (R). | The provider box says the snapshot is stale, and nothing ran (the snapshot is unchanged). The refresh first shows the added line. Afterwards the snapshot has the new data and the box says it is valid. | **automated** |
 
 **The independent check of `examples/generator`'s artifacts** (`acceptance/support/generated.py`)
 never uses the generator's own code:

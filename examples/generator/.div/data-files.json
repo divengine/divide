@@ -1,0 +1,20 @@
+{
+  "templates": {
+    "templates/dto.tpl": {
+      "provider": {
+        "args": [
+          "model/package_info.json"
+        ],
+        "php": "tools/template-data.php"
+      }
+    },
+    "templates/readme.tpl": {
+      "provider": {
+        "args": [
+          "model/package_info.json"
+        ],
+        "php": "tools/template-data.php"
+      }
+    }
+  }
+}
