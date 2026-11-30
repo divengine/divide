@@ -1,8 +1,10 @@
 """The Homebrew formula, the Scoop manifest and the winget manifests of a release, from its SHA256SUMS.
 
-    python packaging/manifests.py 0.1.0 assets/SHA256SUMS assets/ [--winget DIR]
+    python packaging/manifests.py 0.1.0 assets/SHA256SUMS assets/ [--winget DIR] [--homebrew]
 
-writes ``divide.rb`` (Homebrew, macOS and Linux) and ``divide.json`` (Scoop, Windows) in the folder given;
+writes ``divide.json`` (Scoop, Windows) in the folder given, and with ``--homebrew`` ``divide.rb``
+(Homebrew, macOS and Linux: it needs the macOS archives, so releases leave it out while macOS is
+experimental);
 with ``--winget``, the three manifests winget-pkgs takes (version, installer, locale) in
 ``DIR/manifests/d/Divengine/Divide/<version>/``, the place they have in that repository.
 All of them download the standalone binaries the release publishes.
@@ -148,11 +150,15 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("version")
     parser.add_argument("sums", type=Path, help="the release's SHA256SUMS")
-    parser.add_argument("out", type=Path, help="folder for divide.rb and divide.json")
+    parser.add_argument("out", type=Path, help="folder for divide.json (and divide.rb with --homebrew)")
     parser.add_argument("--winget", type=Path, help="also the winget manifests, under this folder")
+    parser.add_argument("--homebrew", action="store_true",
+                        help="also the Homebrew formula, divide.rb: it needs the macOS archives, so it is off "
+                             "while macOS is experimental")
     args = parser.parse_args(argv)
     sums = read_sums(args.sums.read_text(encoding="utf-8"))
-    Path(args.out, "divide.rb").write_text(homebrew(args.version, sums), encoding="utf-8")
+    if args.homebrew:
+        Path(args.out, "divide.rb").write_text(homebrew(args.version, sums), encoding="utf-8")
     Path(args.out, "divide.json").write_text(scoop(args.version, sums), encoding="utf-8")
     if args.winget:
         folder = args.winget / winget_folder(args.version)

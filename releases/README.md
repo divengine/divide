@@ -16,6 +16,10 @@ says so in its summary).
 
 ## What a release publishes
 
+Linux and Windows are supported; macOS is experimental, so releases from 0.11.0 on have no macOS archives and no
+Homebrew formula, and the tap stays at 0.10.0 (see [Supported platforms](../docs/deployment.md#supported-platforms),
+with what brings them back). Releases up to 0.10.0 keep their macOS files and `divide.rb`.
+
 | File | For |
 |---|---|
 | `divide-<version>-linux-x86_64.tar.gz`, `-linux-arm64.tar.gz` | Linux: the standalone binary, no Python needed |
@@ -25,19 +29,17 @@ says so in its summary).
 | `divide-<version>-1.x86_64.rpm`, `.aarch64.rpm` | Fedora, RHEL, openSUSE (`sudo dnf install ./divide-*.rpm`) |
 | `divide_<version>_x86_64.apk`, `_aarch64.apk` | Alpine (`apk add --allow-untrusted divide_*.apk`) |
 | `divide-<version>-1-x86_64.pkg.tar.zst`, `-aarch64.pkg.tar.zst` | Arch Linux (`sudo pacman -U divide-*.pkg.tar.zst`) |
-| `divide-<version>-macos-arm64.tar.gz`, `-macos-x86_64.tar.gz` | macOS: the standalone binary |
 | `divide-<version>-windows-x86_64.zip` | Windows: `divide.exe` |
 | `divide-<version>-windows-x86_64.msi` | Windows installer: Program Files, on the PATH |
-| `divide.rb` | the Homebrew formula (`brew install divengine/tap/divide`) |
 | `divide.json` | the Scoop manifest (`scoop install https://github.com/divengine/divide/releases/latest/download/divide.json`) |
 | `SHA256SUMS` | the checksums of all of them |
 
-The binaries are not signed: macOS asks to allow divide the first time it runs from a downloaded archive
-(Homebrew does not), and Windows SmartScreen asks before the first run of the `.exe` or the `.msi`.
+The binaries are not signed: Windows SmartScreen asks before the first run of the `.exe` or the `.msi`.
 
-The Homebrew formula also goes to the tap, [divengine/homebrew-tap](https://github.com/divengine/homebrew-tap),
-when the repository has the `HOMEBREW_TAP_DEPLOY_KEY` secret: the private half of an SSH key that the tap
-has as a deploy key with write access.
+The Homebrew tap, [divengine/homebrew-tap](https://github.com/divengine/homebrew-tap), is not updated while macOS is
+experimental: the formula needs the macOS archives (`packaging/manifests.py --homebrew` still writes it). When macOS is
+supported again, the tap job comes back, with the `HOMEBREW_TAP_DEPLOY_KEY` secret: the private half of an SSH key that
+the tap has as a deploy key with write access.
 
 ## winget
 

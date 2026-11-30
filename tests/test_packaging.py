@@ -61,12 +61,24 @@ def test_the_scoop_manifest_points_at_the_windows_zip_and_updates_itself():
     assert auto["url"].endswith("/v$version/divide-$version-windows-x86_64.zip")
 
 
-def test_main_writes_both(tmp_path):
+def test_main_writes_both_with_homebrew(tmp_path):
     lines = "".join(f"{digest}  {name}\n" for name, digest in sums("0.9.0").items())
     (tmp_path / "SHA256SUMS").write_text(lines, encoding="utf-8")
-    manifests.main(["0.9.0", str(tmp_path / "SHA256SUMS"), str(tmp_path)])
+    manifests.main(["0.9.0", str(tmp_path / "SHA256SUMS"), str(tmp_path), "--homebrew"])
     assert "divide-0.9.0-macos-arm64.tar.gz" in (tmp_path / "divide.rb").read_text(encoding="utf-8")
     assert json.loads((tmp_path / "divide.json").read_text(encoding="utf-8"))["version"] == "0.9.0"
+
+
+def test_a_release_without_macos_gets_the_scoop_manifest_and_no_formula(tmp_path):
+    """macOS is experimental: a release has no macOS archives, so no Homebrew formula is written
+    (it would need them), and the Scoop and winget manifests are written as before."""
+    linux_windows = {n: d for n, d in sums("0.11.0").items() if "macos" not in n}
+    lines = "".join(f"{digest}  {name}\n" for name, digest in linux_windows.items())
+    (tmp_path / "SHA256SUMS").write_text(lines, encoding="utf-8")
+    manifests.main(["0.11.0", str(tmp_path / "SHA256SUMS"), str(tmp_path), "--winget", str(tmp_path / "w")])
+    assert not (tmp_path / "divide.rb").exists()
+    assert json.loads((tmp_path / "divide.json").read_text(encoding="utf-8"))["version"] == "0.11.0"
+    assert any((tmp_path / "w").rglob("*.installer.yaml"))
 
 
 def test_the_winget_manifests_install_the_zip_as_a_portable_command():

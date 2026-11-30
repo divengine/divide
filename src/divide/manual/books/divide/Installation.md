@@ -11,17 +11,27 @@
 
 Editing, highlighting, completion and most checks work without PHP. Everything that needs to know what Div would do (rendering, resolving `{% includes %}`) asks the real engine, so it needs PHP and Div.
 
+## Supported platforms
+
+| Platform | Support |
+|---|---|
+| **Linux** (x86_64, arm64) | supported: tested on every change, binaries and packages in every release |
+| **Windows** (x86_64) | supported: tested on every change, `.msi`, `.zip` and Scoop in every release |
+| **macOS** | **experimental**: tested, but its results do not hold back a change or a release; no new official binaries |
+
+macOS is experimental for now because its UI tests fail intermittently on CI. Releases from 0.11.0 on have no macOS binaries and no new Homebrew formula; 0.10.0 and earlier keep theirs. On macOS you can still run divide [from the source code](#from-the-source-code). Official macOS binaries come back after ten consecutive macOS CI runs pass with no manual rerun, the recurring UI failures are investigated, the Intel and Apple silicon packages build, and the packaged binary starts, edits, saves and exits cleanly in a smoke test.
+
 ## Install divide
 
-Every [release](https://github.com/divengine/divide/releases/latest) carries divide ready to run, with Python inside: nothing else to install. Pick the way that suits your system.
+Every [release](https://github.com/divengine/divide/releases/latest) carries divide ready to run on Linux and Windows, with Python inside: nothing else to install. Pick the way that suits your system.
 
-### macOS and Linux: Homebrew
+### Homebrew (suspended for new versions)
 
 ```bash
 brew install divengine/tap/divide
 ```
 
-`brew upgrade divide` updates it.
+The tap still installs divide 0.10.0 on macOS and Linux, but it is not updated while macOS is experimental: on Linux, use the packages, the AppImage or the binary below for the latest version.
 
 ### Windows: Scoop
 
@@ -58,9 +68,9 @@ curl -fLo ~/.local/bin/divide https://github.com/divengine/divide/releases/downl
 chmod +x ~/.local/bin/divide
 ```
 
-### macOS: the archive
+### macOS (experimental): the archive of an earlier release
 
-`divide-<version>-macos-arm64.tar.gz` (Apple silicon) or `-macos-x86_64.tar.gz` (Intel) holds the binary. It is not signed, so macOS stops it the first time; allow it with:
+Releases up to 0.10.0 have `divide-<version>-macos-arm64.tar.gz` (Apple silicon) and `-macos-x86_64.tar.gz` (Intel), with the binary; later releases have none (see [Supported platforms](#supported-platforms)). It is not signed, so macOS stops it the first time; allow it with:
 
 ```bash
 xattr -d com.apple.quarantine divide

@@ -76,7 +76,7 @@ before it reaches the manual.
 - A release is one commit on `main` that raises `VERSION` and adds
   `releases/<version>.md`; the Release workflow tags it `v<version>` once its
   tests pass. Tags are never made by hand. See [deployment.md](deployment.md#6-release).
-- Tests run on every push in CI (Linux, macOS, Windows); a change is done
+- Tests run on every push in CI (Linux and Windows required; macOS experimental, in its own workflow that nothing requires); a change is done
   when they pass there too.
 
 ## 5. Environment

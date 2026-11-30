@@ -64,11 +64,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # The supported platforms. macOS (arm64, x86_64) is experimental: no new official macOS
+        # binaries until its reactivation criteria are met (docs/deployment.md, "Supported platforms").
         include:
           - { os: ubuntu-22.04, target: linux-x86_64, arch: amd64 }
           - { os: ubuntu-22.04-arm, target: linux-arm64, arch: arm64 }
-          - { os: macos-latest, target: macos-arm64 }
-          - { os: macos-15-intel, target: macos-x86_64 }
           - { os: windows-latest, target: windows-x86_64 }
     timeout-minutes: 30
     env:
@@ -200,7 +200,9 @@ jobs:
       - name: The MSIX goes to the Store, not to the release (unsigned, Windows would not install it)
         run: rm -f assets/*.msix
 
-      - name: Checksums, the Homebrew formula and the Scoop manifest
+      # No Homebrew formula while macOS is experimental: the tap keeps the last one it has
+      # (docs/deployment.md, "Supported platforms").
+      - name: Checksums and the Scoop manifest
         run: |
           (cd assets && sha256sum -- * > SHA256SUMS)
           python3 packaging/manifests.py "$VERSION" assets/SHA256SUMS assets
@@ -214,40 +216,6 @@ jobs:
           prerelease=$(echo "$VERSION" | grep -q '[a-z]' && echo --prerelease || true)
           gh release create "v$VERSION" assets/* --repo "$GITHUB_REPOSITORY" --target "$SHA" \
             --title "divide $VERSION" --notes-file "releases/$VERSION.md" $prerelease
-
-  homebrew:
-    needs: [plan, release]
-    runs-on: ubuntu-latest
-    env:
-      VERSION: ${{ needs.plan.outputs.version }}
-      TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-    steps:
-      - name: The formula, to the tap
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ -z "$TAP_KEY" ]; then
-            echo "::notice::no HOMEBREW_TAP_DEPLOY_KEY secret: the formula is only in the release (divide.rb)"
-            exit 0
-          fi
-          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern divide.rb
-          key="$RUNNER_TEMP/tap_key"
-          printf '%s\n' "$TAP_KEY" > "$key"
-          chmod 600 "$key"
-          export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          git clone git@github.com:divengine/homebrew-tap.git tap
-          mkdir -p tap/Formula
-          cp divide.rb tap/Formula/divide.rb
-          cd tap
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/divide.rb
-          if git diff --cached --quiet; then
-            echo "The tap already has divide $VERSION."
-          else
-            git commit -m "divide $VERSION"
-            git push
-          fi
 
   winget:
     needs: [plan, release]

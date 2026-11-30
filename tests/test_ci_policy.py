@@ -275,6 +275,47 @@ def test_only_documentation_skips_the_matrix():
     assert not re.search(r"^    if:", job("docs"), re.M) and not re.search(r"^    if:", job("changes"), re.M)
 
 
+# ------------------------------- supported platforms: Linux and Windows; macOS experimental
+# The required matrix is the supported platforms; macOS runs the same suite in its own
+# workflow, which nothing requires and which cannot hold back a release.
+MACOS = (ROOT / ".github" / "workflows" / "macos.yml").read_text(encoding="utf-8")
+RELEASE = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+
+
+def test_the_required_matrix_is_linux_3_11_and_3_12_and_windows():
+    tests = job("tests")
+    assert re.search(r"^        os: \[ubuntu-latest, windows-latest\]", tests, re.M)
+    assert re.search(r'^        python: \["3\.12"\]\s*$', tests, re.M)
+    assert re.search(r'^          - os: ubuntu-latest[^\n]*\n            python: "3\.11"', tests, re.M)
+    assert "macos-latest" not in tests
+
+
+def test_macos_runs_the_whole_suite_in_a_workflow_nothing_requires():
+    assert re.search(r"^name: macOS \(experimental\)\s*$", MACOS, re.M)
+    assert re.search(r"^    runs-on: macos-latest\s*$", MACOS, re.M)
+    runs = re.findall(r"python -m pytest .*$", MACOS, re.M)
+    assert len(runs) == 1 and "-v -p no:cacheprovider -rs -o faulthandler_timeout=300" in runs[0]
+    assert not re.search(r"pytest [^\n]*(acceptance|tests/)", MACOS), "the whole suite (testpaths), no folder"
+    assert "if: always()" in MACOS and "upload-artifact" in MACOS  # its report, passed or failed
+    assert "ci-ok" not in MACOS and "ci_policy.py" not in MACOS  # not the gate, nor a job of it
+
+
+def test_a_macos_failure_is_shown_as_one():
+    for text in (MACOS, WORKFLOW):
+        assert "continue-on-error" not in text
+        assert not re.search(r"(?i)\b(rerun|retry|retries|reruns|flaky)\b[^\n]*:", text), "no automatic retries"
+    assert "pytest-rerunfailures" not in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+
+
+def test_a_release_follows_the_tests_workflow_only_and_builds_no_macos():
+    assert re.search(r"^    workflows: \[tests\]\s*$", RELEASE, re.M), "macOS (experimental) never holds a release"
+    targets = re.findall(r"target: ([a-z0-9_-]+)", RELEASE)
+    assert sorted(targets) == ["linux-arm64", "linux-x86_64", "windows-x86_64"]
+    assert "macos" not in RELEASE.split("include:")[1].split("timeout-minutes")[0]
+    assert not re.search(r"^  homebrew:", RELEASE, re.M), "no formula to the tap while macOS is experimental"
+    assert "--homebrew" not in RELEASE
+
+
 # ------------------------------------- what may not pass as documentation (#48 review)
 def test_a_plain_docs_edit_reports_its_modes(repo):
     base = git(repo, "rev-parse", "HEAD")

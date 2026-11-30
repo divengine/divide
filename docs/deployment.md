@@ -154,25 +154,45 @@ their sources, and the index rebuilt, with:
 
 ## 6. Release
 
+### Supported platforms
+
+| Platform | Support | CI | Release |
+|---|---|---|---|
+| Linux (x86_64, arm64) | supported | required: Python 3.11 and 3.12, the acceptance journeys and the real terminal (`tests.yml`, through `ci-ok`) | binaries, archives, AppImage, `.deb`, `.rpm`, `.apk`, Arch |
+| Windows (x86_64) | supported | required: Python 3.12 (`tests.yml`, through `ci-ok`) | `.zip`, `.msi`, the Scoop manifest |
+| macOS (arm64, x86_64) | experimental | the whole suite in `macos.yml`, required by nothing; a failure is shown as a failure, with its log and test report | none from 0.11.0 on |
+
+This is a temporary policy, adopted for 0.11.0 because recurring macOS CI failures (#33, #40, #47) held back development and releases. Releases up to 0.10.0 keep their macOS assets. The Homebrew formula needs the macOS archives, so it is not written and the tap (`divengine/homebrew-tap`) is not updated: it stays at 0.10.0. Homebrew on Linux is to be reviewed separately.
+
+macOS is supported again, and its binaries and the formula come back, when all of these hold:
+
+1. ten consecutive successful runs of `macos.yml` on `main`, with no manual rerun;
+2. the recurring UI failures investigated (#33, #40, #47);
+3. the Intel and Apple silicon packages built successfully;
+4. a smoke test of the packaged binary: it starts, edits, saves and exits cleanly (`DIVIDE_ACCEPTANCE_COMMAND` with `acceptance/terminal`);
+5. the owner's explicit approval.
+
+Reactivating it means: macOS back in the `tests` matrix (and `macos.yml` removed), the macOS targets back in `release.yml`'s build, `packaging/manifests.py --homebrew` and the tap job restored, and the policy tests in `tests/test_ci_policy.py` changed with them.
+
+### How a release is made
+
 The version is the one line of `VERSION`: `pyproject.toml`, `divide.__version__`,
 `divide --version` and the binaries read it. A release is a change of
 `VERSION` with its note, `releases/<version>.md`, merged into `main`. When
 the tests pass there (`.github/workflows/tests.yml`: Linux with Python 3.11
-and 3.12, macOS, Windows), `.github/workflows/release.yml` sees a version
+and 3.12, Windows, the acceptance journeys and the real terminal; not macOS,
+which is experimental), `.github/workflows/release.yml` sees a version
 with no tag yet and its note, and:
 
 1. builds the standalone binary with PyInstaller (`packaging/divide.spec`,
-   `packaging/divide_main.py`) on Linux (x86_64, arm64), macOS (arm64,
-   x86_64) and Windows (x86_64);
+   `packaging/divide_main.py`) on Linux (x86_64, arm64) and Windows (x86_64);
 2. packs it: archives, the binary alone, `.deb`, `.rpm`, `.apk` and Arch
    packages (`packaging/nfpm.yaml`), the AppImage (`packaging/appimage/`), the
    `.msi` (`packaging/divide.wxs`);
-3. writes `SHA256SUMS`, the Homebrew formula and the Scoop manifest
-   (`packaging/manifests.py`);
+3. writes `SHA256SUMS` and the Scoop manifest (`packaging/manifests.py`);
 4. tags the commit `v<version>` and publishes the release with the note and
    the files; a version with a letter (`0.3.0rc1`) is a pre-release;
-5. pushes the formula to `divengine/homebrew-tap` (with the
-   `HOMEBREW_TAP_DEPLOY_KEY` secret).
+5. no Homebrew formula while macOS is experimental (see *Supported platforms*).
 
 winget (`packaging/winget_submit.py`, with the `WINGET_TOKEN` secret) and the
 Microsoft Store (`packaging/msix/`, with the `MSSTORE_*` variables and

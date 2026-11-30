@@ -11,17 +11,27 @@
 
 La edición, el resaltado, el autocompletado y la mayoría de las verificaciones funcionan sin PHP. Todo lo que necesita saber qué haría Div (renderizar, resolver `{% includes %}`) le pregunta al motor real, así que necesita PHP y Div.
 
+## Plataformas soportadas
+
+| Plataforma | Soporte |
+|---|---|
+| **Linux** (x86_64, arm64) | soportada: probada en cada cambio, binarios y paquetes en cada release |
+| **Windows** (x86_64) | soportada: probada en cada cambio, `.msi`, `.zip` y Scoop en cada release |
+| **macOS** | **experimental**: se prueba, pero sus resultados no detienen un cambio ni una release; sin binarios oficiales nuevos |
+
+macOS es experimental por ahora porque sus pruebas de interfaz fallan de forma intermitente en CI. Las releases desde la 0.11.0 no traen binarios de macOS ni fórmula nueva de Homebrew; la 0.10.0 y anteriores conservan los suyos. En macOS puedes seguir usando divide [desde el código fuente](#desde-el-código-fuente). Los binarios oficiales de macOS vuelven cuando diez ejecuciones seguidas de CI en macOS pasen sin relanzar nada a mano, se investiguen los fallos recurrentes de interfaz, se construyan los paquetes para Intel y Apple silicon, y el binario empaquetado arranque, edite, guarde y salga limpiamente en una prueba de humo.
+
 ## Instalar divide
 
-Cada [release](https://github.com/divengine/divide/releases/latest) trae divide listo para usar, con Python dentro: no hay nada más que instalar. Elige la vía que convenga a tu sistema.
+Cada [release](https://github.com/divengine/divide/releases/latest) trae divide listo para usar en Linux y Windows, con Python dentro: no hay nada más que instalar. Elige la vía que convenga a tu sistema.
 
-### macOS y Linux: Homebrew
+### Homebrew (suspendido para versiones nuevas)
 
 ```bash
 brew install divengine/tap/divide
 ```
 
-`brew upgrade divide` lo actualiza.
+El tap sigue instalando divide 0.10.0 en macOS y Linux, pero no se actualiza mientras macOS sea experimental: en Linux, usa los paquetes, la AppImage o el binario de abajo para tener la última versión.
 
 ### Windows: Scoop
 
@@ -58,9 +68,9 @@ curl -fLo ~/.local/bin/divide https://github.com/divengine/divide/releases/downl
 chmod +x ~/.local/bin/divide
 ```
 
-### macOS: el archivo comprimido
+### macOS (experimental): el archivo comprimido de una release anterior
 
-`divide-<versión>-macos-arm64.tar.gz` (Apple silicon) o `-macos-x86_64.tar.gz` (Intel) trae el binario. No está firmado, así que macOS lo detiene la primera vez; permítelo con:
+Las releases hasta la 0.10.0 traen `divide-<versión>-macos-arm64.tar.gz` (Apple silicon) y `-macos-x86_64.tar.gz` (Intel), con el binario; las posteriores no traen ninguno (ver [Plataformas soportadas](#plataformas-soportadas)). No está firmado, así que macOS lo detiene la primera vez; permítelo con:
 
 ```bash
 xattr -d com.apple.quarantine divide

@@ -173,7 +173,6 @@ not decided. See the [vision](docs/vision.md).
 Ready to run, with nothing else to install ([all the options](https://github.com/divengine/divide/wiki/Installation)):
 
 ```bash
-brew install divengine/tap/divide          # macOS and Linux
 scoop install https://github.com/divengine/divide/releases/latest/download/divide.json   # Windows
 divide ~/sites/my-project                  # a folder as the project (divide . for this one)
 divide page.tpl                            # a file on its own; divide alone: the Welcome window
@@ -181,7 +180,12 @@ divide page.tpl                            # a file on its own; divide alone: th
 
 The [latest release](https://github.com/divengine/divide/releases/latest) also has an
 installer for Windows (`.msi`), `.deb`, `.rpm`, `.apk` and Arch packages, an
-AppImage, and the binary alone for Linux and macOS.
+AppImage, and the binary alone for Linux.
+
+**Platforms.** Linux and Windows are supported. macOS is **experimental**: it is
+tested, but releases from 0.11.0 on have no macOS binaries and the Homebrew tap
+stays at 0.10.0 until macOS CI is stable again; on macOS, install from the source
+code below. See [Supported platforms](https://github.com/divengine/divide/wiki/Installation#supported-platforms).
 
 From the source code, with Python 3.11+:
 
