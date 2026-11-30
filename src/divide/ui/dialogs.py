@@ -103,12 +103,17 @@ class _Dialog(Dialog):
 
 
 class MessageBox(_Dialog):
-    """Text plus a row of buttons. Plain letters also press the buttons."""
+    """Text plus a row of buttons. Plain letters also press the buttons.
 
-    def __init__(self, title: str, text: str, buttons: list[tuple[str, Command, str]], *, width: int = 52) -> None:
+    ``default`` is the button that Enter presses and that has the focus at first (the first one
+    unless told otherwise: a question about running code starts on its safe answer)."""
+
+    def __init__(self, title: str, text: str, buttons: list[tuple[str, Command, str]], *, width: int = 52,
+                 default: int = 0) -> None:
         super().__init__(title=title)
         self._text = text
         self._buttons = buttons
+        self._default = default
         lines = sum(max(1, -(-len(part) // (width - 6))) for part in text.split("\n"))
         self.styles.width = width
         self.styles.height = lines + 7
@@ -117,7 +122,17 @@ class MessageBox(_Dialog):
         yield Static(self._text, classes="dlg-text", markup=False)
         with Horizontal(classes="dlg-buttons"):
             for i, (label, command, bid) in enumerate(self._buttons):
-                yield Button(label, command, is_default=(i == 0), id=bid)
+                yield Button(label, command, is_default=(i == self._default), id=bid)
+
+    def on_mount(self) -> None:
+        super().on_mount()
+        if self._default:
+            self.call_later(self._select_default)
+
+    def _select_default(self) -> None:
+        buttons = list(self.query(Button))
+        if self._default < len(buttons):
+            buttons[self._default].tv_select_self()
 
     def on_command_message(self, message) -> None:
         # a button of the box's own (beyond OK, Cancel, Yes, No) ends it on its command too

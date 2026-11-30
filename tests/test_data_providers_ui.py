@@ -213,3 +213,20 @@ async def test_trust_is_withdrawn_and_the_snapshot_removed_from_the_provider_box
         await until(pilot, lambda: not dp.read(root, PROVIDER).usable)
     assert not (root / WITNESS).exists()
     assert json.loads((root / datafiles.FILE).read_text(encoding="utf-8"))["templates"]["templates/dto.tpl"]["provider"]
+
+
+async def test_enter_in_the_trust_question_cancels(tmp_path):
+    """Cancel is the trust question's first choice: Enter alone never runs the script."""
+    root = project(tmp_path)
+    app = Divide(root, [root / "templates" / "dto.tpl"])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        await menu(pilot, "h")
+        await until(pilot, lambda: box(app) is not None)
+        await pilot.pause()
+        default = [b for b in box(app).query("Button") if b.is_default]
+        assert [b.id for b in default] == ["cancel"]
+        await pilot.press("enter")
+        await until(pilot, lambda: box(app) is None)
+        assert not dp.trusted(root, PROVIDER)
+    assert not (root / WITNESS).exists()

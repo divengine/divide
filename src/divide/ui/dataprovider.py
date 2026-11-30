@@ -141,7 +141,8 @@ class DataProviderMixin:
             return False
         if not dp.trusted(root, found):
             box = MessageBox(title, trust_text(root, found, review),
-                             [(_('~T~rust and refresh'), CM_DP_TRUST, "trust"), (_('Cancel'), Command.CANCEL, "cancel")], width=72)
+                             [(_('~T~rust and refresh'), CM_DP_TRUST, "trust"), (_('Cancel'), Command.CANCEL, "cancel")],
+                             width=72, default=1)  # Cancel: Enter alone never runs the script
             if await self.run_dialog(box) != CM_DP_TRUST:  # type: ignore[attr-defined]
                 return False
             dp.trust(root, found)
