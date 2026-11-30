@@ -16,7 +16,7 @@ SIZE = (140, 40)
 ADDED = "$model['generated_by'] = 'divide';"
 
 
-async def test_a_changed_script_is_stale_until_refreshed(generator_project, box, monkeypatch, evidence, no_process_left):
+async def test_a_changed_script_is_stale_until_refreshed(generator_project, box, monkeypatch, evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     root = generator_project
     app = Divide(root, [root / providers.TEMPLATE])
@@ -36,6 +36,7 @@ async def test_a_changed_script_is_stale_until_refreshed(generator_project, box,
 
             await pilot.press("alt+r", "v")                # Run > Template data pro~v~ider...
             await until_on_screen(pilot, "stale: the script changed since")
+            checkpoint.pilot(app, "stale", "The provider box says the snapshot is stale; nothing ran")
             assert providers.snapshot(root) == first
             await pilot.press("escape")                    # Close
             await until(pilot, lambda: "stale: the script changed since" not in screen(app), "the box to close")
@@ -43,12 +44,14 @@ async def test_a_changed_script_is_stale_until_refreshed(generator_project, box,
             await pilot.press("alt+r", "h")
             await until_on_screen(pilot, "The script changed since the last refresh")
             assert "+" + ADDED in screen(app)
+            checkpoint.pilot(app, "changes-shown", "The next refresh shows the added line first")
             await pilot.press("r")
             await until(pilot, lambda: providers.snapshot(root)["data"].get("generated_by") == "divide",
                         "the refreshed snapshot", timeout=30)
             await providers.settled(pilot)
             await pilot.press("alt+r", "v")
             await until_on_screen(pilot, "Snapshot: valid")
+            checkpoint.pilot(app, "valid-again", "After the refresh, the snapshot is valid again")
             await pilot.press("escape")
         except BaseException:
             (evidence / "screen.txt").write_text(screen(app), encoding="utf-8")

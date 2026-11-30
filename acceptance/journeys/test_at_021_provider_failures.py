@@ -29,7 +29,7 @@ async def refresh(pilot, app, first: bool) -> None:
     await pilot.press("t" if first else "r")
 
 
-async def test_failures_keep_the_last_valid_data(generator_project, box, monkeypatch, evidence, no_process_left):
+async def test_failures_keep_the_last_valid_data(generator_project, box, monkeypatch, evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     root = generator_project
     providers.set_provider(root, php=providers.SCRIPT, args=["model/package_info.json"], timeout_seconds=2)
@@ -50,6 +50,8 @@ async def test_failures_keep_the_last_valid_data(generator_project, box, monkeyp
                 await providers.settled(pilot)
                 await until_on_screen(pilot, why)                       # in Messages
                 assert "The last valid data is kept" in screen(app)
+                checkpoint.pilot(app, "failure-" + ("exit" if "exit" in why else "json" if "JSON" in why else "timeout"),
+                                 f"Messages says why ({why}) and that the last valid data is kept")
                 assert providers.snapshot(root)["data"] == good
                 await until(pilot, lambda: not [p for p in processes.marked(box.run_id) if "php" in " ".join(p.cmdline())],
                             "the provider's PHP to be gone")

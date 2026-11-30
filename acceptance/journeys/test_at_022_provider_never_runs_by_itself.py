@@ -21,7 +21,7 @@ from support.pilot import screen, until, until_on_screen
 SIZE = (140, 40)
 
 
-async def test_nothing_runs_the_provider_but_the_user(generator_project, box, monkeypatch, evidence, no_process_left):
+async def test_nothing_runs_the_provider_but_the_user(generator_project, box, monkeypatch, evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     root = generator_project
     script = root / providers.SCRIPT
@@ -52,6 +52,7 @@ async def test_nothing_runs_the_provider_but_the_user(generator_project, box, mo
             assert "no valid snapshot" in str(refused.value) and "never runs providers" in str(refused.value)
             await pilot.pause(1.0)                     # past the lint and include timers that typing started
             assert not (root / "ran.txt").exists() and providers.snapshots(root) == []
+            checkpoint.pilot(app, "nothing-ran", "Typed, completed, checked and asked MCP: the provider never ran")
         except BaseException:
             (evidence / "screen.txt").write_text(screen(app), encoding="utf-8")
             raise

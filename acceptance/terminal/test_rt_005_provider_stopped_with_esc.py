@@ -17,7 +17,7 @@ def provider_php(run_id: str) -> list:
     return [p for p in processes.marked(run_id) if "slow.php" in " ".join(p.cmdline())]
 
 
-async def test_esc_stops_a_slow_provider(php, box, evidence, no_process_left, terminal):
+async def test_esc_stops_a_slow_provider(php, box, evidence, checkpoint, no_process_left, terminal):
     (box.root / "templates").mkdir()
     (box.root / "tools").mkdir()
     (box.root / ".div").mkdir()
@@ -39,6 +39,7 @@ async def test_esc_stops_a_slow_provider(php, box, evidence, no_process_left, te
             break
         await terminal.get_by_text("Refreshing template data").expect()
     assert provider_php(box.run_id), "the provider's PHP never started"
+    await checkpoint.terminal(terminal, "refreshing", "The slow provider runs under the progress box")
     await terminal.press("Escape")
     await terminal.get_by_text("Stopped").expect()
     for _ in range(100):
@@ -46,6 +47,7 @@ async def test_esc_stops_a_slow_provider(php, box, evidence, no_process_left, te
             break
         await terminal.get_by_text("Stopped").expect()
     assert not provider_php(box.run_id), "the provider's PHP outlived Esc"
+    await checkpoint.terminal(terminal, "stopped", "Esc stopped it: the box says Stopped, and its PHP is gone")
 
     await terminal.press("Escape")                          # close the progress box
     await term.alt(terminal, "x")

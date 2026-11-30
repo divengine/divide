@@ -12,7 +12,7 @@ from support.pilot import screen, until, until_on_screen
 SIZE = (140, 40)
 
 
-async def test_a_refused_provider_never_runs(generator_project, box, monkeypatch, evidence, no_process_left):
+async def test_a_refused_provider_never_runs(generator_project, box, monkeypatch, evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     root = generator_project
     script = root / providers.SCRIPT
@@ -28,6 +28,7 @@ async def test_a_refused_provider_never_runs(generator_project, box, monkeypatch
                 assert [p for p in processes.marked(box.run_id) if "php" in " ".join(p.cmdline())] == []
                 await pilot.press("escape")             # Cancel
                 await until(pilot, lambda: "It is not a sandbox" not in screen(app), "the question to close")
+            checkpoint.pilot(app, "refused-twice", "Asked twice, refused twice: nothing ran")
             assert not (root / "ran.txt").exists() and providers.snapshots(root) == []
         except BaseException:
             (evidence / "screen.txt").write_text(screen(app), encoding="utf-8")
