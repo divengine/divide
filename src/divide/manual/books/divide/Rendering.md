@@ -19,10 +19,32 @@ Under them runs a bar in Norton Commander's style, drawn with the blocks of the 
 ## What is rendered
 
 - **The template**: the active one; or, from a data file, the template it belongs to; or the last rendered one. Its **unsaved edits are included**, and its real path is given to Div so that relative includes work. Untitled templates are not rendered: see *Save first* in [[Checking Templates]].
-- **The data**: by Div's convention `page.tpl` takes `page.json`, next to it. **Run > Data file…** chooses another file, and divide remembers the choice in the project's `.div/data-files.json` (two paths relative to the project), so it holds when you open the project again; the dialog's **Default** button forgets it and goes back to the convention. A template or data file outside the project is chosen for the session only. **Run > Edit data** opens the data file (creating it if needed). The editor buffer is used if the data file is open.
+- **The data**: by Div's convention `page.tpl` takes `page.json`, next to it. **Run > Data file…** chooses another file, and divide remembers the choice in the project's `.div/data-files.json` (two paths relative to the project), so it holds when you open the project again; the dialog's **Default** button forgets it and goes back to the convention. A template or data file outside the project is chosen for the session only. Its data can also come from a script of the project: see *Data from a provider* below. **Run > Edit data** opens the data file (creating it if needed). The editor buffer is used if the data file is open.
 - **The working directory** is the project folder, as for include checks.
 
 The first render places the template on the left and the Output on the right. The Output window is read-only and highlighted, so Div tags that were left unprocessed stand out. Its status line says what was rendered: `index.tpl + index.json · Div 6.1.2 · 0.08s`.
+
+## Data from a provider
+
+Some templates do not render with a data file as it is: the generator builds their data in code first (it adds keys, fills defaults). A **provider** is a PHP script of your project that prints that data as JSON, so the template renders with what the generator really gives it. Set it in the project's `.div/data-files.json`, in place of the data file:
+
+```json
+{"templates": {"templates/dto.tpl": {"provider": {"php": "tools/template-data.php", "args": ["model/package_info.json"], "timeout_seconds": 10}}}}
+```
+
+- `php` is a script of the project (a path relative to it; one that leads outside the project is not run). `args` and `timeout_seconds` (1 to 60, 10 by default) are optional.
+- divide runs `php SCRIPT ARGS` with the PHP it uses, in the project folder, with nothing on its input and `DIVIDE_TEMPLATE` (the template, relative to the project) and `DIVIDE_DATA_PROVIDER=1` in its environment. It must exit with 0 and print one JSON object; what it writes on standard error is kept for the diagnostics. PHP's errors go to standard error, never into the data.
+- `examples/generator` has one: `tools/template-data.php`.
+
+**It runs only when you ask.** **Run > Refresh template data** runs the active template's provider once, under a progress box (**Esc** stops it and ends PHP). Nothing else runs it: not opening the project or the template, typing, completion, Run > Check, the render trace, nor the MCP server.
+
+- **Trust.** The first refresh asks whether to trust the script, naming it with its arguments, the folder and the limits. It is real PHP with real effects on your computer: it is not a sandbox. **Cancel** is the first choice. The answer is kept in your own settings, never in the project, for that project and that script with those arguments; another script or other arguments ask again. Trusting Run, a Flow or a Mock Simulation does not trust a provider.
+- **The snapshot.** What the provider printed is kept as the template's snapshot in `.div/data-snapshots/` (a `.gitignore` there keeps it out of git). Ctrl+F9, the render trace (F7) and completion use it as the template's data. A snapshot made by another script or other arguments is never used.
+- **No snapshot, no data.** A template whose provider has no valid snapshot is not rendered with Div's convention or another file: divide says so and offers **Refresh now**.
+- **When the script changes**, the snapshot is *stale*: it is still used, with a warning, and the next refresh first shows what changed in the script.
+- **When a refresh fails** (an exit code other than 0, output that is not one JSON object, the time limit, more than 5 MB of output, Esc), **Messages** says why, with PHP's errors at their place, and **Output** shows its standard error. The last valid data is kept.
+- **Run > Template data provider** shows the provider, whether it is trusted and the state of its snapshot, and can **Withdraw trust** or **Remove snapshot**.
+- **Run > Edit data** opens the provider's script. **Run > Data file** replaces the provider with a data file, and its **Default** button with Div's convention.
 
 ## Rendering again
 

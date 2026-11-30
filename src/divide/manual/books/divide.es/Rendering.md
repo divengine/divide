@@ -19,10 +19,32 @@ Debajo corre una barra al estilo de Norton Commander, dibujada con los bloques d
 ## Qué se renderiza
 
 - **La plantilla**: la activa; o, desde un archivo de datos, la plantilla a la que pertenece; o la última renderizada. Sus **cambios sin guardar se incluyen**, y a Div se le da su ruta real para que funcionen los includes relativos. Las plantillas sin título no se renderizan: ver *Save first* en [[Verificación de plantillas|Checking Templates]].
-- **Los datos**: por convención de Div, `page.tpl` toma `page.json`, a su lado. **Ejecutar > Archivo de datos…** elige otro archivo, y divide recuerda la elección en `.div/data-files.json` del proyecto (dos rutas relativas al proyecto), así que se mantiene al volver a abrirlo; el botón **Convención** del diálogo la olvida y vuelve a la convención. Una plantilla o un archivo de datos fuera del proyecto se elige solo para la sesión. **Ejecutar > Editar datos** abre el archivo de datos (creándolo si hace falta). Si el archivo de datos está abierto, se usa el buffer del editor.
+- **Los datos**: por convención de Div, `page.tpl` toma `page.json`, a su lado. **Ejecutar > Archivo de datos…** elige otro archivo, y divide recuerda la elección en `.div/data-files.json` del proyecto (dos rutas relativas al proyecto), así que se mantiene al volver a abrirlo; el botón **Convención** del diálogo la olvida y vuelve a la convención. Una plantilla o un archivo de datos fuera del proyecto se elige solo para la sesión. Sus datos también pueden venir de un script del proyecto: ver *Datos de un proveedor* más abajo. **Ejecutar > Editar datos** abre el archivo de datos (creándolo si hace falta). Si el archivo de datos está abierto, se usa el buffer del editor.
 - **El directorio de trabajo** es la carpeta del proyecto, como en las verificaciones de includes.
 
 El primer render coloca la plantilla a la izquierda y la Salida a la derecha. La ventana Salida es de solo lectura y está resaltada, así que las etiquetas de Div que quedaron sin procesar destacan. Su línea de estado dice qué se renderizó: `index.tpl + index.json · Div 6.1.2 · 0.08s`.
+
+## Datos de un proveedor
+
+Algunas plantillas no se renderizan con un archivo de datos tal cual: el generador construye antes sus datos en código (añade claves, rellena valores por defecto). Un **proveedor** es un script PHP de tu proyecto que imprime esos datos como JSON, así que la plantilla se renderiza con lo que el generador le da de verdad. Se indica en `.div/data-files.json` del proyecto, en lugar del archivo de datos:
+
+```json
+{"templates": {"templates/dto.tpl": {"provider": {"php": "tools/template-data.php", "args": ["model/package_info.json"], "timeout_seconds": 10}}}}
+```
+
+- `php` es un script del proyecto (una ruta relativa a él; uno que lleva fuera del proyecto no se ejecuta). `args` y `timeout_seconds` (de 1 a 60, 10 por defecto) son opcionales.
+- divide ejecuta `php SCRIPT ARGS` con el PHP que usa, en la carpeta del proyecto, sin nada en su entrada y con `DIVIDE_TEMPLATE` (la plantilla, relativa al proyecto) y `DIVIDE_DATA_PROVIDER=1` en su entorno. Debe terminar con 0 e imprimir un objeto JSON; lo que escribe en la salida de errores se guarda para el diagnóstico. Los errores de PHP van a la salida de errores, nunca a los datos.
+- `examples/generator` tiene uno: `tools/template-data.php`.
+
+**Solo se ejecuta cuando lo pides.** **Ejecutar > Actualizar datos de la plantilla** ejecuta una vez el proveedor de la plantilla activa, con un recuadro de progreso (**Esc** lo detiene y termina PHP). Nada más lo ejecuta: ni abrir el proyecto o la plantilla, ni escribir, ni el completado, ni Ejecutar > Verificar, ni la traza del render, ni el servidor MCP.
+
+- **Confianza.** La primera actualización pregunta si confías en el script, nombrándolo con sus argumentos, la carpeta y los límites. Es PHP real con efectos reales en tu ordenador: no es un sandbox. **Cancelar** es la opción inicial. La respuesta se guarda en tu propia configuración, nunca en el proyecto, para ese proyecto y ese script con esos argumentos; otro script u otros argumentos vuelven a preguntar. Confiar en Ejecutar, un Flow o una Mock Simulation no da confianza a un proveedor.
+- **El snapshot.** Lo que imprimió el proveedor se guarda como snapshot de la plantilla en `.div/data-snapshots/` (un `.gitignore` allí lo deja fuera de git). Ctrl+F9, la traza del render (F7) y el completado lo usan como datos de la plantilla. Un snapshot hecho por otro script u otros argumentos no se usa nunca.
+- **Sin snapshot, sin datos.** Una plantilla cuyo proveedor no tiene un snapshot válido no se renderiza con la convención de Div ni con otro archivo: divide lo dice y ofrece **Actualizar ahora**.
+- **Cuando el script cambia**, el snapshot queda *desactualizado*: se sigue usando, con un aviso, y la siguiente actualización muestra primero qué cambió en el script.
+- **Cuando una actualización falla** (un código de salida distinto de 0, una salida que no es un objeto JSON, el límite de tiempo, más de 5 MB de salida, Esc), **Messages** dice por qué, con los errores de PHP en su sitio, y **Salida** muestra su salida de errores. Se conservan los últimos datos válidos.
+- **Ejecutar > Proveedor de datos de la plantilla** muestra el proveedor, si es de confianza y el estado de su snapshot, y permite **Retirar confianza** o **Borrar snapshot**.
+- **Ejecutar > Editar datos** abre el script del proveedor. **Ejecutar > Archivo de datos** sustituye el proveedor por un archivo de datos, y su botón **Convención**, por la convención de Div.
 
 ## Renderizar de nuevo
 

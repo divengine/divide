@@ -66,7 +66,7 @@ Conviene saber:
 
 - Eliminar es permanente (nada va a una papelera), por eso divide siempre pregunta.
 - Las ventanas de archivos eliminados se cierran, salvo las que tienen cambios sin guardar: tu trabajo sigue abierto y puede guardarse de nuevo.
-- Un archivo de datos elegido con Ejecutar > Archivo de datos sigue con su plantilla cuando se renombra cualquiera de los dos, también en `.div/data-files.json` del proyecto.
+- Un archivo de datos elegido con Ejecutar > Archivo de datos sigue con su plantilla cuando se renombra cualquiera de los dos, también en `.div/data-files.json` del proyecto, y lo mismo el script de un proveedor de datos.
 - Se rechazan los nombres y rutas que saldrían del proyecto.
 - Después de cualquiera de estas operaciones, los includes se verifican de nuevo (ver [[Verificación de plantillas|Checking Templates]]).
 
