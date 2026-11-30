@@ -33,7 +33,8 @@ Some templates do not render with a data file as it is: the generator builds the
 ```
 
 - `php` is a script of the project (a path relative to it; one that leads outside the project is not run). `args` and `timeout_seconds` (1 to 60, 10 by default) are optional.
-- divide runs `php SCRIPT ARGS` with the PHP it uses, in the project folder, with nothing on its input and `DIVIDE_TEMPLATE` (the template, relative to the project) and `DIVIDE_DATA_PROVIDER=1` in its environment. It must exit with 0 and print one JSON object; what it writes on standard error is kept for the diagnostics. PHP's errors go to standard error, never into the data.
+- divide runs `php SCRIPT ARGS` with the PHP it uses, in the project folder, with nothing on its input and `DIVIDE_TEMPLATE` (the template, relative to the project) and `DIVIDE_DATA_PROVIDER=1` in its environment. It must exit with 0 and print one JSON object, strict JSON (`NaN` and `Infinity` are refused). What it writes on standard error is shown in the diagnostics but not kept on disk. PHP's errors go to standard error, never into the data.
+- A provider entry that is not valid (a script outside the project, an unknown key, a time limit out of range) is reported, and its template has no data: it is not rendered with Div's convention instead.
 - `examples/generator` has one: `tools/template-data.php`.
 
 **It runs only when you ask.** **Run > Refresh template data** runs the active template's provider once, under a progress box (**Esc** stops it and ends PHP). Nothing else runs it: not opening the project or the template, typing, completion, Run > Check, the render trace, nor the MCP server.
@@ -41,8 +42,9 @@ Some templates do not render with a data file as it is: the generator builds the
 - **Trust.** The first refresh asks whether to trust the script, naming it with its arguments, the folder and the limits. It is real PHP with real effects on your computer: it is not a sandbox. **Cancel** is the first choice. The answer is kept in your own settings, never in the project, for that project and that script with those arguments; another script or other arguments ask again. Trusting Run, a Flow or a Mock Simulation does not trust a provider.
 - **The snapshot.** What the provider printed is kept as the template's snapshot in `.div/data-snapshots/` (a `.gitignore` there keeps it out of git). Ctrl+F9, the render trace (F7) and completion use it as the template's data. A snapshot made by another script or other arguments is never used.
 - **No snapshot, no data.** A template whose provider has no valid snapshot is not rendered with Div's convention or another file: divide says so and offers **Refresh now**.
+- **The script that runs is the one you saw.** divide reads the script again just before starting PHP: if it changed since the question or the changes were shown, nothing runs. If it changes while PHP runs, the output is not kept. Files the script includes or reads are not checked: a provider is your project's own trusted code.
 - **When the script changes**, the snapshot is *stale*: it is still used, with a warning, and the next refresh first shows what changed in the script.
-- **When a refresh fails** (an exit code other than 0, output that is not one JSON object, the time limit, more than 5 MB of output, Esc), **Messages** says why, with PHP's errors at their place, and **Output** shows its standard error. The last valid data is kept.
+- **When a refresh fails** (an exit code other than 0, output that is not one JSON object, the time limit, more than 5 MB of output, Esc, PHP that cannot be started, a snapshot that cannot be written), **Messages** says why, with PHP's errors at their place, and **Output** shows its standard error. The last valid data is kept.
 - **Run > Template data provider** shows the provider, whether it is trusted and the state of its snapshot, and can **Withdraw trust** or **Remove snapshot**.
 - **Run > Edit data** opens the provider's script. **Run > Data file** replaces the provider with a data file, and its **Default** button with Div's convention.
 
