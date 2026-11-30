@@ -9,6 +9,16 @@ remembered here, so it holds when the project is opened again::
 Both paths are relative to the project, with ``/``. Only paths: no data, nothing to run. A
 template or data file outside the project is not remembered (the choice lasts for the session).
 
+A template's data may instead come from a **provider** (H1b), a PHP script of the project that
+prints the data as JSON; it runs only when the user asks (:mod:`divide.run.dataprovider`)::
+
+    {"templates": {"templates/dto.tpl": {"provider": {"php": "tools/template-data.php",
+                                                      "args": ["model/package_info.json"],
+                                                      "timeout_seconds": 10}}}}
+
+``php`` is a path of the project, like a data file; ``args`` (texts) and ``timeout_seconds``
+(1 to 60, default 10) are optional. An entry with another key or value is skipped when read.
+
 The file is read and changed one entry at a time, keeping every other entry and key as it is.
 A file that is not valid JSON, or not this shape, is never overwritten: :func:`choose` refuses
 and says why. An entry that is not two project paths is skipped when read, and kept in the file.
@@ -31,10 +41,59 @@ from divide.i18n import _
 FILE = Path(".div") / "data-files.json"
 
 
+TIMEOUT_DEFAULT, TIMEOUT_MAX = 10.0, 60.0
+
+
+@dataclass(frozen=True)
+class Provider:
+    """A template's data provider, as ``.div/data-files.json`` defines it (paths relative to the project)."""
+
+    template: str
+    php: str
+    args: tuple[str, ...] = ()
+    timeout: float = TIMEOUT_DEFAULT
+
+    def definition(self) -> dict:
+        """What runs, and for which template: the trust and the snapshot are bound to it (not the limits)."""
+        return {"template": self.template, "php": self.php, "args": list(self.args)}
+
+    def entry(self) -> dict:
+        value: dict = {"php": self.php}
+        if self.args:
+            value["args"] = list(self.args)
+        if self.timeout != TIMEOUT_DEFAULT:
+            value["timeout_seconds"] = int(self.timeout) if float(self.timeout).is_integer() else self.timeout
+        return {"provider": value}
+
+
 @dataclass
 class Choices:
     chosen: dict[Path, Path] = field(default_factory=dict)  # template -> data file, both absolute
+    providers: dict[Path, Provider] = field(default_factory=dict)  # template (absolute) -> its provider
     problems: list[str] = field(default_factory=list)
+
+
+def provider(root: Path, template: str, value: object) -> tuple[Provider | None, str | None]:
+    """The provider an entry's value defines, or why it does not define one."""
+    def bad(why: str) -> tuple[None, str]:
+        return None, _('{file}: skipped the provider of {template!r}: {why}').format(file=FILE.as_posix(), template=template, why=why)
+
+    if not isinstance(value, dict) or set(value) != {"provider"} or not isinstance(value["provider"], dict):
+        return bad(_('expected {{"provider": {{"php": "script"}}}}'))
+    spec = value["provider"]
+    unknown = sorted(set(spec) - {"php", "args", "timeout_seconds"})
+    if unknown:
+        return bad(_('unknown key {key!r}').format(key=unknown[0]))
+    php = spec.get("php")
+    if _inside(root, php) is None:
+        return bad(_('"php" must be a path inside the project'))
+    args = spec.get("args", [])
+    if not isinstance(args, list) or not all(isinstance(a, str) for a in args):
+        return bad(_('"args" must be a list of texts'))
+    timeout = spec.get("timeout_seconds", TIMEOUT_DEFAULT)
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not 1 <= timeout <= TIMEOUT_MAX:
+        return bad(_('"timeout_seconds" must be a number from 1 to {most:.0f}').format(most=TIMEOUT_MAX))
+    return Provider(template, str(php).replace("\\", "/"), tuple(args), float(timeout)), None
 
 
 def relative(root: Path, path: Path) -> str | None:
@@ -96,6 +155,15 @@ def load(root: Path) -> Choices:
     value, problem = _read(root)
     choices = Choices(problems=[problem] if problem else [])
     for template, data in value.get("templates", {}).items():
+        if isinstance(data, dict):
+            t = _inside(root, template)
+            found, problem = provider(root, template, data) if t is not None else (None, None)
+            if found is not None and t is not None:
+                choices.providers[t] = found
+            else:
+                choices.problems.append(problem or _('{file}: skipped {template!r} (not a path inside the project)')
+                                        .format(file=FILE.as_posix(), template=template))
+            continue
         t, d = _inside(root, template), _inside(root, data)
         if t is None or d is None:
             choices.problems.append(_('{file}: skipped {template!r}: {data!r} (not two paths inside the project)')
@@ -160,6 +228,29 @@ def choose(root: Path, template: Path, data: Path | None) -> str | None:
     return _write(root, value)
 
 
+def choose_provider(root: Path, template: Path, found: Provider | None) -> str | None:
+    """Makes ``found`` the provider of ``template`` (``None``: forgets it, back to the convention).
+
+    Like :func:`choose`, which replaces a provider with a data file; returns a problem or None."""
+    key = relative(root, template)
+    if key is None:
+        return _('{name} is outside the project: a provider is kept only for templates of the project').format(name=template.name)
+    value, problem = _read(root)
+    if problem:
+        return problem + _(': not changed')
+    templates = dict(value.get("templates", {}))
+    if found is None:
+        if not isinstance(templates.get(key), dict):
+            return None
+        del templates[key]
+    else:
+        checked, why = provider(root, key, found.entry())
+        if checked is None:
+            return why
+        templates[key] = found.entry()
+    return _write(root, {**value, "templates": templates})
+
+
 def moved(root: Path, old: Path, new: Path) -> str | None:
     """A file or folder of the project moved from ``old`` to ``new``: entries that name it follow."""
     value, problem = _read(root)
@@ -177,7 +268,11 @@ def moved(root: Path, old: Path, new: Path) -> str | None:
     templates: dict = {}
     for template, data in value["templates"].items():
         t = follow(template) if isinstance(template, str) else template
-        d = follow(data) if isinstance(data, str) else data
+        if isinstance(data, dict) and isinstance(data.get("provider"), dict) and isinstance(data["provider"].get("php"), str):
+            script = follow(data["provider"]["php"])  # a provider's script follows; its args are its own texts
+            d = data if script is None else {**data, "provider": {**data["provider"], "php": script}}
+        else:
+            d = follow(data) if isinstance(data, str) else data
         if t is not None and d is not None:
             templates[t] = d
     if templates == value["templates"]:
