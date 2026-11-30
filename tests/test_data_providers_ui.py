@@ -48,7 +48,7 @@ def project(tmp_path: Path) -> Path:
 async def refreshed(root: Path) -> None:
     """Trusted and refreshed before divide opens; the witness removed."""
     dp.trust(root, PROVIDER)
-    assert (await dp.refresh(root, PROVIDER)).ok
+    assert (await dp.refresh(root, PROVIDER, reviewed=dp.review(root, PROVIDER).sha256)).ok
     (root / WITNESS).unlink()
 
 
@@ -189,8 +189,9 @@ async def test_a_failed_refresh_says_why_and_keeps_the_last_data(tmp_path):
         await until(pilot, lambda: box(app) is not None)
         await pilot.press("r")
         await until(pilot, lambda: dp.read(root, PROVIDER).failure is not None)
-        await until(pilot, lambda: any("exit code 1" in i.text for i in app.provider_messages))
-        texts = [i.text for i in app.provider_messages]
+        tpl = root / "templates" / "dto.tpl"
+        await until(pilot, lambda: any("exit code 1" in i.text for i in app.provider_messages.get(tpl, [])))
+        texts = [i.text for i in app.provider_items(tpl)]
         assert any("last valid data is kept" in t for t in texts)
         assert dp.read(root, PROVIDER).data == {"class": "PackageInfo"}
 
@@ -230,3 +231,58 @@ async def test_enter_in_the_trust_question_cancels(tmp_path):
         await until(pilot, lambda: box(app) is None)
         assert not dp.trusted(root, PROVIDER)
     assert not (root / WITNESS).exists()
+
+
+async def test_diagnostics_belong_to_the_template_whose_provider_ran(tmp_path):
+    root = project(tmp_path)
+    (root / "templates" / "other.tpl").write_text("{$class}", encoding="utf-8")
+    other = Provider("templates/other.tpl", "tools/other.php")
+    (root / "tools" / "other.php").write_text("<?php echo '{}';", encoding="utf-8")
+    assert datafiles.choose_provider(root, root / "templates" / "other.tpl", other) is None
+    await refreshed(root)
+    (root / "tools" / "data.php").write_text("<?php exit(1);", encoding="utf-8")
+    tpl = root / "templates" / "dto.tpl"
+    app = Divide(root, [root / "templates" / "other.tpl", tpl])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        await menu(pilot, "h")
+        await until(pilot, lambda: box(app) is not None)
+        await pilot.press("r")
+        await until(pilot, lambda: any("exit code 1" in i.text for i in app.provider_items(tpl)))
+        assert app.provider_items(root / "templates" / "other.tpl") == []  # not another template's failure
+
+
+@needs_div
+async def test_an_invalid_provider_entry_never_renders_with_the_convention(tmp_path):
+    root = project(tmp_path)
+    (root / datafiles.FILE).write_text(json.dumps({"templates": {"templates/dto.tpl": {"provider": {"php": "/etc/x.php"}}}}),
+                                       encoding="utf-8")
+    tpl = root / "templates" / "dto.tpl"
+    app = Divide(root, [tpl])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        assert tpl in app.invalid_providers and "must be a path inside the project" in app.provider_items(tpl)[0].text
+        data = app.completion_data_for(app.active_editor().editor)
+        assert not isinstance(data, dict) or "class" not in data
+        await pilot.press("ctrl+f9")
+        await until(pilot, lambda: box(app) is not None)
+        assert "is not valid" in box_text(app) and "not rendered with another file" in box_text(app)
+        await pilot.press("escape")
+        await until(pilot, lambda: box(app) is None)
+        out = app.output_window()
+        assert out is None or "Convention" not in out.view.text
+
+
+async def test_a_refresh_whose_snapshot_cannot_be_kept_is_reported_as_failed(tmp_path):
+    root = project(tmp_path)
+    dp.trust(root, PROVIDER)
+    (root / ".div" / dp.FOLDER).write_text("a file where the folder goes", encoding="utf-8")
+    tpl = root / "templates" / "dto.tpl"
+    app = Divide(root, [tpl])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        await menu(pilot, "h")
+        await until(pilot, lambda: any("Error:" in i.text for i in app.provider_items(tpl)))
+        assert any(dp.FOLDER in i.text for i in app.provider_items(tpl))
+        assert not any("data refreshed" in i.text for i in app.provider_items(tpl))
+

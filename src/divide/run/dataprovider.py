@@ -10,7 +10,16 @@ rendering, the render trace, the checks and completion use as the template's dat
 -d display_errors=stderr -d log_errors=0 SCRIPT [ARGS...]`` with the PHP divide uses (Options), in the project's
 folder, with stdin closed and ``DIVIDE_TEMPLATE`` (the template, relative to the project) and
 ``DIVIDE_DATA_PROVIDER=1`` in its environment. It succeeds when it exits with 0 and its standard
-output is one JSON object in UTF-8. Its standard error is kept for the diagnostics.
+output is one JSON object in UTF-8, strict JSON (``NaN`` and ``Infinity`` are refused). Its standard
+error is shown in divide's diagnostics, and not kept on disk: the snapshot records only its size.
+
+**The script that runs is the script that was reviewed.** A refresh gets the SHA-256 of the script
+the user saw (the trust question, or the changes since the last snapshot) and reads the script
+again just before starting PHP: if it changed in between, nothing runs. It reads it once more when
+PHP has ended: if it changed while PHP ran, the output is not kept. What remains is the moment
+between that check and PHP opening the file, and files the script itself includes or reads, which
+are not checked: a provider is trusted code of the project, and these checks catch a script that
+changed unexpectedly, not a determined attacker on the same machine.
 
 **Limits.** The provider's own time limit (``timeout_seconds``, 10 by default, at most 60), 5 MB
 of standard output and 64 KB of standard error kept. Both outputs are read while it runs: past
@@ -65,7 +74,17 @@ INI = ("-d", "memory_limit=256M", "-d", "xdebug.mode=off", "-d", "display_errors
 
 
 class ProviderError(Exception):
-    """The provider cannot run (not trusted, its script missing or outside the project, no php)."""
+    """The provider cannot run (not trusted, its script missing, outside the project or changed since
+    it was reviewed, no php)."""
+
+
+def _no_constant(name: str):
+    raise ValueError(_('{name} is not JSON').format(name=name))
+
+
+def strict_json(text: str):
+    """``json.loads`` without Python's extensions: NaN, Infinity and -Infinity are refused."""
+    return json.loads(text, parse_constant=_no_constant)
 
 
 def digest(text: str | bytes) -> str:
@@ -219,7 +238,7 @@ def _load(root: Path, provider: Provider) -> tuple[dict | None, str | None]:
     if path.is_symlink():
         return None, _('the snapshot of {template} is a symbolic link: not read').format(template=provider.template)
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        value = strict_json(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return None, None
     except (OSError, ValueError) as e:
@@ -296,8 +315,8 @@ class Refresh:
     """What one refresh did. ``status``: ``ok``, ``exit`` (non-zero), ``json`` (not one JSON object),
     ``timeout``, ``too_large`` (output past the limit) or ``cancelled``."""
 
-    status: str
-    message: str = ""
+    status: str  # also ``start`` (php could not be started), ``changed`` (the script changed while it ran),
+    message: str = ""  # ``not_kept`` (it succeeded, but its snapshot could not be written)
     exit_code: int | None = None
     seconds: float = 0.0
     stdout_bytes: int = 0
@@ -350,20 +369,24 @@ async def _run(argv: list[str], cwd: Path, env: dict, timeout: float) -> tuple[s
     return status, bytes(out), bytes(err), sizes["err"], proc.returncode
 
 
-async def refresh(root: Path, provider: Provider, *, php: str | None = None) -> Refresh:
+async def refresh(root: Path, provider: Provider, *, reviewed: str, php: str | None = None) -> Refresh:
     """Runs the provider once, which the user asked for and trusts; keeps its data as the snapshot.
 
-    Refuses (ProviderError) when the provider is not trusted, its script is not a file of the
-    project, or there is no php. A failure keeps the last valid data and records the failure.
-    Cancelling it kills PHP and re-raises."""
+    ``reviewed`` is the SHA-256 of the script as the user reviewed it (:func:`review`). Refuses
+    (ProviderError) when the provider is not trusted, its script is not a file of the project or
+    is no longer the reviewed one, or there is no php. A failure keeps the last valid data and
+    records the failure. Cancelling it kills PHP and re-raises."""
     root = Path(root).resolve()
     if not trusted(root, provider):
         raise ProviderError(_('the provider of {template} is not trusted: nothing is run').format(template=provider.template))
-    script = script_path(root, provider)
     php = php or shutil.which("php")
     if not php:
         raise ProviderError(_('php not found in PATH'))
-    raw = script.read_bytes()
+    script = script_path(root, provider)
+    raw = script.read_bytes()  # just before PHP starts
+    if digest(raw) != reviewed:
+        raise ProviderError(_('{script} changed after it was reviewed: nothing is run; refresh again to see it').format(
+            script=provider.php))
     env = {**os.environ, "DIVIDE_TEMPLATE": provider.template, "DIVIDE_DATA_PROVIDER": "1"}
     started = time.monotonic()
     try:
@@ -371,10 +394,22 @@ async def refresh(root: Path, provider: Provider, *, php: str | None = None) -> 
     except asyncio.CancelledError:
         _record(root, provider, raw, Refresh("cancelled", _('cancelled'), seconds=time.monotonic() - started), None)
         raise
+    except OSError as e:  # php could not be started (missing, not executable, out of resources)
+        found = Refresh("start", _('php could not be started ({php}): {error}').format(php=php, error=e.strerror or e),
+                        seconds=time.monotonic() - started)
+        found.kept = _record(root, provider, raw, found, None)
+        return found
     found = Refresh(status, exit_code=code, seconds=time.monotonic() - started, stdout_bytes=len(out),
                     stderr=err.decode("utf-8", errors="replace"), stderr_bytes=err_bytes)
     data = None
-    if status == "timeout":
+    try:
+        after = digest(script_path(root, provider).read_bytes())
+    except (ProviderError, OSError):
+        after = None
+    if after != reviewed:
+        found.status, found.message = "changed", _('{script} changed while it ran: its output is not kept').format(
+            script=provider.php)
+    elif status == "timeout":
         found.message = _('the provider took longer than {seconds:g}s and was stopped').format(seconds=provider.timeout)
     elif status == "too_large":
         found.message = _('the provider printed more than {mb} MB and was stopped').format(mb=STDOUT_MAX // 1_000_000)
@@ -382,19 +417,24 @@ async def refresh(root: Path, provider: Provider, *, php: str | None = None) -> 
         found.status, found.message = "exit", _('the provider ended with exit code {code}').format(code=code)
     else:
         try:
-            value = json.loads(out.decode("utf-8"))
+            value = strict_json(out.decode("utf-8"))
         except UnicodeDecodeError:
             found.status, found.message = "json", _('the provider printed text that is not UTF-8')
         except ValueError as e:
             line, column = getattr(e, "lineno", None), getattr(e, "colno", None)
-            found.status, found.message = "json", _('the provider printed no valid JSON: {error} (line {line}, column {column})').format(
-                error=getattr(e, "msg", str(e)), line=line, column=column)
+            if line is None:  # NaN or Infinity: valid for Python, not JSON
+                found.status, found.message = "json", _('the provider printed no valid JSON: {error}').format(error=e)
+            else:
+                found.status, found.message = "json", _('the provider printed no valid JSON: {error} (line {line}, column {column})').format(
+                    error=getattr(e, "msg", str(e)), line=line, column=column)
         else:
             if isinstance(value, dict):
                 found.status, data = "ok", value
             else:
                 found.status, found.message = "json", _('the provider printed JSON that is not an object (the template\'s data)')
     found.kept = _record(root, provider, raw, found, data)
+    if found.ok and found.kept:  # the data is not there for the next render: not a success
+        found.status, found.message = "not_kept", found.kept
     return found
 
 
@@ -404,7 +444,7 @@ def _record(root: Path, provider: Provider, raw: bytes, done: Refresh, data: dic
     text = raw.decode("utf-8", errors="replace") if len(raw) <= SCRIPT_KEPT else None
     diagnostics = {"at": now, "status": done.status, "message": done.message, "exit_code": done.exit_code,
                    "seconds": round(done.seconds, 3), "stdout_bytes": done.stdout_bytes,
-                   "stderr": done.stderr, "stderr_bytes": done.stderr_bytes}
+                   "stderr_bytes": done.stderr_bytes}  # its text is shown, never kept on disk
     if data is not None:
         value = {"format": FORMAT, "version": VERSION, "template": provider.template,
                  "definition": provider.definition(), "definition_sha256": definition_sha256(provider),

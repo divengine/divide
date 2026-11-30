@@ -45,7 +45,7 @@ def provider(**over) -> Provider:
 
 
 def refresh(root: Path, found: Provider) -> dp.Refresh:
-    return asyncio.run(dp.refresh(root, found))
+    return asyncio.run(dp.refresh(root, found, reviewed=dp.review(root, found).sha256))
 
 
 def trusted(root: Path, found: Provider | None = None) -> Provider:
@@ -139,6 +139,9 @@ def test_a_refresh_keeps_the_data_as_the_snapshot(tmp_path):
 
 @needs_php
 @pytest.mark.parametrize("script, status, message", [
+    ("<?php echo '{\"a\": NaN}';", "json", "NaN is not JSON"),
+    ("<?php echo '{\"a\": [Infinity]}';", "json", "Infinity is not JSON"),
+    ("<?php echo '{\"a\": -Infinity}';", "json", "-Infinity is not JSON"),
     ("<?php fwrite(STDERR, 'broken'); exit(1);", "exit", "exit code 1"),
     ("<?php echo '{\"a\": 1,\n \"b\": }';", "json", "line 2, column"),
     ("<?php echo '[1, 2]';", "json", "not an object"),
@@ -210,7 +213,7 @@ def test_cancelling_a_refresh_kills_php(tmp_path):
     found = trusted(root, provider(timeout=60))
 
     async def go() -> None:
-        task = asyncio.ensure_future(dp.refresh(root, found))
+        task = asyncio.ensure_future(dp.refresh(root, found, reviewed=dp.review(root, found).sha256))
         for _ in range(200):
             await asyncio.sleep(0.05)
             if (root / WITNESS).exists():
@@ -283,3 +286,83 @@ def test_a_script_that_leads_outside_the_project_is_not_run(tmp_path):
     with pytest.raises(dp.ProviderError, match="outside the project"):
         refresh(root, found)
     assert not (root / WITNESS).exists()
+
+
+# ---------------------------------------------------------------- the technical review's corrections
+@needs_php
+def test_standard_error_is_shown_but_never_kept_on_disk(tmp_path):
+    root = project(tmp_path, "<?php fwrite(STDERR, 'secret-' . 'token-in-a-log'); echo '{}';")  # not in the script's text
+    found = trusted(root)
+    done = refresh(root, found)
+    assert done.ok and "secret-token-in-a-log" in done.stderr       # for the diagnostics, in divide
+    on_disk = snapshot_file(root).read_text(encoding="utf-8")
+    assert "secret-token-in-a-log" not in on_disk and '"stderr_bytes": 21' in on_disk
+    (root / "tools" / "data.php").write_text("<?php fwrite(STDERR, 'secret-' . 'token-in-a-log'); exit(2);", encoding="utf-8")
+    assert refresh(root, found).status == "exit"                      # a failure: still only its size
+    assert "secret-token-in-a-log" not in snapshot_file(root).read_text(encoding="utf-8")
+
+
+@needs_php
+def test_a_refresh_whose_snapshot_cannot_be_written_is_not_a_success(tmp_path):
+    root = project(tmp_path)
+    found = trusted(root)
+    (root / ".div").mkdir()
+    (root / ".div" / dp.FOLDER).write_text("a file where the folder goes", encoding="utf-8")
+    done = refresh(root, found)
+    assert not done.ok and done.status == "not_kept" and dp.FOLDER in done.message
+    assert dp.read(root, found).usable is False
+
+
+@needs_php
+def test_a_script_changed_after_its_review_is_not_run(tmp_path):
+    root = project(tmp_path)
+    found = trusted(root)
+    reviewed = dp.review(root, found).sha256
+    (root / "tools" / "data.php").write_text(GOOD + "// changed after the review\n", encoding="utf-8")
+    with pytest.raises(dp.ProviderError, match="changed after it was reviewed"):
+        asyncio.run(dp.refresh(root, found, reviewed=reviewed))
+    assert not (root / WITNESS).exists() and dp.read(root, found).state == "none"
+
+
+@needs_php
+def test_a_script_changed_while_it_runs_has_its_output_refused(tmp_path):
+    slow = "<?php file_put_contents('ran.txt', 'x'); usleep(600000); echo '{\"late\": true}';"
+    root = project(tmp_path, slow)
+    found = trusted(root, provider(timeout=20))
+
+    async def go() -> dp.Refresh:
+        task = asyncio.ensure_future(dp.refresh(root, found, reviewed=dp.review(root, found).sha256))
+        for _ in range(200):
+            if (root / WITNESS).exists():
+                break
+            await asyncio.sleep(0.02)
+        (root / "tools" / "data.php").write_text(slow + "\n// edited while it ran", encoding="utf-8")
+        return await task
+
+    done = asyncio.run(go())
+    assert done.status == "changed" and not done.ok and "changed while it ran" in done.message
+    assert dp.read(root, found).usable is False
+
+
+@needs_php
+def test_php_that_cannot_be_started_is_a_diagnosed_failure(tmp_path):
+    root = project(tmp_path)
+    found = trusted(root)
+    broken = tmp_path / "not-php"
+    broken.write_text("not a program", encoding="utf-8")  # not executable
+    done = asyncio.run(dp.refresh(root, found, reviewed=dp.review(root, found).sha256, php=str(broken)))
+    assert done.status == "start" and not done.ok and "php could not be started" in done.message
+    assert dp.read(root, found).failure["status"] == "start"
+    assert not (root / WITNESS).exists() and children.running() == []
+
+
+def test_an_invalid_provider_entry_leaves_its_template_without_data(tmp_path):
+    root = project(tmp_path)
+    (root / ".div").mkdir()
+    (root / datafiles.FILE).write_text(json.dumps({"templates": {"templates/dto.tpl": {"provider": {"php": "../x.php"}}}}),
+                                       encoding="utf-8")
+    choices = datafiles.load(root)
+    tpl = root / "templates" / "dto.tpl"
+    assert choices.providers == {} and tpl not in choices.chosen
+    assert '"php" must be a path inside the project' in choices.invalid[tpl]
+

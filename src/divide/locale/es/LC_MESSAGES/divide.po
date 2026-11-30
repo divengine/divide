@@ -6916,3 +6916,31 @@ msgstr "~R~etirar confianza"
 #, python-brace-format
 msgid "── template data of {name}: {script} ──"
 msgstr "── datos de la plantilla {name}: {script} ──"
+
+#, python-brace-format
+msgid "Error: {problem}"
+msgstr "Error: {problem}"
+
+#, python-brace-format
+msgid "The data of {template} is meant to come from a provider, but its entry in .div/data-files.json is not valid, so it has no data and is not rendered with another file:\n\n{problem}"
+msgstr "Los datos de {template} deben venir de un proveedor, pero su entrada en .div/data-files.json no es válida, así que no tiene datos y no se renderiza con otro archivo:\n\n{problem}"
+
+#, python-brace-format
+msgid "php could not be started ({php}): {error}"
+msgstr "no se pudo iniciar php ({php}): {error}"
+
+#, python-brace-format
+msgid "the provider printed no valid JSON: {error}"
+msgstr "el proveedor no imprimió un JSON válido: {error}"
+
+#, python-brace-format
+msgid "{name} is not JSON"
+msgstr "{name} no es JSON"
+
+#, python-brace-format
+msgid "{script} changed after it was reviewed: nothing is run; refresh again to see it"
+msgstr "{script} cambió después de revisarlo: no se ejecuta nada; actualiza de nuevo para verlo"
+
+#, python-brace-format
+msgid "{script} changed while it ran: its output is not kept"
+msgstr "{script} cambió mientras se ejecutaba: su salida no se guarda"

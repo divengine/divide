@@ -252,7 +252,7 @@ async def test_a_template_with_a_provider_takes_its_snapshot_and_the_server_neve
         assert "no valid snapshot" in message and "never runs providers" in message
     assert not (root / "ran.txt").exists()
     dp.trust(root, provider)
-    assert (await dp.refresh(root, provider)).ok
+    assert (await dp.refresh(root, provider, reviewed=dp.review(root, provider).sha256)).ok
     (root / "ran.txt").unlink()
     async with served(root) as client:
         got = content(await call(client, "div_render", template="page.tpl"))
@@ -268,6 +268,13 @@ async def test_a_template_with_a_provider_takes_its_snapshot_and_the_server_neve
         assert stale["output"] == "Hi Provided!|<7>" and stale["stale"] is True
         assert any("tools/data.php changed" in w for w in stale["warnings"])
     assert not (root / "ran.txt").exists()
+    (root / ".div" / "data-files.json").write_text(json.dumps({"templates": {"page.tpl": {"provider": {"php": "../x.php"}}}}),
+                                                   encoding="utf-8")
+    async with served(root) as client:  # a provider meant, its entry not valid: no data, not page.json's
+        message = error(await call(client, "div_render", template="page.tpl"))
+        assert "is not valid" in message and "page.tpl" in message
+        given = content(await call(client, "div_render", template="page.tpl", data_file="page.json"))
+        assert given["output"] == "Hi Rafa!|<1><2>"
 
 @needs_div
 async def test_a_chosen_data_file_outside_the_project_is_never_read(tmp_path):

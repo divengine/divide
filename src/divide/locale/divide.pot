@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
-"POT-Creation-Date: 2026-11-30 00:08+0000\n"
+"POT-Creation-Date: 2026-11-30 01:45+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1487,6 +1487,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Error: {message}"
+msgstr ""
+
+#, python-brace-format
+msgid "Error: {problem}"
 msgstr ""
 
 msgid "Errors"
@@ -3637,6 +3641,15 @@ msgid ""
 "Refresh it now? This runs the script."
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The data of {template} is meant to come from a provider, but its entry in"
+" .div/data-files.json is not valid, so it has no data and is not rendered"
+" with another file:\n"
+"\n"
+"{problem}"
+msgstr ""
+
 msgid ""
 "The debugger needs Xdebug, the PHP extension.\n"
 "\n"
@@ -4952,6 +4965,10 @@ msgstr ""
 msgid "php bridge failed (exit {returncode}): {detail}"
 msgstr ""
 
+#, python-brace-format
+msgid "php could not be started ({php}): {error}"
+msgstr ""
+
 msgid "php not found in PATH"
 msgstr ""
 
@@ -5203,6 +5220,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "the provider printed more than {mb} MB and was stopped"
+msgstr ""
+
+#, python-brace-format
+msgid "the provider printed no valid JSON: {error}"
 msgstr ""
 
 #, python-brace-format
@@ -5783,6 +5804,10 @@ msgid "{name} holds a paused run (Resume continues it)."
 msgstr ""
 
 #, python-brace-format
+msgid "{name} is not JSON"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} is not a context of a finished run."
 msgstr ""
 
@@ -6122,6 +6147,16 @@ msgstr ""
 
 #, python-brace-format
 msgid "{router} is not a file"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{script} changed after it was reviewed: nothing is run; refresh again to "
+"see it"
+msgstr ""
+
+#, python-brace-format
+msgid "{script} changed while it ran: its output is not kept"
 msgstr ""
 
 #, python-brace-format

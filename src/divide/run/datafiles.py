@@ -17,7 +17,9 @@ prints the data as JSON; it runs only when the user asks (:mod:`divide.run.datap
                                                       "timeout_seconds": 10}}}}
 
 ``php`` is a path of the project, like a data file; ``args`` (texts) and ``timeout_seconds``
-(1 to 60, default 10) are optional. An entry with another key or value is skipped when read.
+(1 to 60, default 10) are optional. A provider entry that is not valid is reported and its
+template has **no data** (``Choices.invalid``): it never falls back to Div's convention, since
+the user meant a provider for it.
 
 The file is read and changed one entry at a time, keeping every other entry and key as it is.
 A file that is not valid JSON, or not this shape, is never overwritten: :func:`choose` refuses
@@ -70,6 +72,7 @@ class Provider:
 class Choices:
     chosen: dict[Path, Path] = field(default_factory=dict)  # template -> data file, both absolute
     providers: dict[Path, Provider] = field(default_factory=dict)  # template (absolute) -> its provider
+    invalid: dict[Path, str] = field(default_factory=dict)  # template -> why its provider entry is not valid
     problems: list[str] = field(default_factory=list)
 
 
@@ -160,9 +163,12 @@ def load(root: Path) -> Choices:
             found, problem = provider(root, template, data) if t is not None else (None, None)
             if found is not None and t is not None:
                 choices.providers[t] = found
-            else:
-                choices.problems.append(problem or _('{file}: skipped {template!r} (not a path inside the project)')
-                                        .format(file=FILE.as_posix(), template=template))
+                continue
+            problem = problem or _('{file}: skipped {template!r} (not a path inside the project)').format(
+                file=FILE.as_posix(), template=template)
+            choices.problems.append(problem)
+            if t is not None:
+                choices.invalid[t] = problem
             continue
         t, d = _inside(root, template), _inside(root, data)
         if t is None or d is None:

@@ -81,7 +81,8 @@ class DataProviderMixin:
     """Template data providers in the app (``data_providers`` comes from ``.div/data-files.json``)."""
 
     data_providers: dict[Path, Provider]
-    provider_messages: list[MessageItem]
+    provider_messages: dict[Path, list[MessageItem]]  # template -> its last refresh's diagnostics
+    invalid_providers: dict[Path, str]  # template -> why its provider entry is not valid (it has no data)
     provider_template: Path | None = None  # the template last refreshed: Refresh again from Messages or Output
 
     def provider_target(self) -> Path | None:
@@ -158,7 +159,7 @@ class DataProviderMixin:
             (_('Limit'), f"{found.timeout:g} s"),
         ])
         try:
-            done = await run_with_progress(self, dialog, dp.refresh(root, found), self._refresh_verdict)
+            done = await run_with_progress(self, dialog, dp.refresh(root, found, reviewed=review.sha256), self._refresh_verdict)
         except dp.ProviderError as e:
             await self.run_dialog(information(title, str(e)))  # type: ignore[attr-defined]
             return False
@@ -195,7 +196,7 @@ class DataProviderMixin:
         items += message_items(php_messages(done.stderr), self._text_of)  # type: ignore[attr-defined]
         if done.ok and len(items) == 1:
             items.append(MessageItem(_('{template}: data refreshed ({size})').format(template=template.name, size=f"{done.stdout_bytes:,} B")))
-        self.provider_messages = items
+        self.provider_messages[template] = items  # this template's: another template's stay its own
         text = done.stderr if done.stderr.strip() else _('(nothing on standard error)')
         if done.stderr_bytes > len(done.stderr.encode("utf-8", errors="replace")):
             text += "\n" + _('... standard error cut at {kb} KB of {total:,} bytes').format(kb=dp.STDERR_KEPT // 1024, total=done.stderr_bytes)
@@ -246,4 +247,15 @@ class DataProviderMixin:
                 template=template.name), timeout=4)
 
     def provider_items(self, template: Path | None) -> list[MessageItem]:
-        return list(self.provider_messages) if template is not None and self.provider_for(template) is not None else []
+        if template is None:
+            return []
+        if template in self.invalid_providers:
+            return [MessageItem(_('Error: {problem}').format(problem=self.invalid_providers[template]))]
+        return list(self.provider_messages.get(template, [])) if self.provider_for(template) is not None else []
+
+    async def invalid_provider(self, title: str, template: Path) -> None:
+        """A template whose provider entry is not valid has no data: never Div's convention instead."""
+        await self.run_dialog(information(title, _(  # type: ignore[attr-defined]
+            'The data of {template} is meant to come from a provider, but its entry in .div/data-files.json is not '
+            'valid, so it has no data and is not rendered with another file:\n\n{problem}').format(
+            template=template.name, problem=self.invalid_providers[template])))

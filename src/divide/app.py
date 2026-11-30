@@ -470,7 +470,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.last_search: str | None = None  # "find" | "replace"
         self.data_files: dict[Path, Path] = {}  # template -> data file chosen in Run > Data file
         self.data_providers: dict = {}  # template -> its data provider (.div/data-files.json, H1b)
-        self.provider_messages: list = []  # the last refresh's diagnostics
+        self.provider_messages: dict = {}  # template -> its last refresh's diagnostics
+        self.invalid_providers: dict = {}  # template -> why its provider entry is not valid
         self.last_template: Path | None = None
         self.render_messages: list[RenderMessage] = []  # of last_template's last render
         self._focused_template: EditorWindow | None = None  # last template window that had focus
@@ -1568,6 +1569,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         """The data JSON of the template in ``editor`` (decoded; the last good one while it is broken)."""
         if editor.path is None:
             return self._with_setup_variables(None)
+        if editor.path in self.invalid_providers:  # a provider meant, not valid: no data at all
+            return self._with_setup_variables(None)
         if self.provider_for(editor.path) is not None:  # its snapshot or nothing (the provider never runs here)
             snap = self.provider_snapshot(editor.path)
             return self._with_setup_variables(snap.data if snap is not None and snap.usable else None)
@@ -1850,6 +1853,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if code is None:
             await self.run_dialog(information(title, _('Cannot read {name}.').format(name=template.name)))
             return None
+        if template in self.invalid_providers:  # a provider meant, not valid: never the convention instead
+            await self.invalid_provider(title, template)
+            return None
         if self.provider_for(template) is not None:  # its snapshot: never another file in its place
             provided = self.provider_data(template)
             if provided is None and await self.no_snapshot(title, template):
@@ -2046,17 +2052,20 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         """The data files chosen for the project's templates (``.div/data-files.json``); none without a folder."""
         self.data_files = {}
         self.data_providers = {}
+        self.invalid_providers = {}
         if self.folder is None:
             return
         choices = datafiles.load(self.folder)
         self.data_files = choices.chosen
         self.data_providers = choices.providers
+        self.invalid_providers = choices.invalid
         for problem in choices.problems:
             self.notify(problem, severity="warning", timeout=8)
 
     def _remember_data_file(self, template: Path, data: Path | None) -> None:
         """The choice in this session and, for a project's files, in ``.div/data-files.json``."""
         self.data_providers.pop(template, None)  # a data file, or the convention, replaces a provider
+        self.invalid_providers.pop(template, None)
         if data is None:
             self.data_files.pop(template, None)
         else:
@@ -2076,7 +2085,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             await self.run_dialog(information(_('Data file'), _('Open a Div template first.')))
             return
         current = self.data_file_for(template)
-        chosen = template in self.data_files or template in self.data_providers
+        chosen = template in self.data_files or template in self.data_providers or template in self.invalid_providers
         extra = [(_('~D~efault'), CM_DATA_DEFAULT, "default")] if chosen else []
         dialog = FileDialog(_('Data for {name}').format(name=template.name), current.parent, name=current.name,
                             pattern="*.json", ok_label=_('~O~K'), buttons=extra)

@@ -199,6 +199,7 @@ class Inputs:
         self.code = _bounded_input(source, "source") if source is not None else project.read(self.template, "template")
         self.warnings: list[str] = []
         self.stale: bool | None = None  # a provider's snapshot: whether its script changed since
+        self.invalid: str | None = None  # why the template's provider entry is not valid
         provider = None
         if data_file is not None:  # an explicit data file wins over the project's choice
             self.data_path = project.path(data_file, what="data_file", must_exist=True)
@@ -208,6 +209,9 @@ class Inputs:
         if data is not None:
             self.data: str | None = _bounded_input(data, "data")
             self.data_from = "argument"
+        elif self.invalid is not None and use_data_file:  # a provider meant, not valid: never the convention
+            raise ToolError(f"{project.rel(self.template)} is meant to take its data from a provider, but its entry "
+                            f"is not valid ({self.invalid}): fix .div/data-files.json, or give data_file or data")
         elif provider is not None and use_data_file:
             self.data, self.data_from = self._snapshot(project, provider), "provider-snapshot"
         elif use_data_file and self.data_path.is_file():
@@ -224,6 +228,7 @@ class Inputs:
         choices = datafiles.load(project.root)
         self.warnings.extend(choices.problems)
         provider = choices.providers.get(self.template)
+        self.invalid = choices.invalid.get(self.template)
         if provider is not None:
             return project.path(provider.php, what="data provider", must_exist=False), "provider-snapshot", provider
         chosen = choices.chosen.get(self.template)
