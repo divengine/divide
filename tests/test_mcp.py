@@ -235,6 +235,40 @@ async def test_render_takes_the_data_file_chosen_in_divide_unless_told_otherwise
         assert traced["data_file"] == "fixtures/ana.json"
 
 
+
+@needs_div
+async def test_a_template_with_a_provider_takes_its_snapshot_and_the_server_never_runs_it(tmp_path):
+    from divide.run import datafiles
+    from divide.run import dataprovider as dp
+    root = project(tmp_path).resolve()
+    (root / "tools").mkdir()
+    script = root / "tools" / "data.php"
+    script.write_text("<?php file_put_contents('ran.txt', 'x'); echo json_encode(['name' => 'Provided', 'items' => [7]]);",
+                      encoding="utf-8")
+    provider = datafiles.Provider("page.tpl", "tools/data.php")
+    assert datafiles.choose_provider(root, root / "page.tpl", provider) is None
+    async with served(root) as client:  # not refreshed yet: no data, and never page.json's instead
+        message = error(await call(client, "div_render", template="page.tpl"))
+        assert "no valid snapshot" in message and "never runs providers" in message
+    assert not (root / "ran.txt").exists()
+    dp.trust(root, provider)
+    assert (await dp.refresh(root, provider)).ok
+    (root / "ran.txt").unlink()
+    async with served(root) as client:
+        got = content(await call(client, "div_render", template="page.tpl"))
+        assert got["output"] == "Hi Provided!|<7>"
+        assert (got["data"], got["data_file"], got["data_file_from"], got["stale"]) == (
+            "provider-snapshot", "tools/data.php", "provider-snapshot", False)
+        given = content(await call(client, "div_render", template="page.tpl", data_file="page.json"))
+        assert given["output"] == "Hi Rafa!|<1><2>" and given["data_file_from"] == "argument"
+        traced = content(await call(client, "div_trace", template="page.tpl"))
+        assert traced["data"] == "provider-snapshot"
+        script.write_text(script.read_text(encoding="utf-8") + "\n// changed", encoding="utf-8")
+        stale = content(await call(client, "div_render", template="page.tpl"))
+        assert stale["output"] == "Hi Provided!|<7>" and stale["stale"] is True
+        assert any("tools/data.php changed" in w for w in stale["warnings"])
+    assert not (root / "ran.txt").exists()
+
 @needs_div
 async def test_a_chosen_data_file_outside_the_project_is_never_read(tmp_path):
     from divide.run import datafiles

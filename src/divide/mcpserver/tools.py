@@ -20,6 +20,7 @@ traces are bounded; nothing is written to the project.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import shutil
 import uuid
@@ -32,6 +33,7 @@ from typing import Any
 from divide import __version__, config
 from divide.lang.div.diagnostics import line_col
 from divide.run import children, datafiles, workbench
+from divide.run import dataprovider
 from divide.run import setup as div_setup
 from divide.run.render import (ENV_ENGINE, TIMEOUT as RENDER_TIMEOUT, RenderError, RenderMessage, RenderResult,
                                check_dialect, check_setup, load_dialect, render)
@@ -196,14 +198,18 @@ class Inputs:
         self.source_given = source is not None
         self.code = _bounded_input(source, "source") if source is not None else project.read(self.template, "template")
         self.warnings: list[str] = []
+        self.stale: bool | None = None  # a provider's snapshot: whether its script changed since
+        provider = None
         if data_file is not None:  # an explicit data file wins over the project's choice
             self.data_path = project.path(data_file, what="data_file", must_exist=True)
             self.data_file_from = "argument"
         else:
-            self.data_path, self.data_file_from = self._chosen(project)
+            self.data_path, self.data_file_from, provider = self._chosen(project)
         if data is not None:
             self.data: str | None = _bounded_input(data, "data")
             self.data_from = "argument"
+        elif provider is not None and use_data_file:
+            self.data, self.data_from = self._snapshot(project, provider), "provider-snapshot"
         elif use_data_file and self.data_path.is_file():
             self.data = project.read(self.data_path, "data_file")
             self.data_from = "file"
@@ -211,25 +217,47 @@ class Inputs:
             self.data, self.data_from = None, "none"
         self.engine = project.engine(self.template.parent)
 
-    def _chosen(self, project: Project) -> tuple[Path, str]:
+    def _chosen(self, project: Project) -> tuple[Path, str, datafiles.Provider | None]:
         """The data file chosen for the template in divide (Run > Data file, ``.div/data-files.json``),
-        else Div's convention. A choice that is not a file of the project is not used, and is reported."""
+        its data provider, else Div's convention. A choice that is not a file of the project is not used,
+        and is reported."""
         choices = datafiles.load(project.root)
         self.warnings.extend(choices.problems)
+        provider = choices.providers.get(self.template)
+        if provider is not None:
+            return project.path(provider.php, what="data provider", must_exist=False), "provider-snapshot", provider
         chosen = choices.chosen.get(self.template)
         if chosen is not None:
             try:
-                return project.path(str(chosen), what="data_file", must_exist=False), "chosen"
+                return project.path(str(chosen), what="data_file", must_exist=False), "chosen", None
             except ToolError as e:
                 self.warnings.append(f"{datafiles.FILE.as_posix()}: not used: {e}")
         return project.path(str(workbench.data_file(project.root, self.template)), what="data_file",
-                            must_exist=False), "convention"
+                            must_exist=False), "convention", None
+
+    def _snapshot(self, project: Project, provider: datafiles.Provider) -> str:
+        """The data of the provider's last valid refresh in divide. This server never runs a provider:
+        with no valid snapshot it refuses, rather than take another file's data."""
+        snap = dataprovider.read(project.root, provider)
+        if not snap.usable:
+            why = f" ({snap.problem})" if snap.problem else ""
+            raise ToolError(f"{project.rel(self.template)} takes its data from a provider, {provider.php}, with no valid "
+                            f"snapshot{why}: refresh it in divide (Run > Refresh template data), or give data_file or "
+                            f"data. This server never runs providers")
+        self.stale = snap.state == "stale"
+        if self.stale:
+            self.warnings.append(f"the data of {project.rel(self.template)} is from before {provider.php} changed: "
+                                 f"refresh it in divide (Run > Refresh template data)")
+        return _bounded_input(json.dumps(snap.data, ensure_ascii=False), "data")
 
     def describe(self, project: Project) -> dict[str, Any]:
+        from_file = self.data_from in ("file", "provider-snapshot")
         described = {"template": project.rel(self.template), "source": "argument" if self.source_given else "file",
-                     "data_file": project.rel(self.data_path) if self.data_from == "file" else None,
-                     "data_file_from": self.data_file_from if self.data_from == "file" else None,
+                     "data_file": project.rel(self.data_path) if from_file else None,
+                     "data_file_from": self.data_file_from if from_file else None,
                      "data": self.data_from, "engine": project.rel(self.engine)}
+        if self.stale is not None:
+            described["stale"] = self.stale
         if self.warnings:
             described["warnings"] = list(self.warnings)
         return described
@@ -313,7 +341,9 @@ async def project_info(project: Project) -> dict[str, Any]:
             "template_ext": setup.template_ext, "data_ext": setup.data_ext,
             "data_file": f"a template takes its data from the file chosen for it in divide (Run > Data file, "
                          f"kept in {datafiles.FILE.as_posix()}), else from the file beside it with the data extension "
-                         f"(page{setup.template_ext} -> page{setup.data_ext})",
+                         f"(page{setup.template_ext} -> page{setup.data_ext}); a template with a data provider there "
+                         f"takes the data of its last refresh in divide (its snapshot), and has none until it is "
+                         f"refreshed: this server never runs providers",
         },
         "setup": {
             "files": [project.rel(f) for f in setup.files],
@@ -484,7 +514,8 @@ def _optional(kind: str | dict[str, Any], description: str, default: Any = None)
 
 TEMPLATE = _string("The template, relative to the project")
 DATA_FILE = _optional("string", "The data file (default: the one chosen for the template in divide, "
-                                 "kept in .div/data-files.json, else the template's by Div's convention)")
+                                 "kept in .div/data-files.json, else the template's by Div's convention; a template "
+                                 "with a data provider takes the snapshot of its last refresh in divide)")
 DATA = _optional("string", "The data as Div JSON text, instead of the data file")
 USE_DATA_FILE = {"type": "boolean", "default": True, "description": "false: render without data when no data is given"}
 OUTPUT_CHARS = {"type": "integer", "default": DEFAULT_OUTPUT, "description": f"Characters of output returned (1..{MAX_OUTPUT})"}
