@@ -139,8 +139,17 @@ jobs:
       - name: User journeys (acceptance/journeys, not in the tests job's testpaths)
         env:
           DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/acceptance-evidence
+          DIVIDE_ACCEPTANCE_CHECKPOINTS: ${{ runner.temp }}/acceptance-checkpoints
           DIVIDE_ACCEPTANCE_STRICT: "1"  # a scenario that cannot run fails: nothing is skipped here
         run: python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300 acceptance/journeys
+
+      - name: The scenarios' screens at their checkpoints (passed or failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-checkpoints
+          path: ${{ runner.temp }}/acceptance-checkpoints
+          if-no-files-found: ignore
 
       - name: Evidence of the failures (screens, processes)
         if: failure()
@@ -175,8 +184,17 @@ jobs:
       - name: divide in a real terminal (acceptance/terminal, tui-test)
         env:
           DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/terminal-evidence
+          DIVIDE_ACCEPTANCE_CHECKPOINTS: ${{ runner.temp }}/terminal-checkpoints
           DIVIDE_ACCEPTANCE_STRICT: "1"
         run: python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300 acceptance/terminal
+
+      - name: The scenarios' screens at their checkpoints (passed or failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminal-checkpoints
+          path: ${{ runner.temp }}/terminal-checkpoints
+          if-no-files-found: ignore
 
       - name: Evidence of the failures (screens, traces, processes)
         if: failure()

@@ -13,7 +13,7 @@ from support.pilot import screen, until, until_on_screen
 SIZE = (100, 30)
 
 
-async def test_edit_save_and_reopen(box, monkeypatch, no_process_left):
+async def test_edit_save_and_reopen(box, monkeypatch, evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     page = box.root / "page.tpl"
     page.write_text("Hello\n", encoding="utf-8")
@@ -21,10 +21,12 @@ async def test_edit_save_and_reopen(box, monkeypatch, no_process_left):
     app = Divide(box.root, [page])
     async with app.run_test(size=SIZE) as pilot:
         await until_on_screen(pilot, "page.tpl")
+        checkpoint.pilot(app, "opened", "divide opened the project with page.tpl")
         await pilot.press(*"World ")
         await until_on_screen(pilot, "World Hello")
         await pilot.press("f2")
         await until(pilot, lambda: page.read_text(encoding="utf-8") == "World Hello\n", "page.tpl saved on disk")
+        checkpoint.pilot(app, "saved", "F2 saved World Hello to page.tpl")
         await pilot.press("alt+x")
         await until(pilot, lambda: not app.is_running, "divide to exit after Alt+X")
 
@@ -32,5 +34,6 @@ async def test_edit_save_and_reopen(box, monkeypatch, no_process_left):
     async with again.run_test(size=SIZE) as pilot:
         await until_on_screen(pilot, "World Hello")
         assert "*" not in screen(again).splitlines()[-2][:8]  # no unsaved mark on the status frame
+        checkpoint.pilot(again, "reopened", "Opened again, page.tpl shows World Hello, with no unsaved mark")
         await pilot.press("alt+x")
         await until(pilot, lambda: not again.is_running, "divide to exit after Alt+X")

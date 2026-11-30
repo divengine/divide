@@ -9,18 +9,20 @@ from support import processes
 from support import terminal as term
 
 
-async def test_start_edit_save_exit(box, evidence, no_process_left, terminal):
+async def test_start_edit_save_exit(box, evidence, checkpoint, no_process_left, terminal):
     page = box.root / "page.tpl"
     page.write_text("Hello\n", encoding="utf-8")
     await term.start(terminal, box, str(box.root), str(page))
     await terminal.get_by_text("page.tpl").expect()
     await terminal.get_by_text("Alt+X Exit").expect()      # the status line: the whole screen is drawn
+    await checkpoint.terminal(terminal, "started", "divide started in a real terminal with page.tpl")
 
     await terminal.type("World ")
     await terminal.get_by_text("World Hello").expect()
     await terminal.press("F2")
     await terminal.get_by_text("Saved page.tpl").expect()   # divide says so...
     assert page.read_text(encoding="utf-8") == "World Hello\n"  # ...and the disk agrees
+    await checkpoint.terminal(terminal, "saved", "F2 saved World Hello, and divide said so")
 
     await term.alt(terminal, "x")
     await terminal.wait_exit(timeout=15_000)

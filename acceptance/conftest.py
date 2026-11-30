@@ -5,7 +5,8 @@ when it is named, ``pytest acceptance/journeys`` or ``pytest acceptance/terminal
 
 On a failure, the test's evidence (the screen, the terminal's trace, the processes left) is kept
 in ``$DIVIDE_ACCEPTANCE_ARTIFACTS/<test>/`` when that variable is set (CI uploads that folder),
-and the path is printed.
+and the path is printed. A scenario's checkpoints (its screens at meaningful moments) are kept
+whatever the outcome in ``$DIVIDE_ACCEPTANCE_CHECKPOINTS/<test>/`` (:mod:`support.checkpoints`).
 """
 from __future__ import annotations
 
@@ -20,6 +21,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from support import processes  # noqa: E402
+from support.checkpoints import Checkpoints  # noqa: E402
 from support.isolation import Sandbox, copy_example, sandbox  # noqa: E402
 
 
@@ -50,10 +52,33 @@ def evidence(request, tmp_path) -> Path:
         for when in ("setup", "call"))
     target = os.environ.get("DIVIDE_ACCEPTANCE_ARTIFACTS")
     if failed and target and any(folder.iterdir()):
-        name = re.sub(r"[^A-Za-z0-9_.-]+", "_", request.node.nodeid)
-        dest = Path(target) / name
+        dest = Path(target) / _folder_name(request.node.nodeid)
         shutil.copytree(folder, dest, dirs_exist_ok=True)
         print(f"\nevidence: {dest}")
+
+
+def _folder_name(nodeid: str) -> str:
+    return re.sub(r"[^A-Za-z0-9_.-]+", "_", nodeid)
+
+
+@pytest.fixture
+def checkpoint(request, evidence) -> Checkpoints:
+    """The scenario's screens at its meaningful moments, kept whether it passes or fails.
+
+    Ask for it after ``evidence``: on a failure, the checkpoints taken so far are part of the
+    failure evidence too (they show how far the scenario got)."""
+    folder = evidence.parent / "checkpoints"
+    folder.mkdir()
+    taken = Checkpoints(folder, request.node.nodeid)
+    yield taken
+    if not taken.taken:
+        return
+    shutil.copytree(folder, evidence / "checkpoints", dirs_exist_ok=True)
+    target = os.environ.get("DIVIDE_ACCEPTANCE_CHECKPOINTS")
+    if target:
+        dest = Path(target) / _folder_name(request.node.nodeid)
+        shutil.copytree(folder, dest, dirs_exist_ok=True)
+        print(f"\ncheckpoints: {dest}")
 
 
 def need(ok: bool, reason: str) -> None:

@@ -98,7 +98,7 @@ What tui-test does that matters here:
 
 ```
 acceptance/
-  conftest.py                 fixtures: box, generator_project, evidence, no_process_left, terminal
+  conftest.py                 fixtures: box, generator_project, evidence, checkpoint, no_process_left, terminal
   requirements.txt            the acceptance tools, pinned (tui-test, psutil)
   support/
     isolation.py              a project copy and settings of the test's own; the process mark
@@ -106,6 +106,7 @@ acceptance/
     pilot.py                  screen() and until() for journeys
     terminal.py               starting divide in a real terminal; Alt keys; exit code
     generated.py              the independent check of examples/generator's artifacts
+    checkpoints.py            a scenario's screens at its checkpoints, kept whatever the outcome
   journeys/                   layer J: test_at_<id>_<what>.py, plus the support checks
   terminal/                   layer T: test_rt_<id>_<what>.py
 docs/acceptance-catalogue.md  the scenarios, with IDs, use cases and status
@@ -130,7 +131,7 @@ python -m pytest acceptance/journeys/test_at_010_run_the_generator.py   # one sc
 ```
 
 - **Small machines.** One file per process, as with the rest of the suite (see the test plan).
-- **Keeping the evidence.** Set `DIVIDE_ACCEPTANCE_ARTIFACTS=<folder>` to keep the evidence of failures.
+- **Keeping the evidence.** Set `DIVIDE_ACCEPTANCE_ARTIFACTS=<folder>` to keep the evidence of failures, and `DIVIDE_ACCEPTANCE_CHECKPOINTS=<folder>` to keep every scenario's checkpoints.
 - **Testing a packaged binary.** Set `DIVIDE_ACCEPTANCE_COMMAND=<path>` to run layer T against that binary instead of the installed entry point (see [section 9](#9-packaged-binary-smoke-tests)).
 
 ## 6. Fixtures and isolation
@@ -183,6 +184,18 @@ A failure can be found after the scenario's body has passed. The usual case is p
 
 With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, the folder of a failed test is copied to `<folder>/<test id>/`, which CI uploads as an artifact. A passing test keeps nothing.
 
+**At its checkpoints** a scenario keeps its screen whether it passes or fails, so a passing run has evidence of what it did, not only of what failed. A checkpoint is a moment that the scenario's own checks have just confirmed (a dialog open, a file saved, a run done); it records the screen as it is and waits for nothing:
+- `checkpoint.pilot(app, name, caption)` in a journey, `await checkpoint.terminal(terminal, name, caption)` in layer T;
+- each is kept as `NN-name.svg` (the screen as a terminal shows it) and `NN-name.txt` (its text), and `checkpoints.json` lists them in order with their captions;
+- with `DIVIDE_ACCEPTANCE_CHECKPOINTS` set, a test's checkpoints are copied to `<folder>/<test id>/`, passed or failed. A failed test's evidence also holds the checkpoints it reached, which show how far it got.
+
+| Scenario | Checkpoints |
+|---|---|
+| AT-001 | `opened`, `saved`, `reopened` |
+| AT-010 | `flow-opened`, `first-run-done`, `second-run-done` |
+| RT-001 | `started`, `saved` |
+| RT-002 | `web-server-dialog`, `serving` |
+
 `test_support_checks.py` runs a scenario in a pytest of its own to prove this. The scenario passes but leaves a process running. The test checks three things:
 - the run fails in the teardown;
 - `processes.txt`, with that process's pid and command line, is in `DIVIDE_ACCEPTANCE_ARTIFACTS`;
@@ -209,7 +222,7 @@ Two jobs beside `tests`, on Linux only:
   - Each acceptance job names its own folder.
   - No test runs in two jobs. A test in `test_ci_policy.py` keeps it that way.
 - **Nothing skips in CI.** `DIVIDE_ACCEPTANCE_STRICT=1` turns a missing precondition (PHP, the generator's `vendor/`, tui-test) into a failure instead of a skip, so a scenario never passes by not running. Locally, without it, such a scenario is skipped.
-- **Evidence.** Each job sets `DIVIDE_ACCEPTANCE_ARTIFACTS`, and on failure uploads that folder (`actions/upload-artifact`).
+- **Evidence.** Each job sets `DIVIDE_ACCEPTANCE_ARTIFACTS`, and on failure uploads that folder (`actions/upload-artifact`): the failure diagnostics. It also sets `DIVIDE_ACCEPTANCE_CHECKPOINTS` and always uploads that folder as an artifact of its own (`acceptance-checkpoints`, `terminal-checkpoints`): the screens of every scenario, the successful execution's evidence. An evidence set in divengine/qa-evidence can take its screens from there.
 - **`ci-ok`:**
   - it needs `[changes, docs, tests, acceptance, terminal, release-note]`;
   - `ci_policy.py gate` checks the three tested jobs (`TESTED_JOBS`) alike: each may be skipped only on a documentation-only pull request, and must succeed otherwise;

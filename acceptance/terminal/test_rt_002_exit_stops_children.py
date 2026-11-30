@@ -21,7 +21,7 @@ def free_address() -> str:
         return f"127.0.0.1:{s.getsockname()[1]}"
 
 
-async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, no_process_left, terminal):
+async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, checkpoint, no_process_left, terminal):
     (box.root / "index.php").write_text("<?php echo 'served by divide';\n", encoding="utf-8")
     address = free_address()
     await term.start(terminal, box, str(box.root))
@@ -40,6 +40,7 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, 
     await terminal.press("Tab", "Tab", "Tab")                # Document root, Router script, the check box
     await terminal.press("Space")                            # "Open in the browser": off
     await terminal.get_by_text("[ ] Open in the browser").expect()
+    await checkpoint.terminal(terminal, "web-server-dialog", "Run > Web server, with a free address and no browser")
     await terminal.press("Enter")                            # Start
 
     body = None
@@ -52,6 +53,7 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, 
             await terminal.get_by_text("Web server").expect()  # yields to the session between tries
     assert body == "served by divide"
     assert any("php" in " ".join(p.cmdline()) for p in processes.marked(box.run_id)), "no php -S of the test"
+    await checkpoint.terminal(terminal, "serving", "divide's php -S answered a request from outside divide")
 
     await term.alt(terminal, "x")
     await terminal.wait_exit(timeout=15_000)

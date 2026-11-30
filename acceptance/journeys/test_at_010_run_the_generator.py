@@ -45,15 +45,17 @@ async def run_once(pilot, root) -> None:
 
 
 async def test_the_generator_runs_from_divide_and_its_artifacts_check(generator_project, box, monkeypatch,
-                                                                     evidence, no_process_left):
+                                                                     evidence, checkpoint, no_process_left):
     box.apply(monkeypatch)
     root = generator_project
     app = Divide(root, [root / FLOW])
     async with app.run_test(size=SIZE) as pilot:
         try:
             await until_on_screen(pilot, "generate_php_dto.yml")
+            checkpoint.pilot(app, "flow-opened", "The generator's Flow, open in divide")
             await run_once(pilot, root)
             await until_on_screen(pilot, "State: done")
+            checkpoint.pilot(app, "first-run-done", "The first run ended done")
 
             problems = generated.check(root)
             assert problems == [], "\n".join(problems)
@@ -65,6 +67,7 @@ async def test_the_generator_runs_from_divide_and_its_artifacts_check(generator_
             assert generated.report(root)["regenerated"] is False
             assert {p: generated.sha256(root / "build" / p) for p in first} == first
             assert generated.check(root) == []
+            checkpoint.pilot(app, "second-run-done", "The second run ended done and skipped generation")
         except BaseException:
             (evidence / "screen.txt").write_text(screen(app), encoding="utf-8")
             raise
