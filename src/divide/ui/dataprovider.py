@@ -82,6 +82,11 @@ class DataProviderMixin:
 
     data_providers: dict[Path, Provider]
     provider_messages: list[MessageItem]
+    provider_template: Path | None = None  # the template last refreshed: Refresh again from Messages or Output
+
+    def provider_target(self) -> Path | None:
+        """The template a provider command is about: the render's target, else the one last refreshed."""
+        return self.render_target() or self.provider_template  # type: ignore[attr-defined]
 
     def provider_for(self, template: Path | None) -> Provider | None:
         return self.data_providers.get(template) if template is not None else None  # type: ignore[union-attr]
@@ -121,7 +126,7 @@ class DataProviderMixin:
     async def refresh_template_data(self, template: Path | None = None) -> bool:
         """Run > Refresh template data: run the template's provider once (asked, trusted). True when it succeeded."""
         title = _('Refresh template data')
-        template = template or self.render_target()  # type: ignore[attr-defined]
+        template = template or self.provider_target()
         found = self.provider_for(template)
         root = self.folder  # type: ignore[attr-defined]
         if template is None or found is None or root is None:
@@ -145,6 +150,7 @@ class DataProviderMixin:
                              [(_('~R~efresh'), CM_DATA_REFRESH, "refresh"), (_('Cancel'), Command.CANCEL, "cancel")], width=72)
             if await self.run_dialog(box) != CM_DATA_REFRESH:  # type: ignore[attr-defined]
                 return False
+        self.provider_template = template
         dialog = ProgressDialog(_('Refreshing template data'), [
             (_('Template'), found.template),
             (_('Script'), found.php),
@@ -213,7 +219,7 @@ class DataProviderMixin:
     async def data_provider_box(self) -> None:
         """Run > Template data provider: its state, and withdrawing the trust or removing the snapshot."""
         title = _('Template data provider')
-        template = self.render_target()  # type: ignore[attr-defined]
+        template = self.provider_target()
         found = self.provider_for(template)
         root = self.folder  # type: ignore[attr-defined]
         if template is None or found is None or root is None:
