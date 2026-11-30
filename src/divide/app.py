@@ -132,6 +132,7 @@ from divide.ui.flowfunctions import FlowFunctionsMixin, FunctionsWindow
 from divide.ui.functest import FunctionTestMixin
 from divide.ui.simulate import SimulationMixin, SimulationWindow
 from divide.ui.funcsim import FunctionPlaybackWindow, FunctionSimulationMixin
+from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProviderMixin
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
@@ -376,7 +377,7 @@ class HintStatusLine(StatusLine):
         self._show()
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, Application):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, Application):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     CSS = """
@@ -468,6 +469,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.search_options = SearchOptions()
         self.last_search: str | None = None  # "find" | "replace"
         self.data_files: dict[Path, Path] = {}  # template -> data file chosen in Run > Data file
+        self.data_providers: dict = {}  # template -> its data provider (.div/data-files.json, H1b)
+        self.provider_messages: list = []  # the last refresh's diagnostics
         self.last_template: Path | None = None
         self.render_messages: list[RenderMessage] = []  # of last_template's last render
         self._focused_template: EditorWindow | None = None  # last template window that had focus
@@ -548,6 +551,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     MenuItem(_('~O~utput'), CM_OUTPUT, "Alt+F5"),
                     Separator(),
                     MenuItem(_('~D~ata file...'), CM_DATA_FILE),
+                    MenuItem(_('Refres~h~ template data'), CM_DATA_REFRESH),
+                    MenuItem(_('Template data pro~v~ider...'), CM_DATA_PROVIDER),
                     MenuItem(_('~E~dit data'), CM_EDIT_DATA),
                     MenuItem(_('D~a~ta tree'), CM_DATA_TREE, "Ctrl+T"),
                     MenuItem(_('~F~low structure'), CM_FLOW_MODEL, "Ctrl+T"),
@@ -1217,6 +1222,10 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     await self.render_template()
             case _ if command == CM_DATA_FILE:
                 await self.choose_data_file()
+            case _ if command == CM_DATA_REFRESH:
+                await self.refresh_template_data()
+            case _ if command == CM_DATA_PROVIDER:
+                await self.data_provider_box()
             case _ if command == CM_EDIT_DATA:
                 self.edit_data()
             case _ if command == CM_CHECK:
@@ -1559,6 +1568,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         """The data JSON of the template in ``editor`` (decoded; the last good one while it is broken)."""
         if editor.path is None:
             return self._with_setup_variables(None)
+        if self.provider_for(editor.path) is not None:  # its snapshot or nothing (the provider never runs here)
+            snap = self.provider_snapshot(editor.path)
+            return self._with_setup_variables(snap.data if snap is not None and snap.usable else None)
         data_path = self.data_file_for(editor.path)
         text = self._text_of(data_path)
         if text is None:
@@ -1838,6 +1850,13 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if code is None:
             await self.run_dialog(information(title, _('Cannot read {name}.').format(name=template.name)))
             return None
+        if self.provider_for(template) is not None:  # its snapshot: never another file in its place
+            provided = self.provider_data(template)
+            if provided is None and await self.no_snapshot(title, template):
+                provided = self.provider_data(template)
+            if provided is None:
+                return None
+            return template, engine, code, provided[0], provided[1]
         data_path = self.data_file_for(template)
         data = self._text_of(data_path) if data_path.exists() or self.window_for(data_path) else None
         return template, engine, code, data_path, data
@@ -1919,6 +1938,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             if not win.editor.diagnostics:
                 items.append(MessageItem(_('{name}: no {editor} errors').format(name=name, editor=self._lang_title(win.editor))))
         items.extend(self.run_items(win.path if win is not None else template))
+        items.extend(self.provider_items(win.path if win is not None else template))
         rendered = win.path if win is not None else template
         if self.render_messages and rendered is not None and rendered == self.last_template:
             order = {"FATAL": 0, "SETUP": 1, "DATA": 2, "WARNING": 3, "PHP": 4, "NOTE": 5}
@@ -2025,15 +2045,18 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     def load_data_files(self) -> None:
         """The data files chosen for the project's templates (``.div/data-files.json``); none without a folder."""
         self.data_files = {}
+        self.data_providers = {}
         if self.folder is None:
             return
         choices = datafiles.load(self.folder)
         self.data_files = choices.chosen
+        self.data_providers = choices.providers
         for problem in choices.problems:
             self.notify(problem, severity="warning", timeout=8)
 
     def _remember_data_file(self, template: Path, data: Path | None) -> None:
         """The choice in this session and, for a project's files, in ``.div/data-files.json``."""
+        self.data_providers.pop(template, None)  # a data file, or the convention, replaces a provider
         if data is None:
             self.data_files.pop(template, None)
         else:
@@ -2053,7 +2076,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             await self.run_dialog(information(_('Data file'), _('Open a Div template first.')))
             return
         current = self.data_file_for(template)
-        chosen = template in self.data_files
+        chosen = template in self.data_files or template in self.data_providers
         extra = [(_('~D~efault'), CM_DATA_DEFAULT, "default")] if chosen else []
         dialog = FileDialog(_('Data for {name}').format(name=template.name), current.parent, name=current.name,
                             pattern="*.json", ok_label=_('~O~K'), buttons=extra)
@@ -2068,6 +2091,11 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         template = self.render_target()
         if template is None:
             self.notify(_('Open a Div template first'), severity="warning")
+            return
+        if (found := self.provider_for(template)) is not None and self.folder is not None:
+            self.open_file(self.folder / found.php)  # its data is what this script prints
+            self.notify(_('{template} takes its data from {script}: Run > Refresh template data').format(
+                template=template.name, script=found.php), timeout=4)
             return
         win = self.open_file(self.data_file_for(template))
         if win is not None and not win.path.exists() and not win.editor.text:

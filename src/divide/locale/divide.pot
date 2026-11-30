@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
-"POT-Creation-Date: 2026-11-26 11:26+0000\n"
+"POT-Creation-Date: 2026-11-30 00:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -85,6 +85,9 @@ msgstr ""
 msgid " · unsaved changes simulated as they are, the file not saved"
 msgstr ""
 
+msgid "\"args\" must be a list of texts"
+msgstr ""
+
 msgid "\"doubles\" must be a JSON object: function -> double"
 msgstr ""
 
@@ -100,7 +103,14 @@ msgstr ""
 msgid "\"modules\": {name} needs a folder (a string)"
 msgstr ""
 
+msgid "\"php\" must be a path inside the project"
+msgstr ""
+
 msgid "\"root\" must be a path (a string)"
+msgstr ""
+
+#, python-brace-format
+msgid "\"timeout_seconds\" must be a number from 1 to {most:.0f}"
 msgstr ""
 
 #, python-brace-format
@@ -200,6 +210,9 @@ msgstr ""
 msgid "(nothing found)"
 msgstr ""
 
+msgid "(nothing on standard error)"
+msgstr ""
+
 msgid "(nothing to do)"
 msgstr ""
 
@@ -253,13 +266,36 @@ msgid "-> Block {block}, Step {step} (line {n})"
 msgstr ""
 
 #, python-brace-format
+msgid "... and {count} more lines"
+msgstr ""
+
+#, python-brace-format
+msgid "... standard error cut at {kb} KB of {total:,} bytes"
+msgstr ""
+
+#, python-brace-format
 msgid "... {count} more lines not shown"
+msgstr ""
+
+#, python-brace-format
+msgid ".div/{folder} is a symbolic link: not read or written"
+msgstr ""
+
+#, python-brace-format
+msgid ".div/{folder} is not a folder"
+msgstr ""
+
+#, python-brace-format
+msgid ".div/{folder}: cannot be written ({error})"
 msgstr ""
 
 msgid "16 colours (Windows console)"
 msgstr ""
 
 msgid ": Save writes it in the saved scenario"
+msgstr ""
+
+msgid ": not changed"
 msgstr ""
 
 msgid "; values marked $type were cut by its bounds"
@@ -457,6 +493,10 @@ msgid ""
 msgstr ""
 
 msgid "Apply it, ~k~eeping it"
+msgstr ""
+
+#, python-brace-format
+msgid "Arguments: {args}"
 msgstr ""
 
 #, python-brace-format
@@ -1445,6 +1485,10 @@ msgstr ""
 msgid "Error: {error}"
 msgstr ""
 
+#, python-brace-format
+msgid "Error: {message}"
+msgstr ""
+
 msgid "Errors"
 msgstr ""
 
@@ -1920,6 +1964,10 @@ msgid "Last commit"
 msgstr ""
 
 #, python-brace-format
+msgid "Last refresh failed: {message}"
+msgstr ""
+
+#, python-brace-format
 msgid "Last: {command}: done"
 msgstr ""
 
@@ -1928,6 +1976,9 @@ msgid "Last: {command}: failed (see the Composer window)"
 msgstr ""
 
 msgid "License"
+msgstr ""
+
+msgid "Limit"
 msgstr ""
 
 msgid "Line limit"
@@ -2764,6 +2815,18 @@ msgid ""
 " name (strlen, ns\\fn, Cls::method)."
 msgstr ""
 
+msgid "Refresh template data"
+msgstr ""
+
+msgid "Refresh with the script as it is now?"
+msgstr ""
+
+msgid "Refreshing template data"
+msgstr ""
+
+msgid "Refres~h~ template data"
+msgstr ""
+
 msgid "Refre~s~h"
 msgstr ""
 
@@ -2794,6 +2857,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Removing {name}"
+msgstr ""
+
+msgid "Remo~v~e snapshot"
 msgstr ""
 
 msgid "Rename"
@@ -3098,6 +3164,10 @@ msgstr ""
 msgid "Script"
 msgstr ""
 
+#, python-brace-format
+msgid "Script: {script}"
+msgstr ""
+
 msgid "Search string not found."
 msgstr ""
 
@@ -3175,6 +3245,13 @@ msgid "Si~m~ulate"
 msgstr ""
 
 msgid "Si~m~ulate..."
+msgstr ""
+
+msgid "Snapshot: none"
+msgstr ""
+
+#, python-brace-format
+msgid "Snapshot: {state}, from {when}"
 msgstr ""
 
 msgid "Some files are in conflict: solve them first."
@@ -3362,7 +3439,17 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
+msgid "Template data provider"
+msgstr ""
+
+msgid "Template data pro~v~ider..."
+msgstr ""
+
 msgid "Template variables"
+msgstr ""
+
+#, python-brace-format
+msgid "Template: {template}"
 msgstr ""
 
 msgid "Test Function"
@@ -3525,6 +3612,31 @@ msgid ""
 "the code (Ctrl+T)"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The data of {template} comes from a PHP script of this project. "
+"Refreshing it runs that script for real, with this project's PHP, on this"
+" computer: it can read and change files and do anything PHP can. It is "
+"not a sandbox.\n"
+"\n"
+"Script: {script}\n"
+"Arguments: {args}\n"
+"Folder: {folder}\n"
+"Limits: {seconds:g} s, {mb} MB of output\n"
+"\n"
+"Trust it in this project? You are asked again if the script or its "
+"arguments change in data-files.json; Run > Template data provider "
+"withdraws it."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The data of {template} comes from its provider, {script}, which has no "
+"valid snapshot ({why}). It is not rendered with another file.\n"
+"\n"
+"Refresh it now? This runs the script."
+msgstr ""
+
 msgid ""
 "The debugger needs Xdebug, the PHP extension.\n"
 "\n"
@@ -3619,6 +3731,9 @@ msgstr ""
 msgid "The last run ended {state}: Run replaces it when it ends."
 msgstr ""
 
+msgid "The last valid data is kept"
+msgstr ""
+
 msgid ""
 "The line trace needs Xdebug, and this PHP has none (install it, or set "
 "its extension file in Options). Simulate without the line trace? Only the"
@@ -3702,6 +3817,14 @@ msgstr ""
 msgid "The scenario is for {name}: its function stays"
 msgstr ""
 
+msgid ""
+"The script changed since the last refresh (its earlier text was too large"
+" to keep)."
+msgstr ""
+
+msgid "The script changed since the last refresh:"
+msgstr ""
+
 msgid "The script is running: Ctrl+F2 stops it"
 msgstr ""
 
@@ -3711,7 +3834,20 @@ msgstr ""
 msgid "The simulation would not be complete, nothing was run:\n"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"The snapshot of {template} was removed: it has no data until it is "
+"refreshed"
+msgstr ""
+
 msgid "The state before the line runs."
+msgstr ""
+
+msgid ""
+"The template has no data provider. A provider is set in the project's "
+".div/data-files.json:\n"
+"{{\"templates\": {{\"templates/page.tpl\": {{\"provider\": {{\"php\": "
+"\"tools/data.php\"}}}}}}}}"
 msgstr ""
 
 msgid "The time limit is a number of seconds, up to 3600"
@@ -3850,6 +3986,10 @@ msgid "True end suffix"
 msgstr ""
 
 msgid "Truncate"
+msgstr ""
+
+#, python-brace-format
+msgid "Trusted: {answer}"
 msgstr ""
 
 msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
@@ -4021,6 +4161,9 @@ msgid ""
 msgstr ""
 
 msgid "Which template? Type its path."
+msgstr ""
+
+msgid "Why"
 msgstr ""
 
 msgid "Word wrap"
@@ -4259,6 +4402,9 @@ msgstr ""
 msgid "can only insert into an object or an array"
 msgstr ""
 
+msgid "cancelled"
+msgstr ""
+
 #, python-brace-format
 msgid "cannot be read: {error}"
 msgstr ""
@@ -4459,6 +4605,9 @@ msgstr ""
 msgid "expected ':' after the key {key!r}"
 msgstr ""
 
+msgid "expected {{\"provider\": {{\"php\": \"script\"}}}}"
+msgstr ""
+
 msgid "failed"
 msgstr ""
 
@@ -4584,6 +4733,9 @@ msgstr ""
 msgid "it did not start"
 msgstr ""
 
+msgid "it has not been refreshed yet"
+msgstr ""
+
 #, python-brace-format
 msgid "it has {what}: edit it in the code (Ctrl+T)"
 msgstr ""
@@ -4628,6 +4780,9 @@ msgstr ""
 msgid ""
 "language of the interface for this run (default: Options > Language, else"
 " the system's)"
+msgstr ""
+
+msgid "last refresh"
 msgstr ""
 
 #, python-brace-format
@@ -4763,6 +4918,9 @@ msgstr ""
 msgid "nothing"
 msgstr ""
 
+msgid "now"
+msgstr ""
+
 msgid "nowhere: not in the Flow"
 msgstr ""
 
@@ -4849,6 +5007,9 @@ msgstr ""
 msgid "rebased"
 msgstr ""
 
+msgid "refreshed"
+msgstr ""
+
 msgid "remote"
 msgstr ""
 
@@ -4914,6 +5075,9 @@ msgid "skipped"
 msgstr ""
 
 msgid "squashed into one commit"
+msgstr ""
+
+msgid "stale: the script changed since"
 msgstr ""
 
 msgid "start"
@@ -5026,6 +5190,32 @@ msgstr ""
 msgid "the project: Runner's default"
 msgstr ""
 
+#, python-brace-format
+msgid "the provider ended with exit code {code}"
+msgstr ""
+
+#, python-brace-format
+msgid "the provider of {template} is not trusted: nothing is run"
+msgstr ""
+
+msgid "the provider printed JSON that is not an object (the template's data)"
+msgstr ""
+
+#, python-brace-format
+msgid "the provider printed more than {mb} MB and was stopped"
+msgstr ""
+
+#, python-brace-format
+msgid "the provider printed no valid JSON: {error} (line {line}, column {column})"
+msgstr ""
+
+msgid "the provider printed text that is not UTF-8"
+msgstr ""
+
+#, python-brace-format
+msgid "the provider took longer than {seconds:g}s and was stopped"
+msgstr ""
+
 msgid "the root"
 msgstr ""
 
@@ -5039,6 +5229,32 @@ msgid "the server stopped on its own"
 msgstr ""
 
 msgid "the setup must be a JSON object"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"the snapshot of {template} came from another provider definition: it is "
+"not used"
+msgstr ""
+
+#, python-brace-format
+msgid "the snapshot of {template} cannot be read ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "the snapshot of {template} cannot be written ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "the snapshot of {template} is a symbolic link: not read"
+msgstr ""
+
+#, python-brace-format
+msgid "the snapshot of {template} is a symbolic link: not written"
+msgstr ""
+
+#, python-brace-format
+msgid "the snapshot of {template} is not one divide wrote"
 msgstr ""
 
 msgid "this cannot be read as YAML"
@@ -5103,6 +5319,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "unknown PHP error level \"{name}\""
+msgstr ""
+
+#, python-brace-format
+msgid "unknown key {key!r}"
 msgstr ""
 
 #, python-brace-format
@@ -5288,6 +5508,10 @@ msgid "{expression}: (not running)"
 msgstr ""
 
 #, python-brace-format
+msgid "{file} is a symbolic link: not read or written"
+msgstr ""
+
+#, python-brace-format
 msgid "{file} is not JSON: {why}"
 msgstr ""
 
@@ -5314,7 +5538,47 @@ msgid "{file} must be a JSON object"
 msgstr ""
 
 #, python-brace-format
+msgid "{file}: cannot be read ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: cannot be written ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: expected {{\"templates\": {{\"template\": \"data file\"}}}}"
+msgstr ""
+
+#, python-brace-format
 msgid "{file}: no changes since the last commit"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: not valid JSON ({error})"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: skipped the provider of {template!r}: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: skipped {template!r} (not a path inside the project)"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: skipped {template!r}: {data!r} (not two paths inside the project)"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: {folder} is not a folder"
+msgstr ""
+
+#, python-brace-format
+msgid "{file}: {folder} leads outside the project: not read or written"
+msgstr ""
+
+#, python-brace-format
+msgid "{folder}: cannot be written ({error})"
 msgstr ""
 
 #, python-brace-format
@@ -5539,6 +5803,22 @@ msgid "{name} is not installed (vendor/{name})"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{name} is outside the project: a provider is kept only for templates of "
+"the project"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is outside the project: it is used for this session only"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name} is outside the project: its data file is chosen for this session "
+"only"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} is ready"
 msgstr ""
 
@@ -5556,6 +5836,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} renders with {name2}"
+msgstr ""
+
+#, python-brace-format
+msgid "{name} renders with {name2} (Div's convention)"
 msgstr ""
 
 #, python-brace-format
@@ -5841,6 +6125,18 @@ msgid "{router} is not a file"
 msgstr ""
 
 #, python-brace-format
+msgid "{script} is no longer trusted in this project"
+msgstr ""
+
+#, python-brace-format
+msgid "{script} leads outside the project: it is not run"
+msgstr ""
+
+#, python-brace-format
+msgid "{script}: no such file in the project"
+msgstr ""
+
+#, python-brace-format
 msgid "{size} bytes, {n} line"
 msgid_plural "{size} bytes, {n} lines"
 msgstr[0] ""
@@ -5876,6 +6172,24 @@ msgstr ""
 
 #, python-brace-format
 msgid "{target} already exists."
+msgstr ""
+
+#, python-brace-format
+msgid "{template} data · {state} · {seconds:.2f}s · exit {code} · {size}"
+msgstr ""
+
+#, python-brace-format
+msgid "{template} takes its data from {script}: Run > Refresh template data"
+msgstr ""
+
+#, python-brace-format
+msgid "{template}: data refreshed ({size})"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{template}: the data is from before {script} changed: Run > Refresh "
+"template data"
 msgstr ""
 
 #, python-brace-format
@@ -6082,6 +6396,9 @@ msgid "~D~ata file..."
 msgstr ""
 
 msgid "~D~ebug"
+msgstr ""
+
+msgid "~D~efault"
 msgstr ""
 
 msgid "~D~efaults"
@@ -6512,6 +6829,12 @@ msgstr ""
 msgid "~R~eference"
 msgstr ""
 
+msgid "~R~efresh"
+msgstr ""
+
+msgid "~R~efresh now"
+msgstr ""
+
 msgid "~R~egular expression"
 msgstr ""
 
@@ -6662,6 +6985,9 @@ msgstr ""
 msgid "~T~rue colour (24-bit)"
 msgstr ""
 
+msgid "~T~rust and refresh"
+msgstr ""
+
 msgid "~T~rust the project's PHP settings..."
 msgstr ""
 
@@ -6710,6 +7036,9 @@ msgstr ""
 msgid "~W~indow"
 msgstr ""
 
+msgid "~W~ithdraw trust"
+msgstr ""
+
 msgid "~W~ithout the line trace"
 msgstr ""
 
@@ -6747,6 +7076,10 @@ msgid "── stderr ──"
 msgstr ""
 
 #, python-brace-format
+msgid "── template data of {name}: {script} ──"
+msgstr ""
+
+#, python-brace-format
 msgid "── test of {name}: {state} ──"
 msgstr ""
 
@@ -6754,53 +7087,3 @@ msgstr ""
 msgid "── web server {address} ──"
 msgstr ""
 
-
-msgid "~D~efault"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} renders with {name2} (Div's convention)"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} is outside the project: its data file is chosen for this session only"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} is outside the project: it is used for this session only"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: cannot be read ({error})"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: not valid JSON ({error})"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: expected {{\"templates\": {{\"template\": \"data file\"}}}}"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: skipped {template!r}: {data!r} (not two paths inside the project)"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: cannot be written ({error})"
-msgstr ""
-
-msgid ": not changed"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: {folder} leads outside the project: not read or written"
-msgstr ""
-
-#, python-brace-format
-msgid "{file}: {folder} is not a folder"
-msgstr ""
-
-#, python-brace-format
-msgid "{file} is a symbolic link: not read or written"
-msgstr ""

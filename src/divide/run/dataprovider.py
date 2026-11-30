@@ -7,7 +7,7 @@ what the last refresh kept. What it prints is kept as the template's **snapshot*
 rendering, the render trace, the checks and completion use as the template's data.
 
 **The contract** (version 1). divide runs ``php -d memory_limit=256M -d xdebug.mode=off
--d display_errors=stderr SCRIPT [ARGS...]`` with the PHP divide uses (Options), in the project's
+-d display_errors=stderr -d log_errors=0 SCRIPT [ARGS...]`` with the PHP divide uses (Options), in the project's
 folder, with stdin closed and ``DIVIDE_TEMPLATE`` (the template, relative to the project) and
 ``DIVIDE_DATA_PROVIDER=1`` in its environment. It succeeds when it exits with 0 and its standard
 output is one JSON object in UTF-8. Its standard error is kept for the diagnostics.
@@ -61,7 +61,7 @@ STDOUT_MAX = 5_000_000
 STDERR_KEPT = 65_536
 SCRIPT_KEPT = 262_144  # the script's text kept for "what changed" (a larger script: only its hash)
 TRUST_KEY = "template_data_provider_trust"
-INI = ("-d", "memory_limit=256M", "-d", "xdebug.mode=off", "-d", "display_errors=stderr")
+INI = ("-d", "memory_limit=256M", "-d", "xdebug.mode=off", "-d", "display_errors=stderr", "-d", "log_errors=0")
 
 
 class ProviderError(Exception):

@@ -6666,3 +6666,253 @@ msgstr "{file}: {folder} no es una carpeta"
 #, python-brace-format
 msgid "{file} is a symbolic link: not read or written"
 msgstr "{file} es un enlace simbólico: no se lee ni se escribe"
+
+msgid "\"args\" must be a list of texts"
+msgstr "\"args\" debe ser una lista de textos"
+
+msgid "\"php\" must be a path inside the project"
+msgstr "\"php\" debe ser una ruta dentro del proyecto"
+
+#, python-brace-format
+msgid "\"timeout_seconds\" must be a number from 1 to {most:.0f}"
+msgstr "\"timeout_seconds\" debe ser un número de 1 a {most:.0f}"
+
+msgid "(nothing on standard error)"
+msgstr "(nada en la salida de errores)"
+
+#, python-brace-format
+msgid "... and {count} more lines"
+msgstr "... y {count} líneas más"
+
+#, python-brace-format
+msgid "... standard error cut at {kb} KB of {total:,} bytes"
+msgstr "... salida de errores cortada a {kb} KB de {total:,} bytes"
+
+#, python-brace-format
+msgid ".div/{folder} is a symbolic link: not read or written"
+msgstr ".div/{folder} es un enlace simbólico: no se lee ni se escribe"
+
+#, python-brace-format
+msgid ".div/{folder} is not a folder"
+msgstr ".div/{folder} no es una carpeta"
+
+#, python-brace-format
+msgid ".div/{folder}: cannot be written ({error})"
+msgstr ".div/{folder}: no se puede escribir ({error})"
+
+#, python-brace-format
+msgid "Arguments: {args}"
+msgstr "Argumentos: {args}"
+
+#, python-brace-format
+msgid "Error: {message}"
+msgstr "Error: {message}"
+
+#, python-brace-format
+msgid "Last refresh failed: {message}"
+msgstr "La última actualización falló: {message}"
+
+msgid "Limit"
+msgstr "Límite"
+
+msgid "Refresh template data"
+msgstr "Actualizar datos de la plantilla"
+
+msgid "Refresh with the script as it is now?"
+msgstr "¿Actualizar con el script tal como está ahora?"
+
+msgid "Refreshing template data"
+msgstr "Actualizando los datos de la plantilla"
+
+msgid "Refres~h~ template data"
+msgstr "Actuali~z~ar datos de la plantilla"
+
+msgid "Remo~v~e snapshot"
+msgstr "~B~orrar snapshot"
+
+#, python-brace-format
+msgid "Script: {script}"
+msgstr "Script: {script}"
+
+msgid "Snapshot: none"
+msgstr "Snapshot: ninguno"
+
+#, python-brace-format
+msgid "Snapshot: {state}, from {when}"
+msgstr "Snapshot: {state}, de {when}"
+
+msgid "Template data provider"
+msgstr "Proveedor de datos de la plantilla"
+
+msgid "Template data pro~v~ider..."
+msgstr "Prov~e~edor de datos de la plantilla..."
+
+#, python-brace-format
+msgid "Template: {template}"
+msgstr "Plantilla: {template}"
+
+#, python-brace-format
+msgid "The data of {template} comes from a PHP script of this project. Refreshing it runs that script for real, with this project's PHP, on this computer: it can read and change files and do anything PHP can. It is not a sandbox.\n\nScript: {script}\nArguments: {args}\nFolder: {folder}\nLimits: {seconds:g} s, {mb} MB of output\n\nTrust it in this project? You are asked again if the script or its arguments change in data-files.json; Run > Template data provider withdraws it."
+msgstr "Los datos de {template} vienen de un script PHP de este proyecto. Actualizarlos ejecuta ese script de verdad, con el PHP de este proyecto, en este ordenador: puede leer y cambiar archivos y hacer todo lo que PHP puede. No es un sandbox.\n\nScript: {script}\nArgumentos: {args}\nCarpeta: {folder}\nLímites: {seconds:g} s, {mb} MB de salida\n\n¿Confiar en él en este proyecto? Se vuelve a preguntar si el script o sus argumentos cambian en data-files.json; Ejecutar > Proveedor de datos de la plantilla retira la confianza."
+
+#, python-brace-format
+msgid "The data of {template} comes from its provider, {script}, which has no valid snapshot ({why}). It is not rendered with another file.\n\nRefresh it now? This runs the script."
+msgstr "Los datos de {template} vienen de su proveedor, {script}, que no tiene un snapshot válido ({why}). No se renderiza con otro archivo.\n\n¿Actualizarlo ahora? Esto ejecuta el script."
+
+msgid "The last valid data is kept"
+msgstr "Se conservan los últimos datos válidos"
+
+msgid "The script changed since the last refresh (its earlier text was too large to keep)."
+msgstr "El script cambió desde la última actualización (su texto anterior era demasiado grande para guardarlo)."
+
+msgid "The script changed since the last refresh:"
+msgstr "El script cambió desde la última actualización:"
+
+#, python-brace-format
+msgid "The snapshot of {template} was removed: it has no data until it is refreshed"
+msgstr "Se borró el snapshot de {template}: no tiene datos hasta que se actualice"
+
+msgid "The template has no data provider. A provider is set in the project's .div/data-files.json:\n{{\"templates\": {{\"templates/page.tpl\": {{\"provider\": {{\"php\": \"tools/data.php\"}}}}}}}}"
+msgstr "La plantilla no tiene proveedor de datos. El proveedor se indica en .div/data-files.json del proyecto:\n{{\"templates\": {{\"templates/page.tpl\": {{\"provider\": {{\"php\": \"tools/data.php\"}}}}}}}}"
+
+#, python-brace-format
+msgid "Trusted: {answer}"
+msgstr "De confianza: {answer}"
+
+msgid "Why"
+msgstr "Motivo"
+
+msgid "cancelled"
+msgstr "cancelado"
+
+msgid "expected {{\"provider\": {{\"php\": \"script\"}}}}"
+msgstr "se esperaba {{\"provider\": {{\"php\": \"script\"}}}}"
+
+msgid "it has not been refreshed yet"
+msgstr "todavía no se ha actualizado"
+
+msgid "last refresh"
+msgstr "última actualización"
+
+msgid "now"
+msgstr "ahora"
+
+msgid "refreshed"
+msgstr "actualizado"
+
+msgid "stale: the script changed since"
+msgstr "desactualizado: el script cambió después"
+
+#, python-brace-format
+msgid "the provider ended with exit code {code}"
+msgstr "el proveedor terminó con el código de salida {code}"
+
+#, python-brace-format
+msgid "the provider of {template} is not trusted: nothing is run"
+msgstr "el proveedor de {template} no es de confianza: no se ejecuta nada"
+
+msgid "the provider printed JSON that is not an object (the template's data)"
+msgstr "el proveedor imprimió un JSON que no es un objeto (los datos de la plantilla)"
+
+#, python-brace-format
+msgid "the provider printed more than {mb} MB and was stopped"
+msgstr "el proveedor imprimió más de {mb} MB y se detuvo"
+
+#, python-brace-format
+msgid "the provider printed no valid JSON: {error} (line {line}, column {column})"
+msgstr "el proveedor no imprimió un JSON válido: {error} (línea {line}, columna {column})"
+
+msgid "the provider printed text that is not UTF-8"
+msgstr "el proveedor imprimió un texto que no es UTF-8"
+
+#, python-brace-format
+msgid "the provider took longer than {seconds:g}s and was stopped"
+msgstr "el proveedor tardó más de {seconds:g} s y se detuvo"
+
+#, python-brace-format
+msgid "the snapshot of {template} came from another provider definition: it is not used"
+msgstr "el snapshot de {template} viene de otra definición del proveedor: no se usa"
+
+#, python-brace-format
+msgid "the snapshot of {template} cannot be read ({error})"
+msgstr "el snapshot de {template} no se puede leer ({error})"
+
+#, python-brace-format
+msgid "the snapshot of {template} cannot be written ({error})"
+msgstr "el snapshot de {template} no se puede escribir ({error})"
+
+#, python-brace-format
+msgid "the snapshot of {template} is a symbolic link: not read"
+msgstr "el snapshot de {template} es un enlace simbólico: no se lee"
+
+#, python-brace-format
+msgid "the snapshot of {template} is a symbolic link: not written"
+msgstr "el snapshot de {template} es un enlace simbólico: no se escribe"
+
+#, python-brace-format
+msgid "the snapshot of {template} is not one divide wrote"
+msgstr "el snapshot de {template} no lo escribió divide"
+
+#, python-brace-format
+msgid "unknown key {key!r}"
+msgstr "clave desconocida {key!r}"
+
+#, python-brace-format
+msgid "{file}: skipped the provider of {template!r}: {why}"
+msgstr "{file}: se omitió el proveedor de {template!r}: {why}"
+
+#, python-brace-format
+msgid "{file}: skipped {template!r} (not a path inside the project)"
+msgstr "{file}: se omitió {template!r} (no es una ruta dentro del proyecto)"
+
+#, python-brace-format
+msgid "{folder}: cannot be written ({error})"
+msgstr "{folder}: no se puede escribir ({error})"
+
+#, python-brace-format
+msgid "{name} is outside the project: a provider is kept only for templates of the project"
+msgstr "{name} está fuera del proyecto: solo se guarda un proveedor para plantillas del proyecto"
+
+#, python-brace-format
+msgid "{script} is no longer trusted in this project"
+msgstr "{script} ya no es de confianza en este proyecto"
+
+#, python-brace-format
+msgid "{script} leads outside the project: it is not run"
+msgstr "{script} lleva fuera del proyecto: no se ejecuta"
+
+#, python-brace-format
+msgid "{script}: no such file in the project"
+msgstr "{script}: no existe ese archivo en el proyecto"
+
+#, python-brace-format
+msgid "{template} data · {state} · {seconds:.2f}s · exit {code} · {size}"
+msgstr "datos de {template} · {state} · {seconds:.2f}s · salida {code} · {size}"
+
+#, python-brace-format
+msgid "{template} takes its data from {script}: Run > Refresh template data"
+msgstr "{template} toma sus datos de {script}: Ejecutar > Actualizar datos de la plantilla"
+
+#, python-brace-format
+msgid "{template}: data refreshed ({size})"
+msgstr "{template}: datos actualizados ({size})"
+
+#, python-brace-format
+msgid "{template}: the data is from before {script} changed: Run > Refresh template data"
+msgstr "{template}: los datos son de antes de que cambiara {script}: Ejecutar > Actualizar datos de la plantilla"
+
+msgid "~R~efresh"
+msgstr "~A~ctualizar"
+
+msgid "~R~efresh now"
+msgstr "~A~ctualizar ahora"
+
+msgid "~T~rust and refresh"
+msgstr "~C~onfiar y actualizar"
+
+msgid "~W~ithdraw trust"
+msgstr "~R~etirar confianza"
+
+#, python-brace-format
+msgid "── template data of {name}: {script} ──"
+msgstr "── datos de la plantilla {name}: {script} ──"
