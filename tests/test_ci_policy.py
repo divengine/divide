@@ -290,6 +290,11 @@ def test_the_required_matrix_is_linux_3_11_and_3_12_and_windows():
     assert "macos-latest" not in tests
 
 
+def test_macos_runs_only_by_hand():
+    on = MACOS.split("\non:\n")[1].split("\nconcurrency:")[0]
+    assert on.strip() == "workflow_dispatch:", "no automatic macOS runs: no push, pull_request or schedule"
+
+
 def test_macos_runs_the_whole_suite_in_a_workflow_nothing_requires():
     assert re.search(r"^name: macOS \(experimental\)\s*$", MACOS, re.M)
     assert re.search(r"^    runs-on: macos-latest\s*$", MACOS, re.M)

@@ -17,9 +17,9 @@ La edición, el resaltado, el autocompletado y la mayoría de las verificaciones
 |---|---|
 | **Linux** (x86_64, arm64) | soportada: probada en cada cambio, binarios y paquetes en cada release |
 | **Windows** (x86_64) | soportada: probada en cada cambio, `.msi`, `.zip` y Scoop en cada release |
-| **macOS** | **experimental**: se prueba, pero sus resultados no detienen un cambio ni una release; sin binarios oficiales nuevos |
+| **macOS** | **sin soporte por ahora**: no se prueba automáticamente, sin binarios oficiales nuevos |
 
-macOS es experimental por ahora porque sus pruebas de interfaz fallan de forma intermitente en CI. Las releases desde la 0.11.0 no traen binarios de macOS ni fórmula nueva de Homebrew; la 0.10.0 y anteriores conservan los suyos. En macOS puedes seguir usando divide [desde el código fuente](#desde-el-código-fuente). Los binarios oficiales de macOS vuelven cuando diez ejecuciones seguidas de CI en macOS pasen sin relanzar nada a mano, se investiguen los fallos recurrentes de interfaz, se construyan los paquetes para Intel y Apple silicon, y el binario empaquetado arranque, edite, guarde y salga limpiamente en una prueba de humo.
+macOS no tiene soporte por ahora: sus pruebas de interfaz fallaban de forma intermitente en CI. Las releases desde la 0.11.0 no traen binarios de macOS ni fórmula nueva de Homebrew; la 0.10.0 y anteriores conservan los suyos. En macOS puedes seguir usando divide [desde el código fuente](#desde-el-código-fuente). Los binarios oficiales de macOS vuelven cuando diez ejecuciones seguidas de CI en macOS pasen sin relanzar nada a mano, se investiguen los fallos recurrentes de interfaz, se construyan los paquetes para Intel y Apple silicon, y el binario empaquetado arranque, edite, guarde y salga limpiamente en una prueba de humo.
 
 ## Instalar divide
 

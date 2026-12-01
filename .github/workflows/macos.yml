@@ -1,20 +1,10 @@
 name: macOS (experimental)
 
-# macOS is experimental support (docs/deployment.md, "Supported platforms"): its tests run here, the
-# whole suite as the tests workflow runs it, but no check of this workflow is required. It never blocks
-# a pull request, the required gate or a release: the Release workflow follows the tests workflow only.
-# A failure here is a real failure, shown as one: no automatic retry, and a failed step fails the job.
+# macOS is not supported for now (docs/deployment.md, "Supported platforms"). This workflow is kept as
+# it is, but it runs only by hand (Actions > macOS (experimental) > Run workflow): nothing starts it
+# automatically and nothing requires it, so it never blocks a pull request, the required gate or a release.
+# Run by hand, it runs the whole suite as the tests workflow does; a failure is shown as one (no retry).
 on:
-  push:
-    branches: [main]
-    paths-ignore:  # the same as the tests workflow: what no test reads
-      - "docs/**"
-      - "README.md"
-      - "tools/screencast.py"
-      - "tools/wiki_shots.py"
-  pull_request:
-    paths-ignore:  # a documentation-only pull request is not tested on macOS either
-      - "docs/**"
   workflow_dispatch:
 
 concurrency:

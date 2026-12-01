@@ -100,8 +100,8 @@ def same_tree(a: str, b: str, cwd: str | None = None) -> bool:
 # The jobs that test the code: each runs on every change but a documentation-only pull request.
 # tests: the unit and integration matrix on the supported platforms (Linux with Python 3.11 and
 # 3.12, Windows); acceptance: the user journeys (acceptance/journeys) and terminal: divide in a real
-# terminal (acceptance/terminal), both on Linux. macOS is experimental: its workflow (macos.yml) is
-# not a job of ci-ok, so its result never decides a pull request or a release.
+# terminal (acceptance/terminal), both on Linux. macOS is not supported for now: its workflow
+# (macos.yml) runs only by hand and is not a job of ci-ok, so it never decides a pull request or a release.
 TESTED_JOBS = ("tests", "acceptance", "terminal")
 
 

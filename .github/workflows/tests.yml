@@ -23,8 +23,8 @@ permissions:
 # matrix, and the acceptance journeys and real-terminal tests (acceptance/, Linux only).
 # ci-ok, which always runs, is the one check to require: it passes only on the explicit
 # results every job that applies gave. The matrix is the supported platforms, Linux and
-# Windows; macOS is experimental and is tested by its own workflow (macos.yml), which
-# nothing requires (docs/deployment.md, "Supported platforms").
+# Windows; macOS is not supported for now: its workflow (macos.yml) runs only by hand,
+# and nothing requires it (docs/deployment.md, "Supported platforms").
 jobs:
   changes:
     name: What changed

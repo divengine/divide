@@ -160,13 +160,13 @@ their sources, and the index rebuilt, with:
 |---|---|---|---|
 | Linux (x86_64, arm64) | supported | required: Python 3.11 and 3.12, the acceptance journeys and the real terminal (`tests.yml`, through `ci-ok`) | binaries, archives, AppImage, `.deb`, `.rpm`, `.apk`, Arch |
 | Windows (x86_64) | supported | required: Python 3.12 (`tests.yml`, through `ci-ok`) | `.zip`, `.msi`, the Scoop manifest |
-| macOS (arm64, x86_64) | experimental | the whole suite in `macos.yml`, required by nothing; a failure is shown as a failure, with its log and test report | none from 0.11.0 on |
+| macOS (arm64, x86_64) | not supported for now | none automatic: `macos.yml` keeps the whole suite, run only by hand, required by nothing | none from 0.11.0 on |
 
-This is a temporary policy, adopted for 0.11.0 because recurring macOS CI failures (#33, #40, #47) held back development and releases. Releases up to 0.10.0 keep their macOS assets. The Homebrew formula needs the macOS archives, so it is not written and the tap (`divengine/homebrew-tap`) is not updated: it stays at 0.10.0. Homebrew on Linux is to be reviewed separately.
+This is a temporary policy, shared with TurboFrame and turbodoo: Linux and Windows are the only supported platforms, and nothing about macOS holds back a pull request or a release once Linux and Windows pass. No macOS job runs automatically (tests, acceptance, packaging or publishing). It was adopted for 0.11.0 because recurring macOS CI failures (#33, #40, #47) held back development and releases. Releases up to 0.10.0 keep their macOS assets. The Homebrew formula needs the macOS archives, so it is not written and the tap (`divengine/homebrew-tap`) is not updated: it stays at 0.10.0. Homebrew on Linux is to be reviewed separately.
 
 macOS is supported again, and its binaries and the formula come back, when all of these hold:
 
-1. ten consecutive successful runs of `macos.yml` on `main`, with no manual rerun;
+1. `macos.yml` turned back on for pushes and pull requests, then ten consecutive successful runs of it on `main`, with no manual rerun;
 2. the recurring UI failures investigated (#33, #40, #47);
 3. the Intel and Apple silicon packages built successfully;
 4. a smoke test of the packaged binary: it starts, edits, saves and exits cleanly (`DIVIDE_ACCEPTANCE_COMMAND` with `acceptance/terminal`);

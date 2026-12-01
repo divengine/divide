@@ -182,8 +182,8 @@ The [latest release](https://github.com/divengine/divide/releases/latest) also h
 installer for Windows (`.msi`), `.deb`, `.rpm`, `.apk` and Arch packages, an
 AppImage, and the binary alone for Linux.
 
-**Platforms.** Linux and Windows are supported. macOS is **experimental**: it is
-tested, but releases from 0.11.0 on have no macOS binaries and the Homebrew tap
+**Platforms.** Linux and Windows are supported. macOS is **not supported for now**: it
+is not tested automatically, releases from 0.11.0 on have no macOS binaries and the Homebrew tap
 stays at 0.10.0 until macOS CI is stable again; on macOS, install from the source
 code below. See [Supported platforms](https://github.com/divengine/divide/wiki/Installation#supported-platforms).
 

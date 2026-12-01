@@ -17,9 +17,9 @@ Editing, highlighting, completion and most checks work without PHP. Everything t
 |---|---|
 | **Linux** (x86_64, arm64) | supported: tested on every change, binaries and packages in every release |
 | **Windows** (x86_64) | supported: tested on every change, `.msi`, `.zip` and Scoop in every release |
-| **macOS** | **experimental**: tested, but its results do not hold back a change or a release; no new official binaries |
+| **macOS** | **not supported for now**: not tested automatically, no new official binaries |
 
-macOS is experimental for now because its UI tests fail intermittently on CI. Releases from 0.11.0 on have no macOS binaries and no new Homebrew formula; 0.10.0 and earlier keep theirs. On macOS you can still run divide [from the source code](#from-the-source-code). Official macOS binaries come back after ten consecutive macOS CI runs pass with no manual rerun, the recurring UI failures are investigated, the Intel and Apple silicon packages build, and the packaged binary starts, edits, saves and exits cleanly in a smoke test.
+macOS is not supported for now: its UI tests failed intermittently on CI. Releases from 0.11.0 on have no macOS binaries and no new Homebrew formula; 0.10.0 and earlier keep theirs. On macOS you can still run divide [from the source code](#from-the-source-code). Official macOS binaries come back after ten consecutive macOS CI runs pass with no manual rerun, the recurring UI failures are investigated, the Intel and Apple silicon packages build, and the packaged binary starts, edits, saves and exits cleanly in a smoke test.
 
 ## Install divide
 

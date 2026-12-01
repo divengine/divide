@@ -388,7 +388,7 @@ tools/                 install.sh, sync_book.py, i18n.py, wiki_shots.py, screenc
 packaging/             the standalone binary (PyInstaller), Linux packages, AppImage, MSI,
                        the Homebrew, Scoop and winget manifests, MSIX
 releases/              VERSION's notes: one per version
-.github/workflows/     tests.yml (Linux, Windows), macos.yml (experimental), release.yml
+.github/workflows/     tests.yml (Linux, Windows), macos.yml (by hand only), release.yml
 docs/                  this documentation
 ```
 

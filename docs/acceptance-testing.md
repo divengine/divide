@@ -219,7 +219,7 @@ Two jobs beside `tests`, on Linux only:
 | `acceptance` | ubuntu-latest, Python 3.12, PHP 8.3 and Composer (the generator's `vendor/`) | `pytest acceptance/journeys` |
 | `terminal` | ubuntu-latest, Python 3.12, PHP 8.3 | `pytest acceptance/terminal` |
 
-- **The unit and integration matrix** (`tests`: Linux 3.11 and 3.12, Windows) is unchanged; macOS, experimental since 0.11.0, runs it in `macos.yml`, which nothing requires ([deployment](deployment.md#supported-platforms)).
+- **The unit and integration matrix** (`tests`: Linux 3.11 and 3.12, Windows) is unchanged; macOS, not supported for now, has it in `macos.yml`, run only by hand and required by nothing ([deployment](deployment.md#supported-platforms)).
 - **Documentation-only policy.** Both jobs have `needs: changes` and `if: needs.changes.outputs.docs_only != 'true'`, as `tests` has, so the policy is unchanged.
   - A pull request that touches only `docs/` gets the documentation checks and none of the three.
   - Every other change, and every push to `main`, gets all three.
