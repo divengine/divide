@@ -20,7 +20,7 @@ from textual_vision.menus import Menu, MenuBox, MenuItem, Separator
 
 from divide.run import datafiles
 from divide.ui.dialogs import InputDialog, confirm, information
-from divide.ui.shadow import install_shadows
+from turboframe.ui.shadow import install_shadows
 from divide.ui.windows import ProjectTree
 
 CM_TREE_OPEN = Command.USER + 40

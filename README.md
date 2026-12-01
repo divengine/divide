@@ -331,7 +331,7 @@ works around, to revisit on upgrades:
 - `TextArea` binds `F6` (select line) and `Ctrl+W` → those bindings are `priority`;
 - `F10` only highlights the bar, leaving focus in the editor → `DropMenuBar` opens the menu;
 - handlers of every class in the MRO run unless `prevent_default()` → overrides never call `super()`;
-- no shadows → `divide.ui.shadow` restyles the composited lines (Textual compositor subclass).
+- no shadows → `turboframe.ui.shadow` restyles the composited lines (Textual compositor subclass).
 
 If the project stalls, its code (Apache-2.0, ~4.7k lines) can be vendored.
 

@@ -25,10 +25,10 @@ from textual_vision.input_line import InputLine
 from textual_vision.label import Label
 from textual_vision.list_box import ListBox
 
-from divide.editor.search import SearchOptions
+from turboframe.search import SearchOptions
 from turboframe.ui.filter import Filtered, FilteredList
 from divide.ui.history import HistoryInput
-from divide.ui.shadow import install_shadows
+from turboframe.ui.shadow import install_shadows
 from divide.ui.windows import PassiveScrollBar, RuleFrame, WheelList
 
 CM_CHANGE_ALL = Command.USER + 100

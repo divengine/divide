@@ -29,7 +29,7 @@ from textual_vision.constants import Command
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label
 
-from divide.editor.search import SearchError, SearchOptions, compile_pattern
+from turboframe.search import SearchError, SearchOptions, compile_pattern
 from divide.ui.dialogs import _Dialog, information
 from divide.ui.history import HistoryInput
 from divide.ui.palette import project_files

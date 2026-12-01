@@ -49,7 +49,7 @@ from textual_vision.window import Window
 
 from divide import __version__
 from divide.editor.div_editor import DivEditor, is_div_file
-from divide.editor.search import SearchError, SearchOptions, compile_pattern, expand, find, replace_all
+from turboframe.search import SearchError, SearchOptions, compile_pattern, expand, find, replace_all
 from divide.ui.dialogs import (
     CM_CHANGE_ALL,
     DialogScreen,
@@ -64,7 +64,7 @@ from divide.ui.dialogs import (
     replace_prompt,
     shown_path,
 )
-from divide.ui.shadow import ShadowScreen
+from turboframe.ui.shadow import ShadowScreen
 from divide import config, recent, themes
 from divide.ui.welcome import WelcomeWindow
 from divide.run.render import (

@@ -34,7 +34,7 @@ from textual.widgets import Static
 
 from divide import themes
 from divide.ui.dialogs import _Dialog
-from divide.ui.shadow import install_shadows
+from turboframe.ui.shadow import install_shadows
 
 T = TypeVar("T")
 

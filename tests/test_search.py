@@ -1,49 +1,9 @@
-from pathlib import Path
+"""Find, Replace and Go to line in divide's editor (the search functions are tested in TurboFrame)."""
 
-import pytest
 
 from divide.app import Divide
-from divide.editor.search import SearchError, SearchOptions, compile_pattern, find, replace_all
 from divide.ui.dialogs import DialogScreen, GotoLineDialog, MessageBox, SearchDialog
 from divide.ui.windows import EditorWindow
-
-
-def test_find_options():
-    text = "Name name NAME names"
-    assert find(text, compile_pattern("name", SearchOptions()), 0).span() == (0, 4)
-    assert find(text, compile_pattern("name", SearchOptions(case_sensitive=True)), 0).span() == (5, 9)
-    ww = compile_pattern("name", SearchOptions(whole_words=True))
-    assert [m.span() for m in ww.finditer(text)] == [(0, 4), (5, 9), (10, 14)]
-    assert find(text, compile_pattern("name", SearchOptions()), 15, backward=True).span() == (10, 14)
-    assert find(text, compile_pattern("zzz", SearchOptions()), 0) is None
-
-
-def test_regex_and_errors():
-    opts = SearchOptions(regex=True)
-    new, n = replace_all("{$a} {$bb}", compile_pattern(r"\{\$(\w+)\}", opts), r"[\1]", opts)
-    assert (new, n) == ("[a] [bb]", 2)
-    with pytest.raises(SearchError):
-        compile_pattern("(", opts)
-    with pytest.raises(SearchError):
-        compile_pattern("", SearchOptions())
-    # literal mode escapes metacharacters and does not expand groups
-    lit = SearchOptions()
-    assert replace_all("a.b axb", compile_pattern("a.b", lit), r"\1", lit) == (r"\1 axb", 1)
-
-
-def test_empty_regex_matches_are_skipped():
-    opts = SearchOptions(regex=True)
-    p = compile_pattern(r"x*", opts)
-    assert find("aaxa", p, 0).span() == (2, 3)
-    assert replace_all("aaxa", p, "-", opts) == ("aa-a", 1)
-
-
-def test_replace_all_from_start_offset():
-    o = SearchOptions()
-    assert replace_all("ab ab ab", compile_pattern("ab", o), "X", o, start=3) == ("ab X X", 2)
-
-
-# ------------------------------------------------------------------- app
 
 
 async def settle(pilot, n=3):

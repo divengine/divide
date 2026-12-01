@@ -24,6 +24,8 @@ from textual_vision.cluster import Cluster, RadioButtons
 from textual_vision.constants import Command
 from textual_vision.label import Label
 
+import turboframe.i18n
+
 from divide import config, themes
 from divide.ui.dialogs import _Dialog
 from divide.ui.windows import EditorView
@@ -68,15 +70,15 @@ class ColorsDialog(_Dialog):
         self.names = list(themes.THEMES)
         self.original = current if current in self.names else themes.DEFAULT
         self.choice = self.original
-        self.themes = PickButtons([p.label for p in themes.THEMES.values()], columns=2)
+        self.themes = PickButtons([turboframe.i18n._(p.label) for p in themes.THEMES.values()], columns=2)
         self.themes.value = 1 << self.names.index(self.original)
         self.themes.sel = self.names.index(self.original)
         self.depths = list(themes.DEPTHS)
         self.depth = depth_setting()
-        self.depth_radio = RadioButtons(list(themes.DEPTH_LABELS.values()), columns=2)
+        self.depth_radio = RadioButtons([turboframe.i18n._(label) for label in themes.DEPTH_LABELS.values()], columns=2)
         self.depth_radio.value = 1 << self.depths.index(self.depth)
         self.depth_radio.sel = self.depths.index(self.depth)
-        self.about = Static(themes.get(self.original).description, classes="colors-about", markup=False)
+        self.about = Static(turboframe.i18n._(themes.get(self.original).description), classes="colors-about", markup=False)
         self.detected = detected
 
     def compose_content(self) -> ComposeResult:
@@ -101,7 +103,7 @@ class ColorsDialog(_Dialog):
         name = self._chosen(self.themes, self.names)
         if name != self.choice:
             self.choice = name
-            self.about.update(themes.get(name).description)
+            self.about.update(turboframe.i18n._(themes.get(name).description))
             self.app.theme = name  # the preview: the whole IDE in the theme
 
     def valid(self, command: Command) -> bool:

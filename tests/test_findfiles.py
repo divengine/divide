@@ -3,7 +3,7 @@
 import pytest
 
 from divide.app import Divide
-from divide.editor.search import SearchOptions, compile_pattern
+from turboframe.search import SearchOptions, compile_pattern
 from divide.ui.findfiles import FindInFilesDialog, FindResultsWindow, masks, result_items, search, wanted
 from divide.ui.windows import MessagesWindow
 
