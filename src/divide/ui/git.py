@@ -46,7 +46,7 @@ from divide.editor.theme import OUTPUT
 from divide.run import git
 from divide.ui.dialogs import _Dialog, confirm, information, InputDialog
 from divide.ui.diffview import DiffView
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import OUTPUT_CSS, EditorView, HRule, IndicatorFrame, VRule, _TVWindow
 

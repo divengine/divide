@@ -27,7 +27,7 @@ from textual_vision.group import TVViewMixin
 from divide import outline as outline_mod
 from divide import themes
 from divide.outline import Node
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.runner import _ListWindow
 from divide.ui.windows import EditorWindow, LocationsWindow, ProjectWindow, _TVWindow
 

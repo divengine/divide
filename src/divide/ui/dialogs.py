@@ -26,7 +26,7 @@ from textual_vision.label import Label
 from textual_vision.list_box import ListBox
 
 from divide.editor.search import SearchOptions
-from divide.ui.filter import Filtered, FilteredList
+from turboframe.ui.filter import Filtered, FilteredList
 from divide.ui.history import HistoryInput
 from divide.ui.shadow import install_shadows
 from divide.ui.windows import PassiveScrollBar, RuleFrame, WheelList

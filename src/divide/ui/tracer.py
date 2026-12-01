@@ -27,7 +27,7 @@ from divide.run.render import RenderError
 from divide.run.script import size_text
 from divide.run.trace import Mutation, RenderTrace, trace_render
 from divide.ui.dialogs import information
-from divide.ui.filter import Filtered
+from turboframe.ui.filter import Filtered
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.runner import PickList
 from divide.ui.windows import EditorView, HRule, IndicatorFrame, _TVWindow

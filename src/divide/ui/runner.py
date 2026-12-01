@@ -31,7 +31,7 @@ from divide import config
 from divide.run.dbgp import DebugError, DebugSession, Location, xdebug_ini
 from divide.run.script import ScriptMessage, ScriptResult, command, run_script, size_text, split_args
 from divide.ui.dialogs import InputDialog, information
-from divide.ui.filter import Filtered, FilteredList
+from turboframe.ui.filter import Filtered, FilteredList
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import MessageItem, WheelList, _TVWindow
 

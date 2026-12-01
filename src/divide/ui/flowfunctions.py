@@ -44,7 +44,7 @@ from divide import themes
 from divide.run import flowfunctions as ff
 from divide.run import flowmodel as fm
 from divide.ui.dialogs import _Dialog, confirm, information
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.history import HistoryInput
 from divide.ui.windows import EditorWindow, HRule, VRule, _TVWindow
 

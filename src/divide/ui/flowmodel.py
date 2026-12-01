@@ -46,7 +46,7 @@ from divide.run import flowmodel as fm
 from divide.run.flowfunctions import inspect_source
 from divide.run.flow import find_runner, is_flow
 from divide.ui.dialogs import MessageBox, _Dialog, confirm, information
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.history import HistoryInput
 from divide.ui.windows import EditorWindow, HRule, VRule, _TVWindow
 

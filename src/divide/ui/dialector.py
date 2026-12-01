@@ -39,7 +39,7 @@ from divide import themes
 from divide.lang.div import dialector as dx
 from divide.lang.div.dialect import DEFAULT_TAGS, Dialect
 from divide.ui.dialogs import _Dialog, browse_into
-from divide.ui.filter import Filtered, FilteredList
+from turboframe.ui.filter import Filtered, FilteredList
 from divide.ui.windows import EditorView, EditorWindow, HRule, VRule, WheelList, _TVWindow
 
 CM_DEFAULTS = Command.USER + 60

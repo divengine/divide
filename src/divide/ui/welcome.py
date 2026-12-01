@@ -19,7 +19,7 @@ from textual.widgets import Static, Tree
 from divide import __version__, recent, themes
 from divide.i18n import _
 from divide.ui.dialogs import shown_path
-from divide.ui.filter import Filtered
+from turboframe.ui.filter import Filtered
 from divide.ui.git import AREA, HASH, PATH, WHEN, GitTree, Row, _paint
 from divide.ui.windows import EditorView, HRule, _TVWindow
 

@@ -26,6 +26,8 @@ import os
 import sys
 from pathlib import Path
 
+import turboframe.i18n
+
 from divide import config
 
 DOMAIN = "divide"
@@ -83,12 +85,14 @@ def use(language: str) -> str:
     code = language.split("_")[0].lower()
     if code == SOURCE:
         _translation, current = gettext.NullTranslations(), SOURCE
+        turboframe.i18n.use(current)  # TurboFrame's texts (the filter's prompt) too
         return current
     try:
         _translation = gettext.translation(DOMAIN, LOCALE_DIR, languages=[code])
         current = code
     except OSError:
         _translation, current = gettext.NullTranslations(), SOURCE
+    turboframe.i18n.use(current)  # TurboFrame's texts (the filter's prompt) too
     return current
 
 

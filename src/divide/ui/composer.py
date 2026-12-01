@@ -42,7 +42,7 @@ from divide import config, themes
 from divide.editor.theme import OUTPUT
 from divide.run import composer as cmp
 from divide.ui.dialogs import _Dialog, information, confirm
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import EditorView, HRule, OUTPUT_CSS, VRule, WheelList, _TVWindow
 

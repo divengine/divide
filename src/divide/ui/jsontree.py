@@ -30,7 +30,7 @@ from divide import themes
 from divide.lang import divjson
 from divide.lang.divjson import Ref
 from divide.ui.dialogs import _Dialog
-from divide.ui.filter import Filtered, FilteredTree
+from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.windows import EditorWindow, _TVWindow
 
 Path_ = tuple

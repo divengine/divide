@@ -43,7 +43,7 @@ from divide import themes
 from divide.lang import divjson
 from divide.run import setup as div_setup
 from divide.ui.dialogs import _Dialog, browse_into, shown_path
-from divide.ui.filter import Filtered, FilteredList
+from turboframe.ui.filter import Filtered, FilteredList
 from divide.ui.windows import EditorWindow, HRule, VRule, WheelList, _TVWindow
 
 CM_SETUP_BROWSE = Command.USER + 120  # + the field's row

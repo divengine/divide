@@ -29,7 +29,7 @@ from textual_vision.label import Label
 from divide import themes
 from divide.run import forge, git
 from divide.ui.dialogs import _Dialog, confirm, information
-from divide.ui.filter import Filtered
+from turboframe.ui.filter import Filtered
 from divide.ui.git import HASH, PATH, WHEN, WHO, MessageView, Row, _GitWindow, where
 from divide.ui.windows import HRule
 

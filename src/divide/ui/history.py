@@ -24,7 +24,7 @@ from textual_vision.list_box import ListBox
 from divide.ui.windows import WheelList
 
 from divide import config
-from divide.ui.filter import PROMPT, FilteredList
+from turboframe.ui.filter import PROMPT, FilteredList
 
 MAX_ENTRIES = 20  # per history
 MAX_SHOWN = 8  # rows of the list before it scrolls

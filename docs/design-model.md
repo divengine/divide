@@ -63,6 +63,8 @@ classDiagram
 - **`DropMenuBar`** makes F10 open the first menu with the focus in it.
 - **`HintStatusLine`** adds a context hint and a spinner for background work
   (`busy(label)` context manager).
+- Both come from TurboFrame (`turboframe.ui.desktop`), as does the Alt+key fix
+  (`turboframe.ui.compat.fix_alt_keys`), applied when `divide.app` is imported.
 - **Mixins** (one per feature module in `divide.ui`) add the feature's
   commands and state to the app.
 
@@ -70,7 +72,7 @@ classDiagram
 
 | Class | Module | Responsibility |
 |---|---|---|
-| `_TVWindow` | windows | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
+| `_TVWindow` | windows (from `turboframe.ui.windows`) | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
 | `EditorWindow` / `EditorView` | windows | A file in a `DivEditor`, its path, dirty flag and indicator (`line:col`). |
 | `ProjectWindow` / `ProjectTree` | windows | The project folder as a tree. Hidden folders, file marks, a click to select, a double click to open. |
 | `LocationsWindow` | windows | A list of lines, each possibly a place in a file. Enter jumps there. Base of `MessagesWindow` and `FindResultsWindow`. |
@@ -108,9 +110,9 @@ classDiagram
 | `SimulationDialog`, `SimulationWindow`, `PlaybackBoard` | simulate | Flow Simulation (Shift+F9): the initial context and the doubles, then Runner's trace replayed on a read-only board. No Function code runs. |
 | `FunctionSimulationDialog`, `FunctionPlaybackWindow`, `SaveScenarioDialog` | funcsim | Function Mock Simulation (Shift+T): its scenario; then the Function's file, read-only, with the line about to run marked. Its real PHP runs with only the declared dependencies doubled: not a sandbox, and not a Flow Simulation. |
 | `McpServerDialog` | mcp | Options > MCP server: state, address and settings of divide's MCP server; Start, Stop and Copy. |
-| `Filtered`, `FilterLine`, `FilteredList`, `FilteredTree` | filter | The filter line over every list and tree, typed into from the list itself. |
-| `WheelList` | windows | The mouse wheel for the Turbo Vision lists, which draw their own rows: a notch moves the bar three rows. |
-| `HRule` | windows | A rule across a window, joined to its frame. |
+| `Filtered`, `FilterLine`, `FilteredList`, `FilteredTree` | `turboframe.ui.filter` | The filter line over every list and tree, typed into from the list itself. |
+| `WheelList` | windows (from `turboframe.ui.windows`) | The mouse wheel for the Turbo Vision lists, which draw their own rows: a notch moves the bar three rows. |
+| `HRule` | windows (from `turboframe.ui.windows`) | A rule across a window, joined to its frame. |
 
 ## 3. Editor (`divide.editor`)
 

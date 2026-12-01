@@ -395,7 +395,8 @@ docs/                  this documentation
 Dependencies are declared in `pyproject.toml`: textual, textual-vision
 (pinned), TurboFrame (pinned to a commit of divengine/turboframe: its
 `turboframe.process` starts, tracks and ends the processes divide runs, git's
-included), tree-sitter with the grammars of PHP and the other file types, and
+included; `turboframe.ui` gives the filter line, the generic window pieces, the
+menu bar and status line and the Alt+key fix), tree-sitter with the grammars of PHP and the other file types, and
 pygls, plus pytest, pytest-asyncio, Babel and the official MCP SDK (its
 clients test divide's MCP server) for development. The MCP server itself
 needs nothing beyond the standard library, so the standalone binaries have it.
