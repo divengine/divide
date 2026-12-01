@@ -15,7 +15,6 @@ from divide.i18n import _
 
 import asyncio
 import json
-import os
 import re
 import shutil
 from dataclasses import dataclass
@@ -99,11 +98,10 @@ async def _run(forge: Forge, args: list[str], root: Path, stdin: str | None = No
     program = command(forge.kind)
     if program is None:
         raise ForgeError(_('{program} was not found').format(program=forge.program))
-    env = {**os.environ, "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1", "NO_COLOR": "1",
-           "GH_PAGER": "cat", "PAGER": "cat", "GIT_TERMINAL_PROMPT": "0"}
-    options = children.options()
-    if os.name != "nt":
-        options["start_new_session"] = True  # nothing of divide's screen to ask on
+    # git's and the pagers' prompts off (TurboFrame's quiet_env), and gh's own
+    env = {**children.quiet_env(), "GH_PROMPT_DISABLED": "1", "GH_NO_UPDATE_NOTIFIER": "1", "NO_COLOR": "1",
+           "GH_PAGER": "cat"}
+    options = children.options(group=True)  # a session of its own: nothing of divide's screen to ask on
     try:
         proc = await children.start(
             *program, *args, cwd=str(root), env=env,

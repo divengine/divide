@@ -9,7 +9,8 @@ protocol's positions and the editor's text offsets.
 
 from __future__ import annotations
 
-import re
+from turboframe.lsp import from_snippet, line_starts, plain_markup, to_offset, to_position  # noqa: F401  (the protocol's helpers)
+
 import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -67,91 +68,3 @@ def find_command(server: ServerSpec, root: Path, override: list[str] | None = No
             return [str(candidate), *server.command[1:]]
     found = shutil.which(server.command[0])
     return [found, *server.command[1:]] if found else None
-
-
-# ------------------------------------------------------------------ positions
-# The protocol counts columns in UTF-16 code units; the editor in characters.
-def _utf16_len(text: str) -> int:
-    return len(text.encode("utf-16-le")) // 2
-
-
-def line_starts(text: str) -> list[int]:
-    starts = [0]
-    for m in re.finditer("\n", text):
-        starts.append(m.end())
-    return starts
-
-
-def to_position(text: str, offset: int, starts: list[int] | None = None) -> tuple[int, int]:
-    """Text offset -> (line, UTF-16 column)."""
-    starts = starts or line_starts(text)
-    offset = max(0, min(offset, len(text)))
-    line = max(0, _bisect(starts, offset))
-    return line, _utf16_len(text[starts[line]:offset])
-
-
-def to_offset(text: str, line: int, character: int, starts: list[int] | None = None) -> int:
-    """(line, UTF-16 column) -> text offset (clamped to the line)."""
-    starts = starts or line_starts(text)
-    if line >= len(starts):
-        return len(text)
-    begin = starts[line]
-    end = starts[line + 1] - 1 if line + 1 < len(starts) else len(text)
-    units = 0
-    for i, ch in enumerate(text[begin:end]):
-        if units >= character:
-            return begin + i
-        units += 2 if ord(ch) > 0xFFFF else 1
-    return end
-
-
-def _bisect(starts: list[int], offset: int) -> int:
-    lo, hi = 0, len(starts)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if starts[mid] <= offset:
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo - 1
-
-
-# ------------------------------------------------------------------ snippets
-_SNIPPET = re.compile(r"\\([$}\\])|\$\{(\d+)(?::((?:[^{}\\]|\\.)*))?\}|\$\{(\d+)\|([^|]*)\|\}|\$(\d+)")
-
-
-def from_snippet(text: str, caret: str) -> str:
-    """A snippet as plain text: placeholders keep their default text, the first
-    tab stop (or $0) becomes ``caret``."""
-    placed = False
-
-    def repl(m: re.Match) -> str:
-        nonlocal placed
-        if m.group(1):
-            return m.group(1)
-        if m.group(2) is not None:  # ${1:default}
-            default = from_snippet(m.group(3) or "", caret="") if m.group(3) else ""
-            if not default and not placed:
-                placed = True
-                return caret
-            return default
-        if m.group(4) is not None:  # ${1|a,b|}
-            return m.group(5).split(",")[0]
-        if not placed:  # $1, $0
-            placed = True
-            return caret
-        return ""
-
-    return _SNIPPET.sub(repl, text)
-
-
-def plain_markup(value) -> str:
-    """Hover contents (MarkupContent, MarkedString or a list) as text."""
-    if value is None:
-        return ""
-    if isinstance(value, str):
-        return value
-    if isinstance(value, (list, tuple)):
-        return "\n\n".join(plain_markup(v) for v in value if v)
-    text = getattr(value, "value", None)
-    return text if isinstance(text, str) else str(value)

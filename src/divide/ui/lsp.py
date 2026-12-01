@@ -16,6 +16,8 @@ from divide.i18n import _
 
 import asyncio
 import re
+
+import turboframe.lsp as lsp_helpers
 from pathlib import Path
 
 from lsprotocol import types
@@ -415,12 +417,9 @@ def signature_layout(found: types.SignatureHelp | None, width: int):
 
 
 def clean_hover(text: str) -> str:
-    """Markdown fences, headings marks and PHP open tags out of a hover, blank runs squeezed."""
-    text = re.sub(r"```\w*\n?", "", text)
-    text = re.sub(r"<\?php\s*", "", text)
-    text = re.sub(r"(?m)^#{1,6}\s+", "", text)
-    text = re.sub(r"\n{3,}", "\n\n", text)
-    return text.strip()
+    """A hover as text: PHP open tags out (divide's), then TurboFrame's cleaning (fences, headings, rules,
+    escapes, blank runs)."""
+    return lsp_helpers.clean_hover(re.sub(r"<\?php\s*", "", text))
 
 
 def completion_result(text: str, offset: int, prefix: str, items: list[types.CompletionItem]) -> CompletionResult:
