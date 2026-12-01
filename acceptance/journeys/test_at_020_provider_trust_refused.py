@@ -6,7 +6,9 @@ Expected: asked both times; no witness file, no snapshot, no process of the test
 """
 from divide.app import Divide
 
-from support import processes, providers
+import turboframe.testing.terminal as tf
+
+from support import providers
 from support.pilot import screen, until, until_on_screen
 
 SIZE = (140, 40)
@@ -25,7 +27,7 @@ async def test_a_refused_provider_never_runs(generator_project, box, monkeypatch
             for _ in range(2):
                 await pilot.press("alt+r", "h")
                 await until_on_screen(pilot, "It is not a sandbox")
-                assert [p for p in processes.marked(box.run_id) if "php" in " ".join(p.cmdline())] == []
+                assert [p for p in tf.marked(box.mark, box.run_id) if "php" in " ".join(p.cmdline())] == []
                 await pilot.press("escape")             # Cancel
                 await until(pilot, lambda: "It is not a sandbox" not in screen(app), "the question to close")
             checkpoint.pilot(app, "refused-twice", "Asked twice, refused twice: nothing ran")

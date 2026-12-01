@@ -12,8 +12,9 @@ import socket
 import urllib.request
 
 
-from support import processes
-from support import terminal as term
+import turboframe.testing.terminal as tf
+
+from support.terminal import divide_command
 
 def free_address() -> str:
     with socket.socket() as s:
@@ -24,10 +25,10 @@ def free_address() -> str:
 async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, checkpoint, no_process_left, terminal):
     (box.root / "index.php").write_text("<?php echo 'served by divide';\n", encoding="utf-8")
     address = free_address()
-    await term.start(terminal, box, str(box.root))
+    await tf.start(terminal, divide_command(), box, str(box.root))
     await terminal.get_by_text("Alt+X Exit").expect()
 
-    await term.alt(terminal, "r")                            # Run menu
+    await tf.alt(terminal, "r")                            # Run menu
     await terminal.get_by_text("Web server...").expect()
     await terminal.press("w")
     await terminal.get_by_text("Address (host:port)").expect()
@@ -52,12 +53,12 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, 
         except OSError:
             await terminal.get_by_text("Web server").expect()  # yields to the session between tries
     assert body == "served by divide"
-    assert any("php" in " ".join(p.cmdline()) for p in processes.marked(box.run_id)), "no php -S of the test"
+    assert any("php" in " ".join(p.cmdline()) for p in tf.marked(box.mark, box.run_id)), "no php -S of the test"
     await checkpoint.terminal(terminal, "serving", "divide's php -S answered a request from outside divide")
 
-    await term.alt(terminal, "x")
+    await tf.alt(terminal, "x")
     await terminal.wait_exit(timeout=15_000)
-    assert await term.exit_code(terminal) == 0
+    assert await tf.exit_code(terminal) == 0
     # Checked while the terminal is still open: closing it would end what is still attached to it.
-    left = processes.left_behind(box.run_id, evidence, timeout=10)  # described in the evidence
-    assert left == [], "left behind:\n" + processes.describe(left)
+    left = tf.left_behind(box.mark, box.run_id, evidence, timeout=10)  # described in the evidence
+    assert left == [], "left behind:\n" + tf.describe(left)

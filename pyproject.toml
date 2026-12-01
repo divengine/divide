@@ -34,3 +34,4 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+turboframe_acceptance_prefix = "DIVIDE"  # TurboFrame's acceptance plugin (acceptance/): DIVIDE_ACCEPTANCE_*

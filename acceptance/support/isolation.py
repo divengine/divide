@@ -1,53 +1,30 @@
 """Each test runs divide on a copy of a project, with settings of its own.
 
-- The user's settings, histories, recent lists (``XDG_CONFIG_HOME``, on every system) and Div setup (``DIV_HOME``)
-  are replaced by empty folders of the test, outside the project (divide writes recent folders
-  at start, and a search inside the project would find them).
-- Trust is never inherited: a test that needs a trust decision makes it through the UI.
-- ``DIVIDE_ACCEPTANCE_RUN`` marks every process the test starts, and every process those start
-  (children inherit the environment). :mod:`.processes` finds them by that mark.
+The sandbox is TurboFrame's (``turboframe.testing.terminal``): the user's settings, histories and recent lists
+are replaced by empty folders of the test, outside the project, and ``DIVIDE_ACCEPTANCE_RUN`` marks every
+process the test starts (children inherit it). divide adds its Div setup (``DIV_HOME``) and its examples.
+Trust is never inherited: a test that needs a trust decision makes it through the UI.
 """
 from __future__ import annotations
 
-import os
 import shutil
-import uuid
-from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:  # not imported before pytest registers it as a plugin
+    from turboframe.testing.terminal import Sandbox
 
 REPO = Path(__file__).resolve().parents[2]
 EXAMPLES = REPO / "examples"
 MARK = "DIVIDE_ACCEPTANCE_RUN"
 
 
-@dataclass
-class Sandbox:
-    root: Path      # the project divide opens
-    home: Path      # settings and Div setup of this test only
-    run_id: str     # the value of MARK in every process of this test
-
-    def env(self, base: dict | None = None) -> dict:
-        env = dict(os.environ if base is None else base)
-        env.update({
-            "XDG_CONFIG_HOME": str(self.home / "config"),
-            "DIV_HOME": str(self.home / "div"),
-            MARK: self.run_id,
-        })
-        return env
-
-    def apply(self, monkeypatch) -> None:
-        """The same, for a divide that runs in the test's own process (Pilot)."""
-        for key, value in self.env({}).items():
-            monkeypatch.setenv(key, value)
-
-
-def sandbox(tmp_path: Path, name: str = "project") -> Sandbox:
-    home = tmp_path / "home"
-    for sub in ("config", "div"):
-        (home / sub).mkdir(parents=True)
-    root = tmp_path / name
-    root.mkdir()
-    return Sandbox(root.resolve(), home.resolve(), uuid.uuid4().hex)
+def with_div_home(box: Sandbox) -> Sandbox:
+    """divide's own Div setup folder, empty, in the test's settings."""
+    div = box.home / "div"
+    div.mkdir(exist_ok=True)
+    box.extra["DIV_HOME"] = str(div)
+    return box
 
 
 def copy_example(box: Sandbox, example: str) -> Path:

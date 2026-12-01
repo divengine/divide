@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
-"POT-Creation-Date: 2026-11-30 01:45+0000\n"
+"POT-Creation-Date: 2026-12-01 10:26+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -274,10 +274,6 @@ msgid "... standard error cut at {kb} KB of {total:,} bytes"
 msgstr ""
 
 #, python-brace-format
-msgid "... {count} more lines not shown"
-msgstr ""
-
-#, python-brace-format
 msgid ".div/{folder} is a symbolic link: not read or written"
 msgstr ""
 
@@ -287,9 +283,6 @@ msgstr ""
 
 #, python-brace-format
 msgid ".div/{folder}: cannot be written ({error})"
-msgstr ""
-
-msgid "16 colours (Windows console)"
 msgstr ""
 
 msgid ": Save writes it in the saved scenario"
@@ -402,9 +395,6 @@ msgstr ""
 msgid "A folder in {root}"
 msgstr ""
 
-msgid "A monochrome screen: white and grays on black, nothing told by hue."
-msgstr ""
-
 msgid "A program is being debugged: Ctrl+F2 ends it first."
 msgstr ""
 
@@ -464,9 +454,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Also changed: {what}"
-msgstr ""
-
-msgid "Amber phosphor on dark amber glass, nothing told by hue."
 msgstr ""
 
 msgid "An IDE for developing generators with the Divengine ecosystem"
@@ -533,14 +520,6 @@ msgstr ""
 msgid "Average"
 msgstr ""
 
-#, python-brace-format
-msgid "Bad regular expression: {exc}"
-msgstr ""
-
-#, python-brace-format
-msgid "Bad replacement: {exc}"
-msgstr ""
-
 msgid "Begin"
 msgstr ""
 
@@ -548,9 +527,6 @@ msgid "Begin prefix"
 msgstr ""
 
 msgid "Begin suffix"
-msgstr ""
-
-msgid "Binary file: not shown"
 msgstr ""
 
 #, python-brace-format
@@ -720,9 +696,6 @@ msgstr ""
 msgid "Carriage return"
 msgstr ""
 
-msgid "Change ~a~ll"
-msgstr ""
-
 msgid "Changed by a double this line calls (after it)"
 msgstr ""
 
@@ -796,12 +769,6 @@ msgid "Clos~e~ folder"
 msgstr ""
 
 msgid "Cl~a~ss namespace (PSR-4)"
-msgstr ""
-
-msgid "Colors"
-msgstr ""
-
-msgid "Colour ~d~epth (from the next start)"
 msgstr ""
 
 msgid "Commands"
@@ -1071,9 +1038,6 @@ msgstr ""
 msgid "Debug Function"
 msgstr ""
 
-msgid "Deep grays, light text and a blue accent, high contrast."
-msgstr ""
-
 msgid "Default repl. begin"
 msgstr ""
 
@@ -1149,12 +1113,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Diff: {file}"
-msgstr ""
-
-msgid "Direction"
-msgstr ""
-
-msgid "Directory"
 msgstr ""
 
 msgid "Discard"
@@ -1358,9 +1316,6 @@ msgstr ""
 msgid "Empty"
 msgstr ""
 
-msgid "Empty search text"
-msgstr ""
-
 msgid "Empty: only an Xdebug that php.ini loads"
 msgstr ""
 
@@ -1428,9 +1383,6 @@ msgid "Enter its diff · Ctrl+R reload · Alt+F10 new branch here, copy the hash
 msgstr ""
 
 msgid "Enter makes it, from a template, and opens it."
-msgstr ""
-
-msgid "Enter new line ~n~umber"
 msgstr ""
 
 msgid ""
@@ -1623,9 +1575,6 @@ msgstr ""
 msgid "Files git does not follow yet: Space stages them, Del deletes them."
 msgstr ""
 
-msgid "Find"
-msgstr ""
-
 msgid "Find in files"
 msgstr ""
 
@@ -1700,9 +1649,6 @@ msgstr ""
 msgid "Formula format"
 msgstr ""
 
-msgid "Forwar~d~"
-msgstr ""
-
 msgid "Friendly tag begin"
 msgstr ""
 
@@ -1774,9 +1720,6 @@ msgstr ""
 msgid "Go to File"
 msgstr ""
 
-msgid "Go to Line Number"
-msgstr ""
-
 msgid "Go to fi~l~e..."
 msgstr ""
 
@@ -1784,9 +1727,6 @@ msgid "Go to include"
 msgstr ""
 
 msgid "Go to ~i~ncluded template"
-msgstr ""
-
-msgid "Green phosphor on dark green glass, nothing told by hue."
 msgstr ""
 
 msgid "HTML entities"
@@ -2271,9 +2211,6 @@ msgstr ""
 msgid "No call or jump leads from or to it"
 msgstr ""
 
-msgid "No changes in its text"
-msgstr ""
-
 msgid "No command matches"
 msgstr ""
 
@@ -2346,10 +2283,6 @@ msgid "No such folder for the saved context: {path}"
 msgstr ""
 
 #, python-brace-format
-msgid "No such folder: {parent}"
-msgstr ""
-
-#, python-brace-format
 msgid "No such folder: {root}"
 msgstr ""
 
@@ -2371,9 +2304,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Not a Runner trace (protocol {protocol!r}; divide reads {expected})."
-msgstr ""
-
-msgid "Not a line number"
 msgstr ""
 
 msgid "Not a sandbox, not a Flow simulation: files, network, databases are real."
@@ -2479,9 +2409,6 @@ msgid ""
 "another one)"
 msgstr ""
 
-msgid "Only its mode changed"
-msgstr ""
-
 msgid "Only the lookups: no Runner to compile the Flow."
 msgstr ""
 
@@ -2553,9 +2480,6 @@ msgid "Options"
 msgstr ""
 
 msgid "Op~e~n"
-msgstr ""
-
-msgid "Origin"
 msgstr ""
 
 msgid "Other books"
@@ -2656,21 +2580,6 @@ msgstr ""
 msgid "Paused at {where}{calls}: Resume continues there."
 msgstr ""
 
-msgid "Phosphor Amber B~l~ack"
-msgstr ""
-
-msgid "Phosphor Ambe~r~"
-msgstr ""
-
-msgid "Phosphor Green ~B~lack"
-msgstr ""
-
-msgid "Phosphor ~G~reen"
-msgstr ""
-
-msgid "Phosphor ~W~hite"
-msgstr ""
-
 msgid "Plain ~s~ymbols"
 msgstr ""
 
@@ -2687,9 +2596,6 @@ msgid "Pre-processed end"
 msgstr ""
 
 msgid "Prefix"
-msgstr ""
-
-msgid "Press Esc to stop"
 msgstr ""
 
 msgid "Preview shows the template as Div translates it."
@@ -2875,9 +2781,6 @@ msgid ""
 "on a part of {name}"
 msgstr ""
 
-msgid "Renamed, its content unchanged"
-msgstr ""
-
 msgid "Render"
 msgstr ""
 
@@ -2897,14 +2800,8 @@ msgstr ""
 msgid "Rendering"
 msgstr ""
 
-msgid "Replace"
-msgstr ""
-
 #, python-brace-format
 msgid "Replace the scenario {name} in {path}?"
-msgstr ""
-
-msgid "Replace this occurrence?"
 msgstr ""
 
 msgid "Replacements"
@@ -3820,12 +3717,6 @@ msgstr ""
 msgid "The result was cut: over {size} bytes"
 msgstr ""
 
-msgid "The same amber phosphor on a black screen."
-msgstr ""
-
-msgid "The same green phosphor on a black screen."
-msgstr ""
-
 #, python-brace-format
 msgid "The scenario is for {name}: its function stays"
 msgstr ""
@@ -3937,14 +3828,7 @@ msgid "This terminal cannot be handed over: {exc}"
 msgstr ""
 
 #, python-brace-format
-msgid "This terminal gets {shown} now."
-msgstr ""
-
-#, python-brace-format
 msgid "Throw away the changes to {file}? They cannot be brought back."
-msgstr ""
-
-msgid "Time"
 msgstr ""
 
 msgid "Time limit"
@@ -4003,21 +3887,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Trusted: {answer}"
-msgstr ""
-
-msgid "Turbo C 2.01's: as Turbo Pascal, white-on-black menu hotkeys."
-msgstr ""
-
-msgid "Turbo Vision's colours: gray menus, blue windows, yellow text."
-msgstr ""
-
-msgid "Turbo Vision's layout in Windows Terminal's Campbell colours."
-msgstr ""
-
-msgid "Turbo ~C~"
-msgstr ""
-
-msgid "Turbo ~P~ascal"
 msgstr ""
 
 msgid "Two changes overlap: edit it in the code (Ctrl+T)"
@@ -4689,24 +4558,13 @@ msgstr ""
 msgid "functions"
 msgstr ""
 
-msgid "git blame failed"
-msgstr ""
-
 msgid "git commit failed"
-msgstr ""
-
-#, python-brace-format
-msgid "git could not start: {exc}"
 msgstr ""
 
 msgid "git merge failed"
 msgstr ""
 
 msgid "git was not found: install it (https://git-scm.com) and start divide again"
-msgstr ""
-
-#, python-brace-format
-msgid "git {command} failed"
 msgstr ""
 
 msgid "goes on from there, does not return"
@@ -5293,9 +5151,6 @@ msgstr ""
 msgid "tripwire on"
 msgstr ""
 
-msgid "true colour"
-msgstr ""
-
 msgid "true, the Step would run its activity, call or jump"
 msgstr ""
 
@@ -5303,9 +5158,6 @@ msgid "true: the Step goes on"
 msgstr ""
 
 msgid "txt block"
-msgstr ""
-
-msgid "type to filter"
 msgstr ""
 
 msgid "typed"
@@ -6236,10 +6088,6 @@ msgid "{value} is not a file."
 msgstr ""
 
 #, python-brace-format
-msgid "{verdict}: press any key"
-msgstr ""
-
-#, python-brace-format
 msgid "{what} is not JSON: {why}"
 msgstr ""
 
@@ -6279,12 +6127,6 @@ msgstr ""
 msgid "{where}: {count} tags"
 msgstr ""
 
-msgid "~1~6 colours (ANSI)"
-msgstr ""
-
-msgid "~2~56 colours"
-msgstr ""
-
 msgid "~Alt+F3~ Close"
 msgstr ""
 
@@ -6312,9 +6154,6 @@ msgstr ""
 msgid "~A~ddress (host:port)"
 msgstr ""
 
-msgid "~A~ll"
-msgstr ""
-
 msgid "~A~llow in this project"
 msgstr ""
 
@@ -6333,16 +6172,10 @@ msgstr ""
 msgid "~A~utomatic (the system's)"
 msgstr ""
 
-msgid "~A~utomatic (what the terminal says)"
-msgstr ""
-
 msgid "~A~utomatic: the first one found"
 msgstr ""
 
 msgid "~B~ack"
-msgstr ""
-
-msgid "~B~ackward"
 msgstr ""
 
 msgid "~B~ase: Div's default dialect"
@@ -6512,9 +6345,6 @@ msgstr ""
 msgid "~E~ngine (autoload.php or div.php)"
 msgstr ""
 
-msgid "~E~ntire scope"
-msgstr ""
-
 msgid "~E~rror reporting (E_ALL, E_NOTICE...)"
 msgstr ""
 
@@ -6557,9 +6387,6 @@ msgstr ""
 msgid "~F~ile type marks"
 msgstr ""
 
-msgid "~F~iles"
-msgstr ""
-
 msgid "~F~iles (*.tpl;*.php)"
 msgstr ""
 
@@ -6573,15 +6400,6 @@ msgid "~F~irst Step id"
 msgstr ""
 
 msgid "~F~low structure"
-msgstr ""
-
-msgid "~F~olders"
-msgstr ""
-
-msgid "~F~ree Pascal"
-msgstr ""
-
-msgid "~F~rom cursor"
 msgstr ""
 
 msgid "~F~rom dialect"
@@ -6690,9 +6508,6 @@ msgstr ""
 msgid "~M~essages"
 msgstr ""
 
-msgid "~M~odern dark"
-msgstr ""
-
 #, python-brace-format
 msgid "~M~odifiers: {\"prefix:\": \"php_function\"}"
 msgstr ""
@@ -6710,9 +6525,6 @@ msgid "~M~ove to..."
 msgstr ""
 
 msgid "~N~ame"
-msgstr ""
-
-msgid "~N~ame (. is the folder below)"
 msgstr ""
 
 msgid "~N~ame (.div/function-simulations/, for the team in Git)"
@@ -6741,9 +6553,6 @@ msgid "~N~ew branch..."
 msgstr ""
 
 msgid "~N~ew pull request..."
-msgstr ""
-
-msgid "~N~ew text"
 msgstr ""
 
 msgid "~N~ew..."
@@ -6841,9 +6650,6 @@ msgid "~P~roject (an application)"
 msgstr ""
 
 msgid "~P~roject's setup"
-msgstr ""
-
-msgid "~P~rompt on replace"
 msgstr ""
 
 msgid "~P~ull"
@@ -6984,9 +6790,6 @@ msgstr ""
 msgid "~T~ext to find"
 msgstr ""
 
-msgid "~T~heme"
-msgstr ""
-
 msgid "~T~ile"
 msgstr ""
 
@@ -7015,9 +6818,6 @@ msgid "~T~ranslate a template..."
 msgstr ""
 
 msgid "~T~rue"
-msgstr ""
-
-msgid "~T~rue colour (24-bit)"
 msgstr ""
 
 msgid "~T~rust and refresh"

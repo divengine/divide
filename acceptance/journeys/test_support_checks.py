@@ -1,6 +1,6 @@
-"""The acceptance tests' own checks, checked: each must fail when what it guards is broken.
+"""The acceptance tests' own checks, checked: each must fail when what it guards is broken. The process check
+itself is TurboFrame's (and tested there); here it is checked as divide's suite uses it, with its prefix.
 
-- The process check finds a process of the test that outlives it, and only that test's.
 - The independent check of examples/generator's artifacts reports each kind of defect.
 - A scenario's checkpoints are kept when it passes, and join its evidence when it fails.
 """
@@ -14,21 +14,7 @@ import psutil
 
 import pytest
 
-from support import generated, processes
-from support.isolation import sandbox
-
-
-def test_the_process_check_finds_a_survivor_and_only_this_tests(tmp_path):
-    box, other = sandbox(tmp_path / "a"), sandbox(tmp_path / "b")
-    survivor = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], env=box.env(),
-                                start_new_session=True)
-    try:
-        assert [p.pid for p in processes.wait_none_left(box.run_id, timeout=2)] == [survivor.pid]
-        assert processes.wait_none_left(other.run_id, timeout=0.2) == []
-    finally:
-        survivor.kill()
-        survivor.wait()
-    assert processes.wait_none_left(box.run_id, timeout=5) == []
+from support import generated
 
 
 @pytest.fixture
@@ -98,7 +84,7 @@ def test_a_process_left_by_a_passing_scenario_fails_it_and_its_evidence_is_kept(
     artifacts = tmp_path / "artifacts"
     env = dict(os.environ, DIVIDE_ACCEPTANCE_ARTIFACTS=str(artifacts))
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(suite),
-                          "-c", os.devnull, str(suite / "test_leak.py")],
+                          "-c", os.devnull, "-o", "turboframe_acceptance_prefix=DIVIDE", str(suite / "test_leak.py")],
                          capture_output=True, text=True, timeout=120, env=env, cwd=suite)
     assert run.returncode != 0, run.stdout
     assert "1 passed, 1 error" in run.stdout, run.stdout[-2000:]
@@ -141,7 +127,7 @@ def test_checkpoints_are_kept_for_a_passing_scenario_and_join_a_failures_evidenc
     artifacts, checkpoints = tmp_path / "artifacts", tmp_path / "checkpoints"
     env = dict(os.environ, DIVIDE_ACCEPTANCE_ARTIFACTS=str(artifacts), DIVIDE_ACCEPTANCE_CHECKPOINTS=str(checkpoints))
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--rootdir", str(suite),
-                          "-c", os.devnull, "-o", "asyncio_mode=auto", str(suite / "test_checkpoints.py")],
+                          "-c", os.devnull, "-o", "turboframe_acceptance_prefix=DIVIDE", "-o", "asyncio_mode=auto", str(suite / "test_checkpoints.py")],
                          capture_output=True, text=True, timeout=180, env=env, cwd=suite)
     assert "1 failed, 1 passed" in run.stdout, run.stdout[-2000:]
     passed = next(checkpoints.glob("*test_passes*"))

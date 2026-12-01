@@ -9,12 +9,13 @@ before its 60 s; the progress box says it was stopped; divide exits with 0; no p
 """
 import json
 
-from support import processes
-from support import terminal as term
+import turboframe.testing.terminal as tf
+
+from support.terminal import divide_command
 
 
-def provider_php(run_id: str) -> list:
-    return [p for p in processes.marked(run_id) if "slow.php" in " ".join(p.cmdline())]
+def provider_php(box) -> list:
+    return [p for p in tf.marked(box.mark, box.run_id) if "slow.php" in " ".join(p.cmdline())]
 
 
 async def test_esc_stops_a_slow_provider(php, box, evidence, checkpoint, no_process_left, terminal):
@@ -25,33 +26,33 @@ async def test_esc_stops_a_slow_provider(php, box, evidence, checkpoint, no_proc
     (box.root / "tools" / "slow.php").write_text("<?php sleep(60); echo '{\"name\": \"late\"}';\n", encoding="utf-8")
     (box.root / ".div" / "data-files.json").write_text(json.dumps({"templates": {"templates/page.tpl": {
         "provider": {"php": "tools/slow.php", "timeout_seconds": 60}}}}), encoding="utf-8")
-    await term.start(terminal, box, str(box.root), "templates/page.tpl")
+    await tf.start(terminal, divide_command(), box, str(box.root), "templates/page.tpl")
     await terminal.get_by_text("Alt+X Exit").expect()
 
-    await term.alt(terminal, "r")
+    await tf.alt(terminal, "r")
     await terminal.get_by_text("Refresh template data").expect()
     await terminal.press("h")
     await terminal.get_by_text("It is not a sandbox").expect()
     await terminal.press("t")                               # Trust and refresh
     await terminal.get_by_text("Refreshing template data").expect()
     for _ in range(100):                                    # PHP has started: the condition, bounded
-        if provider_php(box.run_id):
+        if provider_php(box):
             break
         await terminal.get_by_text("Refreshing template data").expect()
-    assert provider_php(box.run_id), "the provider's PHP never started"
+    assert provider_php(box), "the provider's PHP never started"
     await checkpoint.terminal(terminal, "refreshing", "The slow provider runs under the progress box")
     await terminal.press("Escape")
     await terminal.get_by_text("Stopped").expect()
     for _ in range(100):
-        if not provider_php(box.run_id):
+        if not provider_php(box):
             break
         await terminal.get_by_text("Stopped").expect()
-    assert not provider_php(box.run_id), "the provider's PHP outlived Esc"
+    assert not provider_php(box), "the provider's PHP outlived Esc"
     await checkpoint.terminal(terminal, "stopped", "Esc stopped it: the box says Stopped, and its PHP is gone")
 
     await terminal.press("Escape")                          # close the progress box
-    await term.alt(terminal, "x")
+    await tf.alt(terminal, "x")
     await terminal.wait_exit(timeout=15_000)
-    assert await term.exit_code(terminal) == 0
-    left = processes.left_behind(box.run_id, evidence, timeout=10)
-    assert left == [], "left behind:\n" + processes.describe(left)
+    assert await tf.exit_code(terminal) == 0
+    left = tf.left_behind(box.mark, box.run_id, evidence, timeout=10)
+    assert left == [], "left behind:\n" + tf.describe(left)

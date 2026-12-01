@@ -6,7 +6,13 @@ import json
 
 import pytest
 
+
 from turboframe.ui import progress  # run_with_progress reads its auto-close times there
+
+
+def pytest_addoption(parser):
+    # pyproject.toml's turboframe_acceptance_prefix is for acceptance/ (TurboFrame's plugin): known here too
+    parser.addini("turboframe_acceptance_prefix", "the acceptance tests' variables' prefix (acceptance/)", default="DIVIDE")
 
 
 @pytest.fixture(autouse=True)

@@ -12,7 +12,9 @@ import json
 
 from divide.app import Divide
 
-from support import processes, providers
+import turboframe.testing.terminal as tf
+
+from support import providers
 from support.pilot import screen, until, until_on_screen
 
 SIZE = (140, 40)
@@ -53,7 +55,7 @@ async def test_failures_keep_the_last_valid_data(generator_project, box, monkeyp
                 checkpoint.pilot(app, "failure-" + ("exit" if "exit" in why else "json" if "JSON" in why else "timeout"),
                                  f"Messages says why ({why}) and that the last valid data is kept")
                 assert providers.snapshot(root)["data"] == good
-                await until(pilot, lambda: not [p for p in processes.marked(box.run_id) if "php" in " ".join(p.cmdline())],
+                await until(pilot, lambda: not [p for p in tf.marked(box.mark, box.run_id) if "php" in " ".join(p.cmdline())],
                             "the provider's PHP to be gone")
             (evidence / "snapshot.json").write_text(json.dumps(providers.snapshot(root)["failure"], indent=1), encoding="utf-8")
         except BaseException:
