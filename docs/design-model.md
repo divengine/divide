@@ -96,7 +96,7 @@ classDiagram
 | `WelcomeWindow` | welcome | What divide shows with nothing to open: Start, the recent folders, the recent files, in a filtered tree; centred and as tall as its rows. Del forgets a recent entry. |
 | `GitChangesWindow`, `GitHistoryWindow`, `GitBranchesWindow` | git | Git > Changes, History and Branches: a `GitTree` of `Row`s beside the focused item (its diff, its details). |
 | `GitLogWindow`, `BlameWindow`, `CommitDialog` | git | git's output, Blame, the commit message. |
-| `DiffView`, `DiffWindow` | diffview, git | A diff as a code review shows it, unified or side by side, each side coloured by the editor's lexers. |
+| `DiffView`, `DiffWindow` | `turboframe.ui.diffview`, git | A diff as a code review shows it, unified or side by side, each side coloured by the editor's lexers. |
 | `ForgeWindow`, `NewItemDialog` | forge | Pull requests and issues; a new one. |
 | `ComposerWindow`, `ComposerLogWindow`, `AddPackageDialog`, `NewComposerDialog` | composer | Tools > Composer packages, Composer's output, the assistants. |
 | `DivSetupWindow`, `SetupSectionDialog` | divsetup | Options > Div setup over a setup file's buffer, as the dialector over a dialect. |

@@ -41,14 +41,26 @@ from textual_vision.constants import Command, OptionFlag
 from textual_vision.group import TVViewMixin
 from textual_vision.label import Label
 
-from divide import themes
+from divide import config, themes
 from divide.editor.theme import OUTPUT
 from divide.run import git
 from divide.ui.dialogs import _Dialog, confirm, information, InputDialog
-from divide.ui.diffview import DiffView
+from turboframe.ui.diffview import DiffView, highlight_spans
 from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import OUTPUT_CSS, EditorView, HRule, IndicatorFrame, VRule, _TVWindow
+
+
+
+def _syntax(path: str, text: str) -> list:
+    """divide's editor colours for ``text`` as a file at ``path`` (none for a file it does not colour)."""
+    editor = EditorView(text, path=Path(path), read_only=True)
+    return highlight_spans(editor, text) if editor.lang else []
+
+
+# TurboFrame's diff viewer, set up once for divide: the side-by-side choice in its config, its editor's colours
+DiffView.store = config
+DiffView.syntax = _syntax
 
 LOG_LINES = 2000
 REFRESH = 5.0  # seconds between two looks at the repository (the project window's border)

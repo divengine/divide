@@ -68,8 +68,8 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_selection.py` | a selected block drawn over the syntax colours |
 | `test_reveal.py` | a jump centres its line and scrolls sideways only as needed; the project window's bar on the revealed file |
 | `test_members.py`, `test_members_reload_overlap.py` | the project window unfolds a file into its members; a folder read again while Ctrl+R is still reloading it keeps what the reload unfolds, and a folder that really changed is still reloaded (#16), synchronised on events, with no fixed waits |
-| `test_git.py`, `test_git_ui.py` | `run.git` (git's output parsed, its commands on real repositories) and the Git menu's windows: stage, commit, branches, merge, stash, discard, history, blame, pull and push |
-| `test_diffview.py` | diffs unified and side by side, line numbers, the words that changed |
+| `test_git.py`, `test_git_ui.py` | a cancelled or timed-out git ends its process group (the git service itself, `turboframe.git`, is tested in TurboFrame) and the Git menu's windows: stage, commit, branches, merge, stash, discard, history, blame, pull and push |
+| `test_diffview.py` | TurboFrame's diff viewer with divide's editor colours (the viewer itself is tested in TurboFrame) |
 | `test_forge.py`, `test_forge_ui.py` | GitHub and Gitea through fake `gh` and `tea`; the pull requests and issues window |
 | `test_composer.py` | Tools > Composer packages and its assistants |
 | `test_setup.py`, `test_divsetup.py` | the Div setup (layers, problems, trust, what the bridge gets) and Options > Div setup |
