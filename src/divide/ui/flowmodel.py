@@ -907,7 +907,7 @@ class FlowModelMixin:
             key = (("step", here.block, here.id) if isinstance(here, fm.Step)
                    else ("block", here.id) if isinstance(here, fm.Block) else None)
         if win is None:
-            win = cls(source, number=self._free_number())  # type: ignore[attr-defined]
+            win = cls(source, number=self.free_number())  # type: ignore[attr-defined]
             for attr in ("offset", "width", "height"):
                 setattr(win.styles, attr, getattr(source.styles, attr))
             self.insert_window(win)  # type: ignore[attr-defined]

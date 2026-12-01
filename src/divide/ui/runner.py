@@ -266,7 +266,7 @@ class RunMixin:
         output_win = self.output_window()
         first = output_win is None
         if output_win is None:
-            output_win = OutputWindow(number=self._free_number())
+            output_win = OutputWindow(number=self.free_number())
             self.insert_window(output_win)
         output_win.show(script, text, summary)
         messages_win = self.messages_window()
@@ -459,7 +459,7 @@ class RunMixin:
         if win is None:
             if not create or not session.output:
                 return
-            win = OutputWindow(number=self._free_number())
+            win = OutputWindow(number=self.free_number())
             self.insert_window(win)
             self._render_layout(session.script, win, None)
             if (source := self.window_for(session.script)) is not None:
@@ -582,7 +582,7 @@ class RunMixin:
     def show_watches(self) -> None:
         window = self.watches_window()
         if window is None:
-            window = WatchesWindow(number=self._free_number())
+            window = WatchesWindow(number=self.free_number())
             self._bottom_window(window, side="left")
             self.run_worker(self.refresh_debug_windows(), group="debug-view")
         self.raise_window(window)
@@ -590,7 +590,7 @@ class RunMixin:
     def show_call_stack(self) -> None:
         window = self.stack_window()
         if window is None:
-            window = CallStackWindow(number=self._free_number())
+            window = CallStackWindow(number=self.free_number())
             self._bottom_window(window, side="right")
             self.run_worker(self.refresh_debug_windows(), group="debug-view")
         self.raise_window(window)

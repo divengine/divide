@@ -1111,7 +1111,7 @@ class GitMixin:
         view = next((w for w in self.windows() if type(w) is kind  # type: ignore[attr-defined]
                      and all(getattr(w, k, None) == v for k, v in kwargs.items())), None)
         if view is None:
-            view = kind(root, number=self._free_number(), **kwargs)  # type: ignore[attr-defined,call-arg]
+            view = kind(root, number=self.free_number(), **kwargs)  # type: ignore[attr-defined,call-arg]
             self._insert(view)  # type: ignore[attr-defined]
         else:
             self.raise_window(view)  # type: ignore[attr-defined]
@@ -1194,7 +1194,7 @@ class GitMixin:
             old.view.move_cursor((min(line, max(0, len(rows) - 1)), 0))
             self.raise_window(old)  # type: ignore[attr-defined]
             return
-        self._insert(BlameWindow(path, rows, line, number=self._free_number()))  # type: ignore[attr-defined]
+        self._insert(BlameWindow(path, rows, line, number=self.free_number()))  # type: ignore[attr-defined]
 
     def git_blame_commit(self, win: BlameWindow) -> None:
         r = win.line_under_cursor()
@@ -1239,7 +1239,7 @@ class GitMixin:
             old.view.show(text)
             self.raise_window(old)  # type: ignore[attr-defined]
             return
-        self._insert(DiffWindow(title, text, number=self._free_number()))  # type: ignore[attr-defined]
+        self._insert(DiffWindow(title, text, number=self.free_number()))  # type: ignore[attr-defined]
 
     # ------------------------------------------------------------ actions
     def git_action(self, win: _GitWindow | None, action: str) -> None:
@@ -1535,7 +1535,7 @@ class GitMixin:
     def _show_git_log(self) -> GitLogWindow:
         log = self.git_log()
         if log is None:
-            log = GitLogWindow(number=self._free_number())  # type: ignore[attr-defined]
+            log = GitLogWindow(number=self.free_number())  # type: ignore[attr-defined]
             desktop = self.desktop  # type: ignore[attr-defined]
             height = desktop.size.height if desktop is not None and desktop.size.height else 24
             log.styles.offset = (0, max(0, height - 10))

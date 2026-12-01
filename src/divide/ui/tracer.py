@@ -194,7 +194,7 @@ class TraceMixin:
         self.last_template = template
         window = self.trace_window()
         if window is None:
-            window = TraceWindow(number=self._free_number())
+            window = TraceWindow(number=self.free_number())
             self._place(window)  # the whole desktop (beside the project window)
             self.insert_window(window)
         self.raise_window(window)

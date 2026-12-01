@@ -251,7 +251,7 @@ class OutlineMixin:
     def show_outline(self) -> None:
         window = self.outline_window()
         if window is None:
-            window = OutlineWindow(number=self._free_number())
+            window = OutlineWindow(number=self.free_number())
             self._right_window(window)
         window.load(self.active_editor() or self._outline_editor())
         self.raise_window(window)

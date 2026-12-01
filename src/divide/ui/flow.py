@@ -419,7 +419,7 @@ class FlowMixin:
         output = self.output_window()  # type: ignore[attr-defined]
         first = output is None
         if output is None:
-            output = OutputWindow(number=self._free_number())  # type: ignore[attr-defined]
+            output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
         output.show(run.flow, self.flow_report(run, project, save), summary)
         messages = self.messages_window()  # type: ignore[attr-defined]

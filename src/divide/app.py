@@ -11,7 +11,8 @@ from divide import i18n
 from divide.i18n import _, ngettext
 
 from turboframe.ui.compat import fix_alt_keys
-from turboframe.ui.desktop import SPINNER, DropMenuBar, HintStatusLine
+from turboframe.ui.app import DesktopApp
+from turboframe.ui.desktop import SPINNER, DropMenuBar, HintStatusLine  # noqa: F401  (re-exported: tests import them here)
 
 # Alt+letter opens a menu or goes to a dialog's control, in every language (Alt+F, Alt+B too), and
 # Alt+1..9 select a window: TurboFrame's terminal fix, applied when divide.app is imported, as before.
@@ -22,17 +23,14 @@ import os
 import re
 import json
 import shutil
-from contextlib import contextmanager
 from pathlib import Path
 
-from textual import constants as textual_constants
 from textual import events, on, work
 from textual.binding import Binding
-from textual_vision.app import Application
 from textual_vision.constants import Command
 from textual_vision.events import CommandMessage
-from textual_vision.menus import Menu, MenuBar, MenuItem, Separator, SubMenu
-from textual_vision.status_line import StatusDef, StatusItem, StatusLine
+from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
+from textual_vision.status_line import StatusDef, StatusItem
 from textual.widgets.text_area import Selection
 from textual.scrollbar import ScrollBar, ScrollBarRender
 
@@ -64,7 +62,6 @@ from divide.ui.dialogs import (
     replace_prompt,
     shown_path,
 )
-from turboframe.ui.shadow import ShadowScreen
 from divide import config, recent, themes
 from divide.ui.welcome import WelcomeWindow
 from divide.run.render import (
@@ -270,19 +267,11 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, Application):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
-    CSS = """
-    MenuBox .menubox--hotkey { color: $menu-hotkey; }
-    /* the item under the bar: the menus' own text, but on a monochrome theme dark on the bright bar */
-    MenuBar .menubar--item-active, MenuBox .menubox--item-active { color: $divide-menu-active; }
-    MenuBar .menubar--hotkey, MenuBox .menubox--hotkey, Button .button--hotkey, Button .button--hotkey-focused {
-        text-style: $divide-hotkey-style;  /* none, but underlined on a monochrome theme */
-    }
-    /* Turbo Vision's desktop: 0x71, the ░ pattern blue on light gray (textual-vision draws it on blue) */
-    Background { background: $divide-desktop; color: $divide-desktop-pattern; }
-    """
+    # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
+    # the processes' lifecycle; colors_store is config (divide.ui.colors.ColorsMixin)
     # Key handling lives in bindings; menu and status line entries only show the keys.
     BINDINGS = [
         Binding("f2,ctrl+s", "command('SAVE')", "Save", show=False),
@@ -330,21 +319,10 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         Binding("shift+f1", "command('HELP_INDEX')", "Help index", show=False, priority=True),
         Binding("ctrl+f1", "command('HELP_SEARCH')", "Topic search", show=False, priority=True),
         Binding("alt+f1", "command('HELP_BACK')", "Previous topic", show=False, priority=True),
-    ] + [Binding(f"alt+{n}", f"window({n})", show=False) for n in range(1, 10)]
+    ]  # Alt+1..9: DesktopApp's
 
     def __init__(self, root: Path | None, files: list[Path], *, palette: str | None = None, colors: str | None = None) -> None:
-        settings = config.load()
-        palette = palette or settings.get("palette")
-        palette = palette if palette in themes.THEMES else DEFAULT_PALETTE
-        depth = colors or settings.get("colors", "auto")
-        # Rich (and so Textual) sends the colours as deep as the terminal says it can, or as asked
-        textual_constants.COLOR_SYSTEM = themes.DEPTHS.get(depth, "auto")
-        themes.use(palette)
-        super().__init__(theme=DEFAULT_PALETTE)  # textual-vision knows only its own themes
-        themes.set_ansi16(self.console.color_system in ("standard", "windows"))
-        for p in themes.THEMES.values():
-            self.register_theme(p.textual_theme())  # textual-vision's, with divide's roles
-        self.theme = palette
+        super().__init__(palette=palette, colors=colors)  # DesktopApp: the palette and depth, or config's
         self._lsp_init()
         self._run_init()
         self._web_init()
@@ -375,16 +353,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self._include_gen: dict[int, int] = {}  # editor id -> latest resolution asked
 
     # --------------------------------------------------------------- shell
-    def watch_theme(self, name: str) -> None:
-        """Options > Colors: the CSS follows by itself; what the code paints is painted again."""
-        themes.use(name)
-        for screen in self.screen_stack:
-            for widget in screen.walk_children():
-                widget.refresh()
-
-    def get_default_screen(self) -> ShadowScreen:
-        return ShadowScreen(id="_default")
-
     def init_menu_bar(self) -> Menu:
         return Menu(
             items=[
@@ -549,23 +517,11 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         ]
         return [StatusDef(0, 0xFFFF, items)]
 
-    def compose(self):
-        for widget in super().compose():
-            if isinstance(widget, StatusLine) and not isinstance(widget, HintStatusLine):
-                widget = HintStatusLine(defs=self.init_status_line())
-                self._status_line = widget
-            elif isinstance(widget, MenuBar) and not isinstance(widget, DropMenuBar):
-                widget = DropMenuBar(menu=widget.menu)
-                self._menu_bar = widget
-            yield widget
-
     async def on_unmount(self) -> None:
         # however divide ends (Alt+X stops them politely first): nothing it started outlives it
         self.mcp_stop_now()
-        # and its loop can close: nothing new starts, and what is starting finishes starting (#30)
-        children.closing()
-        await children.settle()
-        children.kill_all()
+        # then DesktopApp's on_unmount: nothing new starts, what is starting finishes starting (#30), and
+        # whatever is still running is killed
 
     @property
     def root(self) -> Path:
@@ -596,16 +552,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.call_after_refresh(self.mcp_autostart)  # only when Options > MCP server says so
 
     # ----------------------------------------------------------- windows
-    def windows(self) -> list[Window]:
-        desktop = self.desktop
-        return list(desktop._z_order) if desktop else []
-
     def editor_windows(self) -> list[EditorWindow]:
         return [w for w in self.windows() if isinstance(w, EditorWindow)]
-
-    def active_window(self) -> Window | None:
-        current = self.desktop.current if self.desktop else None
-        return current if isinstance(current, Window) else None
 
     def active_editor(self) -> EditorWindow | None:
         win = self.active_window()
@@ -613,10 +561,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def project_window(self) -> ProjectWindow | None:
         return next((w for w in self.windows() if isinstance(w, ProjectWindow)), None)
-
-    def _free_number(self) -> int:
-        used = {w.number for w in self.windows()}
-        return next((n for n in range(1, 10) if n not in used), 0)
 
     def _place(self, window: Window) -> None:
         """New windows fill the desktop, beside the project window if it is open."""
@@ -665,7 +609,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if path.is_file():
             recent.add("files", path)
         setup = self.apply_div_setup()
-        win = EditorWindow(path, text, roots=self.template_roots(), number=self._free_number())
+        win = EditorWindow(path, text, roots=self.template_roots(), number=self.free_number())
         win.editor.set_base_dialect(setup.dialect)
         self._relabel(win)
         self._close_welcome()
@@ -676,7 +620,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         return win
 
     def new_file(self, text: str = "", *, plain: bool = False) -> EditorWindow:
-        win = EditorWindow(None, text, roots=self.template_roots(), untitled=self._untitled, number=self._free_number())
+        win = EditorWindow(None, text, roots=self.template_roots(), untitled=self._untitled, number=self.free_number())
         win.editor.set_base_dialect(self.div_setup().dialect)
         win.saved_text = ""  # generated text counts as unsaved
         if plain:
@@ -775,7 +719,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     def show_welcome(self) -> None:
         win = self.welcome_window()
         if win is None:
-            win = WelcomeWindow(number=self._free_number())
+            win = WelcomeWindow(number=self.free_number())
             size = self.desktop.size if self.desktop is not None else None
             win.place(size.width or 80, size.height or 24) if size is not None else self._place(win)
             self.insert_window(win)
@@ -871,9 +815,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return await self.save(win)
         return choice == Command.NO
 
-    async def run_dialog(self, dialog) -> Command:
-        return await self.push_screen_wait(DialogScreen(dialog))
-
     @work(exclusive=True, group="close")
     async def close_window(self, window: Window) -> None:
         if isinstance(window, EditorWindow) and not await self.confirm_close(window):
@@ -908,12 +849,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def action_project(self) -> None:
         self.toggle_project()
-
-    def action_window(self, number: int) -> None:
-        for win in self.windows():
-            if win.number == number:
-                self.raise_window(win)
-                return
 
     def on_command_message(self, message: CommandMessage) -> None:
         message.stop()
@@ -973,9 +908,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case Command.ZOOM if win:
                 win.toggle_zoom()
             case Command.NEXT:
-                self._cycle(forward=True)
+                self.cycle_windows(forward=True)
             case Command.PREV:
-                self._cycle(forward=False)
+                self.cycle_windows(forward=False)
             case Command.TILE if self.desktop:
                 self.desktop.tile()
             case Command.CASCADE if self.desktop:
@@ -1329,7 +1264,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         view = next((w for w in self.setup_windows() if w.source is source), None)
         if view is None:
-            view = DivSetupWindow(source, self.root, user=user, number=self._free_number())
+            view = DivSetupWindow(source, self.root, user=user, number=self.free_number())
             for attr in ("offset", "width", "height"):
                 setattr(view.styles, attr, getattr(source.styles, attr))
             self.insert_window(view)
@@ -1705,7 +1640,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         output = self.output_window()
         first = output is None
         if output is None:
-            output = OutputWindow(number=self._free_number())
+            output = OutputWindow(number=self.free_number())
             self.insert_window(output)
         output.show(template, result.output, summary)
         self.render_messages = result.messages
@@ -1856,7 +1791,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def _open_messages_window(self, *, layout: bool = True, window: LocationsWindow | None = None) -> LocationsWindow:
         """The Messages window (or ``window``, another list of places) along the bottom."""
-        window = window if window is not None else MessagesWindow(number=self._free_number())
+        window = window if window is not None else MessagesWindow(number=self.free_number())
         if layout and self.desktop is not None:
             project = self.project_window()
             left = ProjectWindow.WIDTH if project is not None and not project.zoomed else 0
@@ -2025,7 +1960,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             if win.view.name_ != manual.qualify(target) or "#" in target:
                 win.open(target)
             return
-        win = HelpWindow(target, number=self._free_number())
+        win = HelpWindow(target, number=self.free_number())
         width = self.desktop.size.width or 80
         height = self.desktop.size.height or 24
         win.styles.width = min(width, 80)
@@ -2146,7 +2081,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         view = next((d for d in self.dialector_windows() if d.source is source), None)
         if view is None:
-            view = DialectorWindow(source, number=self._free_number())
+            view = DialectorWindow(source, number=self.free_number())
             for attr in ("offset", "width", "height"):
                 setattr(view.styles, attr, getattr(source.styles, attr))
             self.insert_window(view)
@@ -2484,7 +2419,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     setattr(source.styles, attr, getattr(template_window.styles, attr))
         tree = next((t for t in self.tree_windows() if t.source is source), None)
         if tree is None:
-            tree = JsonTreeWindow(source, number=self._free_number())
+            tree = JsonTreeWindow(source, number=self.free_number())
             # Same place as the code window: Ctrl+T flips between the two views.
             for attr in ("offset", "width", "height"):
                 setattr(tree.styles, attr, getattr(source.styles, attr))
@@ -2499,19 +2434,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if await self.run_dialog(dialog) == Command.OK and dialog.chosen:
             config.set_value("div_engine", str(dialog.chosen))
             self.notify(_('Div engine: {chosen}').format(chosen=dialog.chosen), timeout=3)
-
-    def _cycle(self, *, forward: bool) -> None:
-        """F6 brings the bottom window up; Shift+F6 sends the top one down."""
-        desktop = self.desktop
-        if desktop is None or len(desktop._z_order) < 2:
-            return
-        if forward:
-            desktop.raise_window(desktop._z_order[0])
-        else:
-            top = desktop._z_order.pop()
-            desktop._z_order.insert(0, top)
-            desktop._rebuild_layers()
-            desktop.raise_window(desktop._z_order[-1])
 
     # ------------------------------------------------------------ events
     @on(ProjectTree.FileSelected)
@@ -2573,17 +2495,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         project = self.project_window()
         if project is not None:
             project.project_tree.set_icons(mode)
-
-    @contextmanager
-    def busy(self, label: str):
-        """A spinner and ``label`` in the status line while the block runs."""
-        status = self.status_line
-        token = status.start_busy(label) if isinstance(status, HintStatusLine) else None
-        try:
-            yield
-        finally:
-            if token is not None and isinstance(status, HintStatusLine):
-                status.stop_busy(token)
 
     def update_status(self) -> None:
         status = self.status_line

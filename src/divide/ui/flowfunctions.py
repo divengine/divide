@@ -658,7 +658,7 @@ class FlowFunctionsMixin:
         """Run > Flow functions: the window of the Flow's Functions (raised and read again if it is open)."""
         win = next((w for w in self.functions_windows() if w.source is source), None)
         if win is None:
-            win = FunctionsWindow(source, number=self._free_number())  # type: ignore[attr-defined]
+            win = FunctionsWindow(source, number=self.free_number())  # type: ignore[attr-defined]
             self._insert(win)  # type: ignore[attr-defined]
         else:
             self.raise_window(win)  # type: ignore[attr-defined]

@@ -698,7 +698,7 @@ class ComposerMixin:
         """Tools > Composer packages: the window (raised if it is open)."""
         view = next(iter(self.composer_windows()), None)
         if view is None:
-            view = ComposerWindow(self.root, number=self._free_number())  # type: ignore[attr-defined]
+            view = ComposerWindow(self.root, number=self.free_number())  # type: ignore[attr-defined]
             self._insert(view)  # type: ignore[attr-defined]
         else:
             self.raise_window(view)  # type: ignore[attr-defined]
@@ -806,7 +806,7 @@ class ComposerMixin:
     def _show_composer_log(self) -> ComposerLogWindow:
         log = self.composer_log()
         if log is None:
-            log = ComposerLogWindow(number=self._free_number())  # type: ignore[attr-defined]
+            log = ComposerLogWindow(number=self.free_number())  # type: ignore[attr-defined]
             desktop = self.desktop  # type: ignore[attr-defined]
             height = desktop.size.height if desktop is not None and desktop.size.height else 24
             log.styles.offset = (0, max(0, height - 10))

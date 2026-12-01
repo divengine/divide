@@ -1001,7 +1001,7 @@ class FunctionSimulationMixin:
 
     def open_function_playback(self, project: Path, trace: ftr.FunctionTrace, scenario: dict, *,
                                folder: Path | None = None, traced: bool = True) -> FunctionPlaybackWindow:
-        win = FunctionPlaybackWindow(project, trace, scenario, folder=folder, traced=traced, number=self._free_number())  # type: ignore[attr-defined]
+        win = FunctionPlaybackWindow(project, trace, scenario, folder=folder, traced=traced, number=self.free_number())  # type: ignore[attr-defined]
         self._insert(win)  # type: ignore[attr-defined]
         word = STATUS_WORDS.get(trace.status, trace.status)
         self.notify(_('Mock Simulation of {name}: {state}').format(name=win.qualified, state=word),  # type: ignore[attr-defined]
@@ -1013,7 +1013,7 @@ class FunctionSimulationMixin:
         from divide.ui.windows import OutputWindow
         output = self.output_window()  # type: ignore[attr-defined]
         if output is None:
-            output = OutputWindow(number=self._free_number())  # type: ignore[attr-defined]
+            output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
         output.show(win.file or win.project, win.context_text(),
                     _('MOCK SIMULATION · context · event {n}').format(n=win.playback.cursor + 1))

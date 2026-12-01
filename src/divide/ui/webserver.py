@@ -310,7 +310,7 @@ class WebMixin:
             return
         window = self.server_log_window()
         if window is None:
-            window = ServerLogWindow(number=self._free_number())
+            window = ServerLogWindow(number=self.free_number())
             self._bottom_window(window, side="full")
         window.show(self.web)
         self.raise_window(window)

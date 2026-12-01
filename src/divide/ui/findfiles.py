@@ -213,7 +213,7 @@ class FindInFilesMixin:
             hits, in_files = await asyncio.to_thread(search, root, files, pattern, edited=edited)
         window = self.find_results_window()
         if window is None:
-            window = self._open_messages_window(window=FindResultsWindow(number=self._free_number()))
+            window = self._open_messages_window(window=FindResultsWindow(number=self.free_number()))
         window.show(result_items(root, dialog.search_text, dialog.mask, hits, in_files))
         window.list.focus_original(1 if hits else 0)
         self.raise_window(window)

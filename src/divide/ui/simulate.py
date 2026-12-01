@@ -794,7 +794,7 @@ class SimulationMixin:
     def open_simulation(self, source: EditorWindow, session: sim.Session) -> SimulationWindow:
         """The Simulation window of a recorded session: its traces replayed, nothing run."""
         self.last_simulation = session
-        win = SimulationWindow(source, session, number=self._free_number())  # type: ignore[attr-defined]
+        win = SimulationWindow(source, session, number=self.free_number())  # type: ignore[attr-defined]
         for attr in ("offset", "width", "height"):
             setattr(win.styles, attr, getattr(source.styles, attr))
         self.insert_window(win)  # type: ignore[attr-defined]
@@ -871,7 +871,7 @@ class SimulationMixin:
         from divide.ui.windows import OutputWindow
         output = self.output_window()  # type: ignore[attr-defined]
         if output is None:
-            output = OutputWindow(number=self._free_number())  # type: ignore[attr-defined]
+            output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
         output.show(win.session.flow, win.context_text(), _('simulated context · event {n}').format(n=win.playback.cursor + 1))
         self.raise_window(output)  # type: ignore[attr-defined]

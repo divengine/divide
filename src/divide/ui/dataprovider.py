@@ -207,7 +207,7 @@ class DataProviderMixin:
         previous = self.active_window()  # type: ignore[attr-defined]
         output = self.output_window()  # type: ignore[attr-defined]
         if output is None:
-            output = OutputWindow(number=self._free_number())  # type: ignore[attr-defined]
+            output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
         output.show(root / found.php if root is not None else template, text, summary)
         if done.ok:  # what it said on standard error, behind the template
