@@ -291,6 +291,7 @@ async def test_build_a_flow_from_scratch_connect_validate_and_run(project):
     from divide.ui.flow import FlowDialog, save_flow_settings
     from divide.ui.flowboard import BlockDialog
     from divide.ui.flowmodel import StepDialog
+    from divide.ui.progress import ProgressScreen
 
     flow = project / "flows/new.yml"
     flow.write_text("# made in the Designer\nid: made\nblocks:\n")
@@ -378,10 +379,16 @@ async def test_build_a_flow_from_scratch_connect_validate_and_run(project):
                    "the Flow did not run")
         report = app.output_window().view.text
         assert '"greet": "Hello Ana"' in report and '"total": 6' in report and '"retried": true' in report
+        # The report is written while the run's progress box is still up (it closes on a timer): a key then
+        # would close the box instead of reaching the board, and raising a window under a modal screen does
+        # not move the focus (#47). Wait for the box to be gone, then for the board to have the focus.
+        await wait(pilot, lambda: not any(isinstance(s, ProgressScreen) for s in app.screen_stack),
+                   "the run's progress box did not close")
 
         # moving a Block to the front changes the entry: asked
         app.raise_window(window)
         window.select(("block", "check"))
+        await wait(pilot, lambda: app.focused is window.board_view, "the board did not get the focus")
         before = app_state(app, "before-ctrl-left")  # where Ctrl+Left goes (#47)
         await pilot.press("ctrl+left")
         await wait(pilot, lambda: dialog_of(app, MessageBox), f"the entry change was not asked\nbefore Ctrl+Left:\n{before}")
