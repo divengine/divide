@@ -1,0 +1,84 @@
+name: Diagnose flowboard on Windows (temporary, #47)
+
+# Temporary, for #73: test_flowboard's "the entry change was not asked" failed twice on Windows with
+# DesktopApp. This runs that one test 15 times on Windows, on the baseline before DesktopApp (705453d) and
+# on this pull request's code, both with the instrumented test (the state before Ctrl+Left and at the
+# failure, with screenshots), and uploads the evidence. A failed run fails its job. Removed before merging.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/diagnose-flowboard.yml"
+      - "tests/test_flowboard.py"
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    name: flowboard x15 on Windows (${{ matrix.target }})
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [baseline-705453d, current]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The baseline's code, with this pull request's instrumented test
+        if: matrix.target == 'baseline-705453d'
+        shell: bash
+        run: |
+          cp tests/test_flowboard.py "$RUNNER_TEMP/test_flowboard.py"
+          git checkout --quiet 705453d2bf4dceed35bb7ccd3987052057042675
+          cp "$RUNNER_TEMP/test_flowboard.py" tests/test_flowboard.py
+          git log -1 --format='%h %s' | cut -c1-100
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          tools: composer
+          coverage: xdebug
+
+      - name: Runner for the Flows example
+        run: composer install --no-interaction --no-progress --working-dir examples/runner
+
+      - name: divide
+        run: python -m pip install -e ".[dev]"
+
+      - name: The test, 15 times
+        shell: bash
+        env:
+          DIVIDE_TEST_EVIDENCE: ${{ runner.temp }}/evidence
+        run: |
+          failed=0
+          for i in $(seq 1 15); do
+            if python -m pytest -q -p no:cacheprovider -o faulthandler_timeout=300 \
+                "tests/test_flowboard.py::test_build_a_flow_from_scratch_connect_validate_and_run" > "out-$i.txt" 2>&1; then
+              echo "run $i: passed"
+              rm -f "$DIVIDE_TEST_EVIDENCE"/*before-ctrl-left* 2>/dev/null || true
+            else
+              echo "run $i: FAILED"; failed=$((failed+1))
+              mkdir -p "$DIVIDE_TEST_EVIDENCE/run-$i"
+              mv "$DIVIDE_TEST_EVIDENCE"/*.svg "$DIVIDE_TEST_EVIDENCE"/*.txt "$DIVIDE_TEST_EVIDENCE/run-$i/" 2>/dev/null || true
+              cp "out-$i.txt" "$DIVIDE_TEST_EVIDENCE/run-$i/pytest.txt"
+              grep -A12 "Failed:" "out-$i.txt" | head -40
+            fi
+          done
+          echo "${{ matrix.target }}: $failed of 15 failed" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$failed" -eq 0
+
+      - name: The evidence of the failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: flowboard-${{ matrix.target }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: ignore
