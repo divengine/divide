@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 
 from divide import config
-from divide.run import children
+from turboframe import process as children
 from divide.run import flowfunctions as ff
 from divide.run import flowmodel as fm
 from divide.run import funcsim as fs

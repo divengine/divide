@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 import test_funcsim as base  # the #21 fixtures (a module attribute: its tests are not collected here)
-from divide.run import children
+from turboframe import process as children
 from divide.run import funcsim as fs
 from divide.run import functrace as tr
 from divide.run import simulate as flow_sim

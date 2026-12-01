@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from divide.lang.div.diagnostics import Diagnostic
-from divide.run import children
+from turboframe import process as children
 
 ATTRS = ("module", "condition", "activity", "call", "jump", "context", "pause")  # editable, in this order
 STEP_KEYS = ("description",) + ATTRS  # Runner's STEP_KEYS

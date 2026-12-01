@@ -14,7 +14,7 @@ Design: ``docs/function-simulation.md``.
 - :func:`request_for`: the Function's file, found as Test Function finds it (the Flow's function
   root, ``.div/runner.json``, Module folders: :class:`divide.run.flowmodel.Functions`).
 - :func:`simulate`: the process (``funcsim.php`` beside this module), tracked by
-  :mod:`divide.run.children`, bounded (wall clock, ``memory_limit``, the Function's output) and
+  :mod:`turboframe.process`, bounded (wall clock, ``memory_limit``, the Function's output) and
   cancellable; an optional *tripwire* (:func:`tripwire_ini`), labelled as such, not a sandbox.
 - :func:`check`: the scenario's ``expect``, checked as Test Function checks its expectations.
 - Trust: a per-project opt-in in the user's own settings (never in the project), required before

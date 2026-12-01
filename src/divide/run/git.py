@@ -17,16 +17,14 @@ from __future__ import annotations
 
 from divide.i18n import _
 
-import asyncio
 import os
 import re
 import shutil
-import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from divide.run import children
+from turboframe import process as children
 
 MAX_DIFF_LINES = 20000  # a longer diff is cut there (the rest is not shown)
 SEP = "\x1f"  # between the fields git prints for us (str.splitlines() would cut at \x1e: see lines())
@@ -62,14 +60,7 @@ def find_root(path: Path) -> Path | None:
     return None
 
 
-@dataclass(frozen=True)
-class Result:
-    code: int
-    output: str
-
-    @property
-    def ok(self) -> bool:
-        return self.code == 0
+Result = children.Result  # code, output, ok
 
 
 def _env() -> dict[str, str]:
@@ -77,13 +68,6 @@ def _env() -> dict[str, str]:
     env.pop("GIT_DIR", None)  # the repository is the one of cwd
     env.pop("GIT_WORK_TREE", None)
     return env
-
-
-def _options() -> dict:
-    options = children.options()
-    if sys.platform != "win32":
-        options["start_new_session"] = True  # no terminal of divide's for ssh to ask on
-    return options
 
 
 BASE = ["-c", "core.quotepath=false", "-c", "color.ui=false", "--no-pager"]
@@ -99,60 +83,13 @@ async def run(args: list[str], cwd: Path, on_line: Callable[[str], None] | None 
     if git is None:
         raise GitError(_('git was not found: install it (https://git-scm.com) and start divide again'))
     try:
-        proc = await children.start(
-            git, *BASE, *args, cwd=str(cwd), env=_env(),
-            stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT, **_options(),
-        )
+        # group=True: a session of its own, so ssh has no terminal of divide's to ask on
+        return await children.run([git, *BASE, *args], cwd=cwd, env=_env(), on_line=on_line,
+                                  on_progress=on_progress, stdin=stdin, timeout=timeout, group=True)
+    except TimeoutError:  # an OSError too, since Python 3.3: the timeout stays a timeout, not a failed start
+        raise
     except OSError as exc:
         raise GitError(_('git could not start: {exc}').format(exc=exc)) from None
-    output: list[str] = []
-
-    async def feed() -> None:
-        if stdin is not None and proc.stdin is not None:
-            proc.stdin.write(stdin.encode("utf-8"))
-            await proc.stdin.drain()
-            proc.stdin.close()
-
-    async def pump() -> None:
-        assert proc.stdout is not None
-        pending = b""
-        while True:
-            chunk = await proc.stdout.read(4096)
-            if not chunk:
-                break
-            pending += chunk
-            while True:
-                match = re.search(rb"[\r\n]", pending)
-                if match is None:
-                    break
-                end = match.start()
-                text = pending[:end].decode("utf-8", "replace")
-                ending = pending[end:end + 1]
-                pending = pending[end + 1:]
-                if ending == b"\r":
-                    if pending.startswith(b"\n"):  # \r\n: a whole line
-                        pending = pending[1:]
-                    else:
-                        if text and on_progress is not None:
-                            on_progress(text)
-                        continue
-                output.append(text)
-                if on_line is not None:
-                    on_line(text)
-        if pending:
-            text = pending.decode("utf-8", "replace")
-            output.append(text)
-            if on_line is not None:
-                on_line(text)
-
-    try:
-        await asyncio.wait_for(asyncio.gather(feed(), pump(), proc.wait()), timeout)
-    except (asyncio.CancelledError, TimeoutError):
-        children.kill(proc)
-        await asyncio.shield(proc.wait())
-        raise
-    return Result(proc.returncode or 0, "\n".join(output))
 
 
 async def capture(args: list[str], cwd: Path, timeout: float = 60.0) -> str:

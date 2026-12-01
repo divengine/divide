@@ -252,7 +252,7 @@ flowchart TB
   tree-sitter, without running it, for what it asks its context for, and the
   dialog pre-fills a placeholder double for each. `run.funcsim` checks a
   `divide.function-simulation` v1 scenario (refused before anything runs) and
-  runs `funcsim.php` in a process of its own, tracked by `run.children`,
+  runs `funcsim.php` in a process of its own, tracked by `turboframe.process`,
   bounded (wall clock, `memory_limit`, output) and cancellable, with an
   optional tripwire that is labelled as such. A per-project opt-in in the
   user's settings comes first. `run.functrace` records the same run line by
@@ -357,7 +357,7 @@ flowchart LR
   of their own per call (`functest.php`, `funcsim.php`), bounded by its
   limits and killed when cancelled. A traced Mock Simulation connects back to
   divide's Xdebug client like a debugged script, with no person at it.
-- No child outlives divide (`run.children`): on Linux the kernel ends each
+- No child outlives divide (`turboframe.process`, from TurboFrame): on Linux the kernel ends each
   one when divide dies (`PR_SET_PDEATHSIG`), and the ones still running are
   killed when the app closes, however it ends.
 
@@ -376,7 +376,7 @@ src/divide/
     div/               lexer, dialect, diagnostics, complete, outline, dialector, preview
   outline/             outlines: php, div, markup, code, data
   run/                 render.py, workbench.py, script.py, server.py, dbgp.py, trace.py, setup.py,
-                       git.py, forge.py, composer.py, fswatch.py, children.py, bridge.php,
+                       git.py, forge.py, composer.py, fswatch.py, bridge.php,
                        flow.py, flowmodel.py, flowedit.py, flowfunctions.py, flowcheck.php,
                        functest.py (+ .php), simulate.py, funcsim.py (+ .php), functrace.py, funcscan.py
   lsp/                 server table, client
@@ -393,7 +393,9 @@ docs/                  this documentation
 ```
 
 Dependencies are declared in `pyproject.toml`: textual, textual-vision
-(pinned), tree-sitter with the grammars of PHP and the other file types, and
+(pinned), TurboFrame (pinned to a commit of divengine/turboframe: its
+`turboframe.process` starts, tracks and ends the processes divide runs, git's
+included), tree-sitter with the grammars of PHP and the other file types, and
 pygls, plus pytest, pytest-asyncio, Babel and the official MCP SDK (its
 clients test divide's MCP server) for development. The MCP server itself
 needs nothing beyond the standard library, so the standalone binaries have it.

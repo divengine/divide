@@ -141,7 +141,7 @@ from divide.ui.git import (
     CM_GIT_HISTORY, CM_GIT_PULL, CM_GIT_PUSH, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow,
 )
 from divide.run.script import size_text
-from divide.run import children
+from turboframe import process as children
 from divide.run import datafiles
 from divide.run import setup as div_setup
 from divide.run import workbench

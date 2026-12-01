@@ -31,7 +31,7 @@ from pathlib import Path
 
 from divide.lang.div.dialect import block_clash, lenient_json
 from divide.lang.divjson import references
-from divide.run import children
+from turboframe import process as children
 from divide.run import setup as div_setup
 
 BRIDGE = Path(__file__).with_name("bridge.php")

@@ -13,7 +13,7 @@ import shutil
 from functools import lru_cache
 
 from divide.lang.div.diagnostics import Diagnostic
-from divide.run import children
+from turboframe import process as children
 
 PREFIX = "php."  # highlight names: php.keyword, php.string… (the theme styles them)
 

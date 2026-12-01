@@ -32,7 +32,8 @@ from typing import Any
 
 from divide import __version__, config
 from divide.lang.div.diagnostics import line_col
-from divide.run import children, datafiles, workbench
+from turboframe import process as children
+from divide.run import datafiles, workbench
 from divide.run import dataprovider
 from divide.run import setup as div_setup
 from divide.run.render import (ENV_ENGINE, TIMEOUT as RENDER_TIMEOUT, RenderError, RenderMessage, RenderResult,

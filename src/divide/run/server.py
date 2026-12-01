@@ -23,7 +23,7 @@ from pathlib import Path
 
 from divide.run.dbgp import DebugError, DebugSession
 from divide.run.script import _HEAD, LIMIT, ScriptMessage, php_messages
-from divide.run import children
+from turboframe import process as children
 
 DEFAULT_ADDRESS = "127.0.0.1:8000"
 START_TIMEOUT = 5.0

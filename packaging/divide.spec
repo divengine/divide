@@ -8,7 +8,7 @@ from PyInstaller.utils.hooks import collect_all, collect_data_files, collect_sub
 # The version travels beside the package: divide reads it from there (divide.__version__).
 datas, binaries, hiddenimports = [(os.path.join(SPECPATH, "..", "VERSION"), "divide")], [], []
 # Textual and the Turbo Vision widgets load their parts lazily, and keep CSS and queries beside the code.
-for package in ("divide", "textual", "textual_vision"):
+for package in ("divide", "turboframe", "textual", "textual_vision"):
     d, b, h = collect_all(package)
     datas += d
     binaries += b

@@ -19,7 +19,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from divide.run import children
+from turboframe import process as children
 
 LIMIT = 4 * 1024 * 1024  # bytes kept of each stream
 ERROR_INI = ["-d", "display_errors=stderr", "-d", "html_errors=0", "-d", "log_errors=0"]

@@ -26,7 +26,7 @@ from pygls.uris import from_fs_path, to_fs_path
 
 from divide import __version__
 from divide.lsp import ServerSpec, line_starts, to_offset, to_position
-from divide.run import children
+from turboframe import process as children
 
 logging.getLogger("pygls").setLevel(logging.CRITICAL)  # the servers' quirks are not divide's errors
 

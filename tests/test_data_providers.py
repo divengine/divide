@@ -15,7 +15,8 @@ from pathlib import Path
 
 import pytest
 
-from divide.run import children, datafiles
+from turboframe import process as children
+from divide.run import datafiles
 from divide.run import dataprovider as dp
 from divide.run.datafiles import Provider
 

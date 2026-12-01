@@ -7,20 +7,13 @@ after Textual had cancelled the app's workers, and the run stalled until CI's ti
 
 The app's cases run in a Python of their own, so a hang is a failed test, not a stalled run.
 """
-import asyncio
 import os
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
 
-import pytest
-
 import divide
-from divide.run import children
-
-SLEEPER = [sys.executable, "-c", "import time; time.sleep(30)"]
-PIPES = dict(stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
 
 
 def run_python(tmp_path, script: str):
@@ -30,34 +23,12 @@ def run_python(tmp_path, script: str):
                           timeout=90, cwd=tmp_path, env=env)
 
 
-async def test_nothing_starts_once_the_app_is_closing():
-    children.closing()
-    try:
-        with pytest.raises(asyncio.CancelledError):
-            await children.start(*SLEEPER)
-        assert children.running() == []
-    finally:
-        children.opening()
-    proc = await children.start(sys.executable, "-c", "pass")
-    assert await asyncio.wait_for(proc.wait(), 10) == 0
-
-
-async def test_settle_waits_for_a_process_being_started():
-    task = asyncio.ensure_future(children.start(*SLEEPER, **PIPES))
-    await asyncio.sleep(0)  # inside create_subprocess_exec
-    assert await children.settle(10)
-    proc = task.result()
-    assert proc in children.running()
-    children.kill_all()
-    await asyncio.wait_for(proc.wait(), 10)
-
-
 SCRIPT = """
     import asyncio, sys, tempfile
     from pathlib import Path
     from textual.worker_manager import WorkerManager
     from divide.app import Divide
-    from divide.run import children
+    from turboframe import process as children
 
     SLEEPER = [sys.executable, "-c", "import time; time.sleep(30)"]
     PIPES = dict(stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
@@ -92,3 +63,35 @@ def test_the_loop_closes_when_a_process_starts_as_the_app_closes(tmp_path):
     r = run_python(tmp_path, SCRIPT)
     assert r.returncode == 0, r.stderr[-3000:]
     assert r.stdout.strip().endswith("closed")
+
+
+REOPEN = """
+    import asyncio, sys, tempfile
+    from pathlib import Path
+    from divide.app import Divide
+    from turboframe import process as children
+
+    async def main():
+        for round in (1, 2):  # one loop: an app closes, and another opens on it
+            app = Divide(Path(tempfile.mkdtemp()), [])
+            async with app.run_test(size=(80, 24)) as pilot:
+                await pilot.pause()
+                proc = await children.start(sys.executable, "-c", "pass")  # the open app starts processes
+                assert await asyncio.wait_for(proc.wait(), 10) == 0, round
+            try:  # closed: nothing starts on this loop until the next app opens
+                await children.start(sys.executable, "-c", "pass")
+            except asyncio.CancelledError:
+                pass
+            else:
+                raise AssertionError(f"a process started after app {round} closed")
+        print("reopened")
+
+    with asyncio.Runner() as runner:
+        runner.run(main())
+"""
+
+
+def test_an_app_closed_and_another_opened_on_the_same_loop_starts_processes_again(tmp_path):
+    r = run_python(tmp_path, REOPEN)
+    assert r.returncode == 0, r.stderr[-3000:]
+    assert r.stdout.strip().endswith("reopened")

@@ -25,7 +25,7 @@ from urllib.parse import unquote, urlparse
 from urllib.request import url2pathname
 
 from divide.run.script import ERROR_INI, LIMIT, ScriptMessage, php_messages
-from divide.run import children
+from turboframe import process as children
 
 NS = {"d": "urn:debugger_protocol_v1", "x": "https://xdebug.org/dbgp/xdebug"}
 CONNECT_TIMEOUT = 10.0

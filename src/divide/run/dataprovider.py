@@ -24,7 +24,7 @@ changed unexpectedly, not a determined attacker on the same machine.
 **Limits.** The provider's own time limit (``timeout_seconds``, 10 by default, at most 60), 5 MB
 of standard output and 64 KB of standard error kept. Both outputs are read while it runs: past
 5 MB of output it is stopped then, not after. Cancelling the refresh kills it, and it is started
-with :func:`divide.run.children.start`, so it never outlives divide.
+with :func:`turboframe.process.start`, so it never outlives divide.
 
 **Trust.** A provider is real PHP with real effects, on the user's machine: it is not a sandbox.
 The first refresh asks; the answer is kept in the user's settings (never in the project), bound to
@@ -60,7 +60,8 @@ from pathlib import Path
 
 from divide import config
 from divide.i18n import _
-from divide.run import children, datafiles
+from turboframe import process as children
+from divide.run import datafiles
 from divide.run.datafiles import Provider
 
 FORMAT = "divide.template-data-snapshot"

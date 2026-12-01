@@ -21,7 +21,8 @@ import shutil
 from dataclasses import dataclass
 from pathlib import Path
 
-from divide.run import children, git
+from turboframe import process as children
+from divide.run import git
 
 # The programs, by forge (tests put fakes here).
 COMMANDS: dict[str, list[str] | None] = {}

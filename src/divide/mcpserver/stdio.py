@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import BinaryIO
 
 from divide.mcpserver.protocol import (INVALID_REQUEST, Reply, Request, Server, dumps, error_body, parse)
-from divide.run import children
+from turboframe import process as children
 
 MAX_LINE = 16 * 1024 * 1024  # bytes of one message
 

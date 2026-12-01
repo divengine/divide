@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from divide.run import children
+from turboframe import process as children
 from divide.run.flow import (Runner, check_context_file, check_context_text, find_runner, is_flow, read_saved, run_flow,
                              version_tuple)
 from divide.run.script import ScriptError

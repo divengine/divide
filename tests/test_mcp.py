@@ -29,7 +29,8 @@ from divide import __version__  # noqa: E402
 from divide.app import Divide, main  # noqa: E402
 from divide.mcpserver import tools  # noqa: E402
 from divide.mcpserver.http import HttpServer  # noqa: E402
-from divide.run import children, workbench  # noqa: E402
+from turboframe import process as children  # noqa: E402
+from divide.run import workbench  # noqa: E402
 from divide.run.render import ENV_ENGINE, render  # noqa: E402
 
 ENGINE = os.environ.get(ENV_ENGINE)
