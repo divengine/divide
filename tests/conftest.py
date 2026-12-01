@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from divide.ui import progress
+from turboframe.ui import progress  # run_with_progress reads its auto-close times there
 
 
 @pytest.fixture(autouse=True)

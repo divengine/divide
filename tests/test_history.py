@@ -1,14 +1,12 @@
 """File > Open laid out as Turbo Pascal's, and THistory: input lines remember."""
 
-from datetime import datetime
-from pathlib import Path
 
 import pytest
 
 from divide import config
 from divide.app import Divide
 from divide.ui import history
-from divide.ui.dialogs import FileDialog, FileList, file_info
+from divide.ui.dialogs import FileDialog, FileList
 from divide.ui.history import HistoryInput, HistoryList
 from divide.ui.windows import PassiveScrollBar
 
@@ -33,26 +31,6 @@ def test_history_store():
     history.add("find", "needle")
     assert history.entries("find") == ["needle"]  # each line its own history
     assert set(config.load()["history"]) == {"file", "find"}
-
-
-def test_shown_path(monkeypatch, tmp_path):
-    from divide.ui.dialogs import shown_path
-
-    monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
-    assert shown_path(tmp_path / "work" / "*") == "~/work/*"
-    assert shown_path(Path("/elsewhere/x")) == str(Path("/elsewhere/x"))  # as the system writes it
-
-
-def test_file_info(tmp_path):
-    path = tmp_path / "about.pas"
-    path.write_text("x" * 77, encoding="utf-8")
-    when = datetime(2019, 5, 4, 22, 16).timestamp()
-    import os
-
-    os.utime(path, (when, when))
-    line = file_info(path, "about.pas", 50)
-    assert line.startswith("about.pas") and line.endswith("77  May 4, 2019  10:16pm") and len(line) <= 50
-    assert "Directory" in file_info(tmp_path, "../", 50)
 
 
 async def test_open_dialog_and_its_history(tmp_path):

@@ -3,18 +3,7 @@
 import asyncio
 
 from divide.app import Divide
-from divide.ui.progress import BLOCK, ProgressDialog, ProgressScreen, bar_text, run_with_progress
-
-
-def test_bar_text():
-    assert bar_text(10, 0).plain == "░" * 10
-    assert bar_text(10, 0.05).plain == "▓" + "░" * 9  # half a cell
-    assert bar_text(10, 0.5).plain == "█" * 5 + "░" * 5
-    assert bar_text(10, 1).plain == "█" * 10
-    trip = [bar_text(10, None, phase).plain for phase in range(13)]
-    assert trip[0] == BLOCK + "░" * 6 and trip[6] == "░" * 6 + BLOCK and trip[12] == trip[0]  # there and back
-    assert all(len(t) == 10 and BLOCK in t for t in trip)
-    assert set("".join(trip) + bar_text(7, 0.3).plain) <= set("█▓░")  # CP437 blocks
+from divide.ui.progress import BLOCK, ProgressDialog, ProgressScreen, run_with_progress
 
 
 async def test_the_box_shows_how_far_the_job_is(tmp_path):
