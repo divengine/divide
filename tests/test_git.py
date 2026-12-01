@@ -361,13 +361,14 @@ def _alive(pid: int) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
+    if not os.path.isdir("/proc/self"):  # no /proc (macOS): ps says whether it is a zombie
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip()
+        return bool(state) and not state.startswith("Z")
     try:  # a zombie is dead too: it only waits for its parent to read it
         with open(f"/proc/{pid}/stat", encoding="utf-8") as stat:
             return stat.read().split(")")[-1].split()[0] != "Z"
-    except FileNotFoundError:
+    except FileNotFoundError:  # it ended between the two looks
         return False
-    except OSError:  # no /proc (macOS): kill(pid, 0) answered
-        return True
 
 
 def _slow_alias(root: Path) -> Path:
