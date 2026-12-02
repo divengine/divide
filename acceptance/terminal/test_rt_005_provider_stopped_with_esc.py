@@ -11,7 +11,7 @@ import json
 
 import turboframe.testing.terminal as tf
 
-from support.terminal import divide_command
+from support.terminal import divide_command, eventually
 
 
 def provider_php(box) -> list:
@@ -35,19 +35,11 @@ async def test_esc_stops_a_slow_provider(php, box, evidence, checkpoint, no_proc
     await terminal.get_by_text("It is not a sandbox").expect()
     await terminal.press("t")                               # Trust and refresh
     await terminal.get_by_text("Refreshing template data").expect()
-    for _ in range(100):                                    # PHP has started: the condition, bounded
-        if provider_php(box):
-            break
-        await terminal.get_by_text("Refreshing template data").expect()
-    assert provider_php(box), "the provider's PHP never started"
+    await eventually(lambda: provider_php(box), 20, "the provider's PHP never started")
     await checkpoint.terminal(terminal, "refreshing", "The slow provider runs under the progress box")
     await terminal.press("Escape")
     await terminal.get_by_text("Stopped").expect()
-    for _ in range(100):
-        if not provider_php(box):
-            break
-        await terminal.get_by_text("Stopped").expect()
-    assert not provider_php(box), "the provider's PHP outlived Esc"
+    await eventually(lambda: not provider_php(box), 20, "the provider's PHP outlived Esc")
     await checkpoint.terminal(terminal, "stopped", "Esc stopped it: the box says Stopped, and its PHP is gone")
 
     await terminal.press("Escape")                          # close the progress box

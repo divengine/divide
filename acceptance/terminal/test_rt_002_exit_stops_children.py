@@ -8,13 +8,17 @@ Expected: the page is served by divide's ``php -S`` (the server is a real child 
 the test's mark); divide exits with code 0 within 15 s of Alt+X; no process of the test is left,
 the server included.
 """
+import asyncio
 import socket
+import time
 import urllib.request
 
 
 import turboframe.testing.terminal as tf
 
 from support.terminal import divide_command
+
+SERVE_TIMEOUT = 20.0  # seconds php -S may take to listen on a loaded CI machine
 
 def free_address() -> str:
     with socket.socket() as s:
@@ -45,14 +49,14 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, 
     await terminal.press("Enter")                            # Start
 
     body = None
-    for _ in range(100):                                     # the server answers: the condition, bounded
+    deadline = time.monotonic() + SERVE_TIMEOUT              # the server answers: the condition, bounded in time
+    while body is None and time.monotonic() < deadline:
         try:
-            with urllib.request.urlopen(f"http://{address}/", timeout=0.2) as answer:
+            with urllib.request.urlopen(f"http://{address}/", timeout=0.5) as answer:
                 body = answer.read().decode()
-                break
-        except OSError:
-            await terminal.get_by_text("Web server").expect()  # yields to the session between tries
-    assert body == "served by divide"
+        except OSError:                                      # not listening yet: refused at once
+            await asyncio.sleep(0.1)                         # yields to the session between tries
+    assert body == "served by divide", f"no answer from divide's php -S in {SERVE_TIMEOUT:.0f} s"
     assert any("php" in " ".join(p.cmdline()) for p in tf.marked(box.mark, box.run_id)), "no php -S of the test"
     await checkpoint.terminal(terminal, "serving", "divide's php -S answered a request from outside divide")
 

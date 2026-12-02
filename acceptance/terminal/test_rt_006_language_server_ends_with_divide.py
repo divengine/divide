@@ -7,13 +7,11 @@ Expected: the language server is a real child of divide (it carries the test's m
 code 0 within 15 s of Alt+X; the server and every process it started (its children, at any depth) are gone;
 no process of the test is left.
 """
-import asyncio
 import shutil
-import time
 
 import turboframe.testing.terminal as tf
 
-from support.terminal import divide_command
+from support.terminal import divide_command, eventually
 
 START_TIMEOUT = 60.0  # seconds phpactor may take to start on a loaded CI machine
 
@@ -45,10 +43,7 @@ async def test_the_language_server_ends_with_divide(php, box, evidence, checkpoi
     await tf.start(terminal, divide_command(), box, str(box.root), str(page))
     await terminal.get_by_text("Alt+X Exit").expect()
 
-    deadline = time.monotonic() + START_TIMEOUT              # the server starts: the condition, bounded in time
-    while not serving(box) and time.monotonic() < deadline:
-        await asyncio.sleep(0.1)                             # yields to the session between looks
-    assert serving(box), f"no language server of the test after {START_TIMEOUT:.0f} s"
+    await eventually(lambda: serving(box), START_TIMEOUT, "no language server of the test")
     server_tree = tree_of(servers(box))  # the server and what it started
     await checkpoint.terminal(terminal, "serving", "a.php open, phpactor running as divide's child")
 

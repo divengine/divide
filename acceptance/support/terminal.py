@@ -24,3 +24,17 @@ def divide_command() -> str:
     if not path.exists():
         raise RuntimeError(f"{path} not found: install divide in this environment (pip install -e .)")
     return str(path)
+
+
+async def eventually(condition, timeout: float, what: str) -> None:
+    """Wait for ``condition()`` (a process started or ended, a server listening), looking every 0.1 s and
+    yielding to the terminal's session between looks; fail after ``timeout`` seconds. A bound in time, not
+    in tries: a look at a text already on the screen returns at once, so counting them bounds nothing."""
+    import asyncio
+    import time
+
+    deadline = time.monotonic() + timeout
+    while not condition():
+        if time.monotonic() > deadline:
+            raise AssertionError(f"{what} (after {timeout:.0f} s)")
+        await asyncio.sleep(0.1)
