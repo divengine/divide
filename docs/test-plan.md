@@ -44,23 +44,23 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_help.py` | books, topics, links, the help window |
 | `test_helpsearch.py` | help full-text search: sections, ranking, stems and prefixes, stale index rebuilt, the shipped index current, the dialog and Ctrl+F1 |
 | `test_books_languages.py` | books in the interface's language on an example book (`tests/books`): the translation chosen, pages not translated from the original, links, contents, a search index per language, `tools/sync_book.py --language` |
-| `test_php.py` | PHP highlighting, `php -l`, outline |
+| `test_php.py` | PHP highlighting, `php -l` (one out of time is killed and reaped), outline |
 | `test_lsp.py` (+ `fake_lsp_server.py`) | LSP client and UI |
-| `test_run.py`, `test_progress.py` | running scripts, the progress box |
+| `test_run.py`, `test_progress.py` | running scripts, the debugger's windows (the call stack before a session says so), the progress box |
 | `test_trace.py` | the render trace |
 | `test_web.py` | the web server and per-request debugging |
 | `test_outline.py` | outline of PHP and templates, following edits |
 | `test_explorer.py` | project window: file operations, clicks, local menu, tiling |
 | `test_search.py` | find and replace |
 | `test_history.py` | File > Open, input line histories |
-| `test_palette.py` | Go to file, command palette, fuzzy matching |
+| `test_palette.py` | Go to file and the command palette on divide's menus and files (the matching itself: TurboFrame's tests) |
 | `test_findfiles.py` | Find in files and its window |
 | `test_themes.py` | palettes, roles, 16-colour snapping, Borland golden values |
 | `test_scrollbars.py` | frame scroll bars |
 | `test_shadow.py` | a menu casts its shadow in divide (the shadow itself: TurboFrame's tests) |
 | `test_glyphs.py` | only ASCII and CP437 in divide's own strings |
 | `test_filetypes.py` | the other file types: detection by name and extension, every grammar loads, every capture has a colour, INI and CSV tokens, each sample file coloured in the editor |
-| `test_i18n.py` | catalogues complete and current, placeholders and hotkey marks kept, translations single-width, menu and dialog hotkeys unique in each language (the dialogs in a process started in Spanish), language choice, no local `_` hiding gettext |
+| `test_i18n.py` | catalogues complete and current, placeholders and hotkey marks kept, translations single-width (TurboFrame's catalogue check), menu and dialog hotkeys unique in each language (the dialogs in a process started in Spanish), language choice, no local `_` hiding gettext |
 | `test_app.py` | the application shell, commands, layout |
 | `test_welcome.py` | the command line (a folder only when given), the Welcome window and its recent lists, File > Open folder and Close folder, unsaved changes asked about, a file with no folder |
 | `test_wheel.py` | the mouse wheel on the Turbo Vision lists |
