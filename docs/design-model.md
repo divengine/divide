@@ -129,8 +129,12 @@ classDiagram
   a save is atomic, and asks before overwriting a file another program
   changed since it was read. divide's steps go in its hooks (`after_open`,
   `after_save`, `after_close`).
-- **`search`**: `SearchOptions`, `compile_pattern`, `find`, `replace_all`.
-  Find, Replace and Find in files all use them.
+- **Find, Replace, Search again, Go to line and Find in files** are TurboFrame's
+  (`turboframe.ui.searching.SearchMixin`, `EditorMixin.goto_line`,
+  `turboframe.ui.findfiles.FindInFilesMixin`, over `turboframe.search`): Find
+  wraps around, and Find in files stops at its bounds (files, matches, time)
+  and says so. divide gives the masks' example (`*.tpl;*.php`), the results'
+  place along the bottom, and the offer to open a folder when there is none.
 
 ## 4. Languages (`divide.lang`)
 

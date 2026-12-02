@@ -127,10 +127,6 @@ msgid "\"{prefix}\" needs the name of a PHP function"
 msgstr "«{prefix}» necesita el nombre de una función de PHP"
 
 #, python-brace-format
-msgid "\"{query}\" in {mask}: {count} in {files}"
-msgstr "\"{query}\" en {mask}: {count} en {files}"
-
-#, python-brace-format
 msgid "#{n} merged: Git > Pull brings it here"
 msgstr "#{n} fusionada: Git > Pull la trae aquí"
 
@@ -202,9 +198,6 @@ msgstr "(sin definir)"
 
 msgid "(not there)"
 msgstr "(no está)"
-
-msgid "(nothing found)"
-msgstr "(no se encontró nada)"
 
 msgid "(nothing on standard error)"
 msgstr "(nada en la salida de errores)"
@@ -1454,9 +1447,6 @@ msgstr ""
 "Enter ir a la declaración · Espacio plegar · + public  # protected  - "
 "private"
 
-msgid "Enter go to the match"
-msgstr "Enter ir a la coincidencia"
-
 msgid "Enter go to the tag · Space fold · below a block, what it holds"
 msgstr "Enter ir a la etiqueta · Espacio plegar · bajo un bloque, lo que contiene"
 
@@ -1672,12 +1662,6 @@ msgstr ""
 
 msgid "Files git does not follow yet: Space stages them, Del deletes them."
 msgstr "Archivos que git aún no sigue: Espacio los prepara, Supr los borra."
-
-msgid "Find in files"
-msgstr "Buscar en archivos"
-
-msgid "Finding in files"
-msgstr "Buscando en archivos"
 
 msgid "Fin~d~ in files..."
 msgstr "Buscar en arc~h~ivos..."
@@ -1904,9 +1888,6 @@ msgstr "Includes y locations"
 
 msgid "Index"
 msgstr "Índice"
-
-msgid "Information"
-msgstr "Información"
 
 msgid "Initial context"
 msgstr "Contexto inicial"
@@ -2605,9 +2586,6 @@ msgstr "Abriendo {url}"
 msgid "Operator"
 msgstr "Operador"
 
-msgid "Options"
-msgstr "Opciones"
-
 msgid "Op~e~n"
 msgstr "~A~brir"
 
@@ -3232,9 +3210,6 @@ msgstr "Script"
 #, python-brace-format
 msgid "Script: {script}"
 msgstr "Script: {script}"
-
-msgid "Search string not found."
-msgstr "No se encontró el texto buscado."
 
 msgid "Search the help"
 msgstr "Buscar en la ayuda"
@@ -5692,10 +5667,6 @@ msgid "{count} include paths"
 msgstr "{count} rutas de inclusión"
 
 #, python-brace-format
-msgid "{count} occurrences replaced"
-msgstr "{count} coincidencias reemplazadas"
-
-#, python-brace-format
 msgid "{count} packages have a newer version"
 msgstr "{count} paquetes tienen una versión más nueva"
 
@@ -6186,12 +6157,6 @@ msgid "{n} key(s){approx} · X shows it"
 msgstr "{n} clave(s){approx} · X lo muestra"
 
 #, python-brace-format
-msgid "{n} match"
-msgid_plural "{n} matches"
-msgstr[0] "{n} coincidencia"
-msgstr[1] "{n} coincidencias"
-
-#, python-brace-format
 msgid "{n} more statement(s) on it"
 msgstr "{n} sentencia(s) más en ella"
 
@@ -6589,9 +6554,6 @@ msgstr "~P~ila de llamadas"
 msgid "~C~ancel"
 msgstr "~C~ancelar"
 
-msgid "~C~ase sensitive"
-msgstr "~M~ayúsculas y minúsculas"
-
 msgid "~C~hanges"
 msgstr "~C~ambios"
 
@@ -6763,9 +6725,6 @@ msgstr "~A~rchivo"
 
 msgid "~F~ile type marks"
 msgstr "~M~arcas de tipo de archivo"
-
-msgid "~F~iles (*.tpl;*.php)"
-msgstr "~A~rchivos (*.tpl;*.php)"
 
 msgid "~F~ind in the tags"
 msgstr "~B~uscar en las etiquetas"
@@ -7050,9 +7009,6 @@ msgstr "~A~ctualizar"
 msgid "~R~efresh now"
 msgstr "~A~ctualizar ahora"
 
-msgid "~R~egular expression"
-msgstr "Expresión ~r~egular"
-
 msgid "~R~emove the package"
 msgstr "~Q~uitar el paquete"
 
@@ -7161,9 +7117,6 @@ msgstr "~P~lantillas (DIV_DEFAULT_TPL_FILE_EXT)"
 msgid "~T~est..."
 msgstr "~P~robar..."
 
-msgid "~T~ext to find"
-msgstr "~T~exto a buscar"
-
 msgid "~T~ile"
 msgstr "Mo~s~aico"
 
@@ -7238,9 +7191,6 @@ msgstr "Bien~v~enida"
 
 msgid "~W~hat it is (optional)"
 msgstr "~Q~ué es (opcional)"
-
-msgid "~W~hole words only"
-msgstr "~P~alabras completas"
 
 msgid "~W~indow"
 msgstr "~V~entana"
@@ -7656,4 +7606,51 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "Saved {name}"
 #~ msgstr "{name} guardado"
+
+#~ msgid "\"{query}\" in {mask}: {count} in {files}"
+#~ msgstr "\"{query}\" en {mask}: {count} en {files}"
+
+#~ msgid "(nothing found)"
+#~ msgstr "(no se encontró nada)"
+
+#~ msgid "Enter go to the match"
+#~ msgstr "Enter ir a la coincidencia"
+
+#~ msgid "Find in files"
+#~ msgstr "Buscar en archivos"
+
+#~ msgid "Finding in files"
+#~ msgstr "Buscando en archivos"
+
+#~ msgid "Information"
+#~ msgstr "Información"
+
+#~ msgid "Options"
+#~ msgstr "Opciones"
+
+#~ msgid "Search string not found."
+#~ msgstr "No se encontró el texto buscado."
+
+#~ msgid "{count} occurrences replaced"
+#~ msgstr "{count} coincidencias reemplazadas"
+
+#~ msgid "{n} match"
+#~ msgid_plural "{n} matches"
+#~ msgstr[0] "{n} coincidencia"
+#~ msgstr[1] "{n} coincidencias"
+
+#~ msgid "~C~ase sensitive"
+#~ msgstr "~M~ayúsculas y minúsculas"
+
+#~ msgid "~F~iles (*.tpl;*.php)"
+#~ msgstr "~A~rchivos (*.tpl;*.php)"
+
+#~ msgid "~R~egular expression"
+#~ msgstr "Expresión ~r~egular"
+
+#~ msgid "~T~ext to find"
+#~ msgstr "~T~exto a buscar"
+
+#~ msgid "~W~hole words only"
+#~ msgstr "~P~alabras completas"
 

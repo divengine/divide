@@ -36,19 +36,14 @@ from textual_vision.window import Window
 
 from divide import __version__
 from divide.editor.div_editor import DivEditor, is_div_file
-from turboframe.search import SearchError, SearchOptions, compile_pattern, expand, find, replace_all
 from divide.ui.dialogs import (
-    CM_CHANGE_ALL,
     DialogScreen,
     FileDialog,
-    GotoLineDialog,
-    SearchDialog,
     about_box,
     InputDialog,
     confirm,
     confirm_save,
     information,
-    replace_prompt,
     shown_path,
 )
 from divide import config, recent, themes
@@ -91,7 +86,8 @@ from divide.ui.tracer import TraceMixin, TraceWindow
 from divide.ui.colors import ColorsMixin
 from divide.ui.outline import OutlineMixin, OutlineWindow
 from turboframe.files import SourceFile
-from turboframe.ui.editing import EditorMixin  # File > New, Open, Save, Save as, Close
+from turboframe.ui.editing import CM_GOTO_LINE, EditorMixin  # File > New, Open, Save, Save as, Close, Go to line
+from turboframe.ui.searching import CM_FIND, CM_REPLACE, CM_SEARCH_AGAIN, SEARCH_COMMANDS, SearchMixin
 from divide.ui.palette import CM_COMMANDS, CM_GOTO_FILE, PaletteMixin  # Ctrl+P, Alt+P
 from divide.ui.language import LanguageMixin
 from turboframe.ui.language import CM_LANGUAGE  # Options > Language
@@ -138,10 +134,6 @@ CM_OPEN_FOLDER = Command.USER + 50
 CM_CLOSE_FOLDER = Command.USER + 51
 CM_WELCOME = Command.USER + 52
 CM_COLORS = Command.USER + 4  # Options > Colors
-CM_FIND = Command.USER + 5
-CM_REPLACE = Command.USER + 6
-CM_SEARCH_AGAIN = Command.USER + 7
-CM_GOTO_LINE = Command.USER + 8
 CM_RENDER = Command.USER + 9
 CM_OUTPUT = Command.USER + 10
 CM_DATA_FILE = Command.USER + 11
@@ -257,7 +249,7 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, EditorMixin, DesktopApp):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
@@ -324,10 +316,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.folder: Path | None = root.resolve() if root is not None else None  # the open folder: the project
         self._loose_dir: Path | None = None  # without a folder: where the last file opened is
         self.initial_files = files
-        self.search_query = ""
-        self.search_replacement = ""
-        self.search_options = SearchOptions()
-        self.last_search: str | None = None  # "find" | "replace"
         self.data_files: dict[Path, Path] = {}  # template -> data file chosen in Run > Data file
         self.data_providers: dict = {}  # template -> its data provider (.div/data-files.json, H1b)
         self.provider_messages: dict = {}  # template -> its last refresh's diagnostics
@@ -981,13 +969,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     help_win.action_back()
             case _ if command == CM_ABOUT:
                 await self.run_dialog(about_box(f"v{__version__}"))
-            case _ if command in (CM_FIND, CM_REPLACE) and editor:
-                await self.search_dialog(editor, replace=command == CM_REPLACE)
-            case _ if command == CM_SEARCH_AGAIN and editor:
-                if self.last_search is None:
-                    await self.search_dialog(editor, replace=False)
-                else:
-                    await self.search(editor, first=False)
+            case _ if command in SEARCH_COMMANDS and editor:
+                await self.search_command(command)
             case _ if command == CM_RENDER and self.wants_simulation():
                 await self.simulation_ctrl_f9()
             case _ if command in PLAYBACK_KEYS and self.wants_simulation():
@@ -1087,117 +1070,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case _ if command == CM_DIV_SETUP:
                 await self.open_div_setup()
             case _ if command == CM_GOTO_LINE and editor:
-                ed = editor.editor
-                dialog = GotoLineDialog(ed.cursor_location[0] + 1)
-                if await self.run_dialog(dialog) == Command.OK and dialog.line:
-                    row = min(dialog.line, ed.document.line_count) - 1
-                    ed.move_cursor((row, 0), center=True)
+                await self.goto_line(editor)
         self.update_status()
-
-    # ------------------------------------------------------------ search
-    def _initial_query(self, ed: DivEditor) -> str:
-        """Selected text (one line) or the word at the cursor, else the last query."""
-        selected = ed.selected_text
-        if selected and "\n" not in selected:
-            return selected
-        row, col = ed.cursor_location
-        for m in re.finditer(r"\w+", ed.document.get_line(row)):
-            if m.start() <= col <= m.end():
-                return m.group()
-        return self.search_query
-
-    async def search_dialog(self, win: EditorWindow, *, replace: bool) -> None:
-        dialog = SearchDialog(
-            replace=replace,
-            query=self._initial_query(win.editor),
-            replacement=self.search_replacement,
-            options=self.search_options,
-        )
-        result = await self.run_dialog(dialog)
-        if result not in (Command.OK, CM_CHANGE_ALL):
-            return
-        self.search_query = dialog.search_text
-        self.search_options = dialog.options
-        if replace:
-            self.search_replacement = dialog.replacement
-        self.last_search = "replace" if replace else "find"
-        await self.search(win, first=True, change_all=result == CM_CHANGE_ALL)
-
-    @staticmethod
-    def _select(ed: DivEditor, start: int, end: int) -> None:
-        doc = ed.document
-        ed.selection = Selection(doc.get_location_from_index(start), doc.get_location_from_index(end))
-        ed.reveal_cursor()
-
-    async def search(self, win: EditorWindow, *, first: bool, change_all: bool = False) -> None:
-        """Run the stored find / replace from the cursor (or the scope edge on the first run)."""
-        ed, opts = win.editor, self.search_options
-        try:
-            pattern = compile_pattern(self.search_query, opts)
-        except SearchError as exc:
-            await self.run_dialog(information(_('Error'), str(exc)))
-            return
-        doc, text = ed.document, ed.text
-        if first and opts.entire_scope:
-            pos = len(text) if opts.backward else 0
-        else:
-            sel_start, sel_end = sorted((ed.selection.start, ed.selection.end))
-            pos = doc.get_index_from_location(sel_start if opts.backward else sel_end)
-        try:
-            if self.last_search == "replace":
-                count, found = await self._replace(ed, pattern, pos, change_all)
-            else:
-                m = find(text, pattern, pos, backward=opts.backward)
-                found, count = m is not None, 0
-                if m:
-                    self._select(ed, m.start(), m.end())
-        except SearchError as exc:
-            await self.run_dialog(information(_('Error'), str(exc)))
-            return
-        if not found:
-            await self.run_dialog(information(_('Information'), _('Search string not found.')))
-        elif count > 1:
-            self.notify(_('{count} occurrences replaced').format(count=count), timeout=2)
-
-    async def _replace(self, ed: DivEditor, pattern: re.Pattern[str], pos: int, change_all: bool) -> tuple[int, bool]:
-        """Replace one occurrence, or all of them with ``change_all``. Returns (replaced, found)."""
-        opts, repl, doc = self.search_options, self.search_replacement, ed.document
-        loc = doc.get_location_from_index
-        if change_all and not opts.prompt:
-            # One edit, so a single undo restores everything.
-            text = ed.text
-            if opts.backward:
-                new, count = replace_all(text[:pos], pattern, repl, opts)
-                if count:
-                    ed.replace(new, (0, 0), loc(pos), maintain_selection_offset=False)
-            else:
-                new, count = replace_all(text, pattern, repl, opts, start=pos)
-                if count:
-                    ed.replace(new[pos:], loc(pos), doc.end, maintain_selection_offset=False)
-            return count, count > 0
-        count, found, ask = 0, False, opts.prompt
-        while (m := find(ed.text, pattern, pos, backward=opts.backward)) is not None:
-            found = True
-            self._select(ed, m.start(), m.end())
-            if ask:
-                answer = await self.run_dialog(replace_prompt())
-                if answer == Command.CANCEL:
-                    break
-                if answer == CM_CHANGE_ALL:
-                    ask, change_all = False, True
-                elif answer == Command.NO:
-                    pos = m.start() if opts.backward else m.end()
-                    if change_all:
-                        continue
-                    break
-            new = expand(m, repl, opts)
-            result = ed.replace(new, loc(m.start()), loc(m.end()), maintain_selection_offset=False)
-            ed.selection = Selection(loc(m.start()), result.end_location)
-            count += 1
-            pos = m.start() if opts.backward else m.start() + len(new)
-            if not change_all:
-                break
-        return count, found
 
     # ---------------------------------------------------------------- run
     def output_window(self) -> OutputWindow | None:
@@ -2550,7 +2424,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             status.set_hint(active.hint)
             return
         if isinstance(active, FindResultsWindow):
-            status.set_hint(FindResultsWindow.HINT)
+            status.set_hint(active.HINT)
             return
         self.follow_outline()
         if isinstance(active, HelpWindow):

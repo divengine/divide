@@ -123,10 +123,6 @@ msgid "\"{prefix}\" needs the name of a PHP function"
 msgstr ""
 
 #, python-brace-format
-msgid "\"{query}\" in {mask}: {count} in {files}"
-msgstr ""
-
-#, python-brace-format
 msgid "#{n} merged: Git > Pull brings it here"
 msgstr ""
 
@@ -195,9 +191,6 @@ msgid "(not set)"
 msgstr ""
 
 msgid "(not there)"
-msgstr ""
-
-msgid "(nothing found)"
 msgstr ""
 
 msgid "(nothing on standard error)"
@@ -1350,9 +1343,6 @@ msgid ""
 "private"
 msgstr ""
 
-msgid "Enter go to the match"
-msgstr ""
-
 msgid "Enter go to the tag · Space fold · below a block, what it holds"
 msgstr ""
 
@@ -1553,12 +1543,6 @@ msgid ""
 msgstr ""
 
 msgid "Files git does not follow yet: Space stages them, Del deletes them."
-msgstr ""
-
-msgid "Find in files"
-msgstr ""
-
-msgid "Finding in files"
 msgstr ""
 
 msgid "Fin~d~ in files..."
@@ -1770,9 +1754,6 @@ msgid "Includes and locations"
 msgstr ""
 
 msgid "Index"
-msgstr ""
-
-msgid "Information"
 msgstr ""
 
 msgid "Initial context"
@@ -2444,9 +2425,6 @@ msgstr ""
 msgid "Operator"
 msgstr ""
 
-msgid "Options"
-msgstr ""
-
 msgid "Op~e~n"
 msgstr ""
 
@@ -3024,9 +3002,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Script: {script}"
-msgstr ""
-
-msgid "Search string not found."
 msgstr ""
 
 msgid "Search the help"
@@ -5304,10 +5279,6 @@ msgid "{count} include paths"
 msgstr ""
 
 #, python-brace-format
-msgid "{count} occurrences replaced"
-msgstr ""
-
-#, python-brace-format
 msgid "{count} packages have a newer version"
 msgstr ""
 
@@ -5765,12 +5736,6 @@ msgid "{n} key(s){approx} · X shows it"
 msgstr ""
 
 #, python-brace-format
-msgid "{n} match"
-msgid_plural "{n} matches"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-brace-format
 msgid "{n} more statement(s) on it"
 msgstr ""
 
@@ -6160,9 +6125,6 @@ msgstr ""
 msgid "~C~ancel"
 msgstr ""
 
-msgid "~C~ase sensitive"
-msgstr ""
-
 msgid "~C~hanges"
 msgstr ""
 
@@ -6333,9 +6295,6 @@ msgid "~F~ile"
 msgstr ""
 
 msgid "~F~ile type marks"
-msgstr ""
-
-msgid "~F~iles (*.tpl;*.php)"
 msgstr ""
 
 msgid "~F~ind in the tags"
@@ -6621,9 +6580,6 @@ msgstr ""
 msgid "~R~efresh now"
 msgstr ""
 
-msgid "~R~egular expression"
-msgstr ""
-
 msgid "~R~emove the package"
 msgstr ""
 
@@ -6732,9 +6688,6 @@ msgstr ""
 msgid "~T~est..."
 msgstr ""
 
-msgid "~T~ext to find"
-msgstr ""
-
 msgid "~T~ile"
 msgstr ""
 
@@ -6808,9 +6761,6 @@ msgid "~W~elcome"
 msgstr ""
 
 msgid "~W~hat it is (optional)"
-msgstr ""
-
-msgid "~W~hole words only"
 msgstr ""
 
 msgid "~W~indow"

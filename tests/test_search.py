@@ -40,8 +40,10 @@ async def test_find_and_search_again(tmp_path):
         await pilot.press("ctrl+l")
         await settle(pilot)
         assert ed.selection.start == (2, 0)
-        await pilot.press("ctrl+l")  # no more: message box
+        await pilot.press("ctrl+l")  # no more below: Find wraps around to the first one
         await settle(pilot)
+        assert ed.selection.start == (0, 0) and not isinstance(app.screen, DialogScreen)
+        await run_search(pilot, app, "ctrl+f", "{$zzz}")  # not there: a message box
         assert isinstance(app.screen, DialogScreen)
         assert isinstance(app.screen.dialog, MessageBox)
         await pilot.press("enter")

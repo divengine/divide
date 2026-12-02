@@ -51,10 +51,10 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_web.py` | the web server and per-request debugging |
 | `test_outline.py` | outline of PHP and templates, following edits |
 | `test_explorer.py` | project window: file operations, clicks, local menu, tiling |
-| `test_search.py` | find and replace |
+| `test_search.py` | Find (it wraps around), Replace and Search again in divide's editor (the search itself: TurboFrame's tests) |
 | `test_history.py` | File > Open, input line histories |
 | `test_palette.py` | Go to file and the command palette on divide's menus and files (the matching itself: TurboFrame's tests) |
-| `test_findfiles.py` | Find in files and its window |
+| `test_findfiles.py` | Find in files from divide: its results along the bottom, a bound reached said (the search itself: TurboFrame's tests) |
 | `test_themes.py` | palettes, roles, 16-colour snapping, Borland golden values |
 | `test_scrollbars.py` | frame scroll bars |
 | `test_shadow.py` | a menu casts its shadow in divide (the shadow itself: TurboFrame's tests) |
