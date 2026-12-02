@@ -90,6 +90,8 @@ from divide.ui.runner import CallStackWindow, RunMixin, WatchesWindow
 from divide.ui.tracer import TraceMixin, TraceWindow
 from divide.ui.colors import ColorsMixin
 from divide.ui.outline import OutlineMixin, OutlineWindow
+from turboframe.files import SourceFile
+from turboframe.ui.editing import EditorMixin  # File > New, Open, Save, Save as, Close
 from divide.ui.palette import CM_COMMANDS, CM_GOTO_FILE, PaletteMixin  # Ctrl+P, Alt+P
 from divide.ui.language import LanguageMixin
 from turboframe.ui.language import CM_LANGUAGE  # Options > Language
@@ -255,7 +257,7 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, DesktopApp):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, EditorMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
@@ -322,7 +324,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.folder: Path | None = root.resolve() if root is not None else None  # the open folder: the project
         self._loose_dir: Path | None = None  # without a folder: where the last file opened is
         self.initial_files = files
-        self._untitled = 0
         self.search_query = ""
         self.search_replacement = ""
         self.search_options = SearchOptions()
@@ -529,8 +530,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if self.folder is not None:
             recent.add("folders", self.folder)
         if self.initial_files:
-            for f in self.initial_files:
-                self.open_file(f)
+            self.run_worker(self._open_files(list(self.initial_files)), group="editor-open")
         elif self.folder is not None:
             self.call_after_refresh(self.toggle_project)
         else:
@@ -540,6 +540,10 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.call_after_refresh(self.mcp_autostart)  # only when Options > MCP server says so
 
     # ----------------------------------------------------------- windows
+    async def _open_files(self, files: list[Path]) -> None:
+        for path in files:  # in order: the last one on top
+            await self.open_file(path)
+
     def editor_windows(self) -> list[EditorWindow]:
         return [w for w in self.windows() if isinstance(w, EditorWindow)]
 
@@ -581,41 +585,46 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         except ValueError:
             win.title = str(win.path)
 
-    def open_file(self, path: Path) -> EditorWindow | None:
-        path = path.expanduser().resolve()
-        for win in self.editor_windows():
-            if win.path == path:
-                self.raise_window(win)
-                return win
-        try:
-            text = path.read_text(encoding="utf-8") if path.exists() else ""
-        except (OSError, UnicodeDecodeError) as exc:
-            self.notify(_('Cannot open {name}: {exc}').format(name=path.name, exc=exc), severity="error")
-            return None
-        if self.folder is None:
-            self._loose_dir = path.parent
-        if path.is_file():
-            recent.add("files", path)
-        setup = self.apply_div_setup()
-        win = EditorWindow(path, text, roots=self.template_roots(), number=self.free_number())
-        win.editor.set_base_dialect(setup.dialect)
-        self._relabel(win)
+    # File > New, Open, Save, Save as, Close: TurboFrame's EditorMixin, with divide's steps in its hooks.
+    EDITOR_WINDOW = EditorWindow
+
+    def place_editor(self, window: EditorWindow) -> None:
         self._close_welcome()
-        self._insert(win)
-        self.call_after_refresh(self.resolve_includes_of, win.editor)
-        self.call_after_refresh(self.refresh_debug_marks)
-        self.call_after_refresh(self.refresh_git_state)  # its gutter marks
-        return win
+        self._insert(window)
+
+    def after_open(self, window: EditorWindow) -> None:
+        """A file opened (or an untitled window): the project's dialect, its includes, its debug marks."""
+        super().after_open(window)
+        window.editor.roots = self.template_roots()
+        if window.path is not None:
+            if self.folder is None:
+                self._loose_dir = window.path.parent
+            if window.path.is_file():
+                recent.add("files", window.path)
+            window.editor.set_base_dialect(self.apply_div_setup().dialect)
+            self.call_after_refresh(self.resolve_includes_of, window.editor)
+            self.call_after_refresh(self.refresh_debug_marks)
+        else:
+            window.editor.set_base_dialect(self.div_setup().dialect)
+
+    async def open_file(self, path: Path) -> EditorWindow | None:
+        """``path`` in its editor, on top. A file not there yet opens empty: saving creates it (an include
+        followed to a template still to write)."""
+        path = Path(path).expanduser().resolve()
+        if path.exists() or self.editor_for(path) is not None:
+            return await super().open_file(path)
+        window = EditorWindow(SourceFile(path, "", None), roots=self.template_roots(), root=self.editor_root(),
+                              number=self.free_number())
+        self.place_editor(window)
+        self.after_open(window)
+        self._show_editor(window)
+        return window
 
     def new_file(self, text: str = "", *, plain: bool = False) -> EditorWindow:
-        win = EditorWindow(None, text, roots=self.template_roots(), untitled=self._untitled, number=self.free_number())
-        win.editor.set_base_dialect(self.div_setup().dialect)
-        win.saved_text = ""  # generated text counts as unsaved
+        """An untitled window (``NONAME00.TPL``...); ``plain``: plain text, not a template."""
+        win = super().new_file(text)
         if plain:
             win.editor.lang = None
-        self._untitled += 1
-        self._close_welcome()
-        self._insert(win)
         return win
 
     def toggle_project(self) -> None:
@@ -725,7 +734,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if kind == "folder":
             self.run_worker(self.open_folder(item))  # type: ignore[arg-type]
         elif kind == "file":
-            self.open_file(item)  # type: ignore[arg-type]
+            self.run_worker(self.open_file(item), group="editor-open")  # type: ignore[arg-type]
         elif item == "new":
             self.new_file()
         elif item == "file":
@@ -745,19 +754,19 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.call_after_refresh(self.update_status)
 
     # ------------------------------------------------------------- files
-    def _write(self, win: EditorWindow) -> bool:
+    async def save(self, window: EditorWindow, path: Path | None = None) -> bool:
+        target = path or window.path
+        if target is not None and div_setup.is_setup_file(target):
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)  # .div/ comes with its first setup
+            except OSError:
+                pass  # the save says why
+        return await super().save(window, path)
+
+    def after_save(self, win: EditorWindow) -> None:
+        """Div, the language server, the renders and the project window see the saved file."""
+        super().after_save(win)
         assert win.path is not None
-        try:
-            if div_setup.is_setup_file(win.path):
-                win.path.parent.mkdir(parents=True, exist_ok=True)  # .div/ comes with its first setup
-            win.path.write_text(win.editor.text, encoding="utf-8")
-        except OSError as exc:
-            self.notify(_('Save failed: {exc}').format(exc=exc), severity="error")
-            return False
-        win.saved_text = win.editor.text
-        win.refresh_indicator()
-        self.update_status()
-        self.notify(_("Saved {name}").format(name=win.path.name), timeout=1.5)
         self.apply_div_setup()  # it may be a setup file, or a dialect file the setup names
         for view in self.setup_windows():  # Div sees the saved files: ask it again
             view.refresh_view()
@@ -765,27 +774,16 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.recheck_includes()  # a template may now exist
         self._rerender_after_save(win.path)
         self.lsp_saved(win.path, win.editor.lang)
-        self.refresh_git_state()
         project = self.project_window()
         if project is not None:
             project.project_tree.refresh_members(win.path)  # an unfolded file shows its members as saved
         self.flow_functions_saved(win.path)
-        return True
 
-    async def save(self, win: EditorWindow, *, ask_name: bool = False) -> bool:
-        if win.path is None or ask_name:
-            start = win.path.parent if win.path else self.root
-            dialog = FileDialog(_('Save file as'), start, name=win.path.name if win.path else "", ok_label=_('~O~K'))
-            if await self.run_dialog(dialog) != Command.OK or dialog.chosen is None:
-                return False
-            win.path = dialog.chosen
-            win.editor.set_path(dialog.chosen)
-            self._relabel(win)
-            if self._write(win):
-                self.refresh_project()
-                return True
+    async def save_as(self, window: EditorWindow) -> bool:
+        if not await super().save_as(window):
             return False
-        return self._write(win)
+        self.refresh_project()
+        return True
 
     def refresh_project(self) -> None:
         """Show files created outside the project window (Save as)."""
@@ -803,13 +801,17 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return await self.save(win)
         return choice == Command.NO
 
-    @work(exclusive=True, group="close")
-    async def close_window(self, window: Window) -> None:
-        if isinstance(window, EditorWindow) and not await self.confirm_close(window):
-            return
+    def after_close(self, window: EditorWindow) -> None:
+        super().after_close(window)
+        self.lsp_closed(window.path, window.editor.lang)
+        self._remove_window(window)  # with the views of it (data tree, dialector, Flow)
+
+    async def close_window(self, window: Window) -> bool:
+        """The close icon, Alt+F3: an editor asks about unsaved changes first."""
         if isinstance(window, EditorWindow):
-            self.lsp_closed(window.path, window.editor.lang)
+            return await self.close_editor(window)
         self._remove_window(window)
+        return True
 
     # ---------------------------------------------------------- commands
     def action_command(self, name: str) -> None:
@@ -876,18 +878,15 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 start = editor.path.parent if editor and editor.path else self.root
                 dialog = FileDialog(_('Open a file'), start)
                 if await self.run_dialog(dialog) == Command.OK and dialog.chosen:
-                    self.open_file(dialog.chosen)
+                    await self.open_file(dialog.chosen)
             case Command.SAVE if editor or isinstance(win, (JsonTreeWindow, DialectorWindow, DivSetupWindow, FlowView)):
                 await self.save(editor or win.source)  # type: ignore[union-attr]
             case Command.SAVE_AS if editor or isinstance(win, (JsonTreeWindow, DialectorWindow, DivSetupWindow, FlowView)):
-                await self.save(editor or win.source, ask_name=True)  # type: ignore[union-attr]
+                await self.save_as(editor or win.source)  # type: ignore[union-attr]
             case Command.SAVE_ALL:
-                for w in self.editor_windows():
-                    if w.dirty and not await self.save(w):
-                        return
+                await self.save_all()
             case Command.CLOSE if win:
-                if not isinstance(win, EditorWindow) or await self.confirm_close(win):
-                    self._remove_window(win)
+                await self.close_window(win)
             case Command.CLOSE_ALL:
                 for w in list(self.windows()):
                     if isinstance(w, EditorWindow) and not await self.confirm_close(w):
@@ -1044,7 +1043,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case _ if command == CM_DATA_PROVIDER:
                 await self.data_provider_box()
             case _ if command == CM_EDIT_DATA:
-                self.edit_data()
+                await self.edit_data()
             case _ if command == CM_CHECK:
                 await self.check_command()
             case _ if command == CM_MESSAGES:
@@ -1052,7 +1051,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case _ if command in (CM_NEXT_ERROR, CM_PREV_ERROR):
                 self.jump_to_diagnostic(forward=command == CM_NEXT_ERROR)
             case _ if command == CM_DATA_TREE:
-                self.toggle_data_tree()
+                await self.toggle_data_tree()
             case _ if command == CM_FLOW_MODEL:
                 source = self.flow_source()
                 if source is None:
@@ -1247,7 +1246,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             await self.no_folder()  # no project, no file: whose setup would it be
             return
         file = div_setup.user_file() if user else div_setup.project_file(self.root)
-        source = self.open_file(file)  # a new file: an empty buffer, F2 creates it
+        source = await self.open_file(file)  # a new file: an empty buffer, F2 creates it
         if source is None:
             return
         view = next((w for w in self.setup_windows() if w.source is source), None)
@@ -1333,7 +1332,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 return
             case "dialect":
                 if setup.dialect_source is not None:
-                    self.open_file(setup.dialect_source)
+                    await self.open_file(setup.dialect_source)
                     await self.open_dialector()
                 return
             case "trust":
@@ -1529,7 +1528,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if target is None:
             return
         if target.file is not None:
-            self.open_file(target.file)
+            await self.open_file(target.file)
             return
         # Not found: offer to create it where Div looks first, next to the template.
         ext = self.div_setup().template_ext
@@ -1546,7 +1545,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         self.refresh_project()
         self.recheck_includes()
-        self.open_file(new)
+        await self.open_file(new)
 
     async def goto_file_named(self, win: EditorWindow) -> None:
         """PHP: open the file a string under the cursor names (``new div('page.tpl')``,
@@ -1568,7 +1567,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             for candidate in (name, name + self.div_setup().template_ext):
                 path = (base / candidate).resolve()
                 if path.is_file():
-                    self.open_file(path)
+                    await self.open_file(path)
                     return
         self.notify(_('{name}: no such file next to {display_name} or in the project').format(name=name, display_name=win.display_name), timeout=3)
 
@@ -1816,8 +1815,14 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def goto_location(self, path: Path | None, start: int, end: int | None = None) -> None:
         win = self.window_for(path) if path is not None else None
-        if win is None and path is not None:
-            win = self.open_file(path)
+        if win is not None:
+            self._select_in(win, start, end)
+        elif path is not None:
+            self._open_and_select(path, start, end)
+
+    @work(group="editor-open")
+    async def _open_and_select(self, path: Path, start: int, end: int | None = None) -> None:
+        win = await self.open_file(path)
         if win is not None:
             self._select_in(win, start, end)
 
@@ -1911,18 +1916,18 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         elif command == CM_DATA_DEFAULT:
             self._remember_data_file(template, None)
 
-    def edit_data(self) -> None:
+    async def edit_data(self) -> None:
         """Open the template's data file (a new one if it does not exist yet)."""
         template = self.render_target()
         if template is None:
             self.notify(_('Open a Div template first'), severity="warning")
             return
         if (found := self.provider_for(template)) is not None and self.folder is not None:
-            self.open_file(self.folder / found.php)  # its data is what this script prints
+            await self.open_file(self.folder / found.php)  # its data is what this script prints
             self.notify(_('{template} takes its data from {script}: Run > Refresh template data').format(
                 template=template.name, script=found.php), timeout=4)
             return
-        win = self.open_file(self.data_file_for(template))
+        win = await self.open_file(self.data_file_for(template))
         if win is not None and not win.path.exists() and not win.editor.text:
             win.editor.load_text("{\n    \n}\n")
             win.saved_text = ""
@@ -2043,7 +2048,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if isinstance(active, EditorWindow) and active.path is not None and active.path.suffix == ".dialect":
             source = active
         elif isinstance(active, EditorWindow) and active.editor.div_enabled and active.editor.dialect.source is not None:
-            source = self.open_file(active.editor.dialect.source)
+            source = await self.open_file(active.editor.dialect.source)
         else:
             dialog = InputDialog(
                 _('New dialect'), _('Dialect ~f~ile'), "my.dialect",
@@ -2064,7 +2069,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     await self.run_dialog(information(_('Dialector'), _('Cannot create {name}: {exc}').format(name=path.name, exc=exc.strerror or exc)))
                     return
                 self.refresh_project()
-            source = self.open_file(path)
+            source = await self.open_file(path)
         if source is None:
             return
         view = next((d for d in self.dialector_windows() if d.source is source), None)
@@ -2230,7 +2235,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if existing is not None:
             existing.editor.load_text(text)
             existing.saved_text = text
-        self.open_file(target)
+        await self.open_file(target)
 
     async def import_dialect(self, win: DialectorWindow) -> None:
         """Take the tags of another dialect file, or of PHP define() lines."""
@@ -2379,9 +2384,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             await self.run_dialog(information(_('Save translation'), _('Cannot write {name}: {exc}').format(name=out.name, exc=exc.strerror or exc)))
             return
         self.refresh_project()
-        self.open_file(out)
+        await self.open_file(out)
 
-    def toggle_data_tree(self) -> None:
+    async def toggle_data_tree(self) -> None:
         """Code <-> tree: from a tree go to its code; from JSON code (or a template's data) open its tree;
         a Runner Flow's code <-> its Flow window."""
         active = self.active_window()
@@ -2397,7 +2402,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         source = active if isinstance(active, EditorWindow) and active.editor.lang == "json" else None
         if source is None:
             template_window = active if isinstance(active, EditorWindow) else None
-            self.edit_data()
+            await self.edit_data()
             source = self.active_editor()
             if source is None or source.editor.lang != "json":
                 return
@@ -2427,15 +2432,13 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     @on(ProjectTree.FileSelected)
     def _file_selected(self, event: ProjectTree.FileSelected) -> None:
         event.stop()
-        self.open_file(event.path)
+        self.run_worker(self.open_file(event.path), group="editor-open")
 
     @on(ProjectTree.MemberSelected)
     def _member_selected(self, event: ProjectTree.MemberSelected) -> None:
         """Enter on a class, a method, a heading... in the project window: its file, there."""
         event.stop()
-        win = self.open_file(event.path)
-        if win is not None:
-            self._select_in(win, event.start, event.end)
+        self._open_and_select(event.path, event.start, event.end)
 
     @on(DivEditor.Changed)
     @on(DivEditor.SelectionChanged)
@@ -2550,8 +2553,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         ed = win.editor
         if ed.lang == "json":
-            here = ed.document.get_index_from_location(min(ed.selection.start, ed.selection.end))
-            if ed.json_error is None and (diag := ed.diagnostic_at(here)) is not None:  # a Div setup's entry left out
+            here = min(ed.selection.start, ed.selection.end)
+            if ed.json_error is None and (diag := ed.diagnostic_at(*here)) is not None:  # a Div setup's entry left out
                 status.set_hint(_("Warning: ") + diag.message)
                 return
             if ed.json_error is not None:
@@ -2569,8 +2572,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             status.set_hint(debug_hint)
             return
         if ed.lang == "php":
-            here = ed.document.get_index_from_location(min(ed.selection.start, ed.selection.end))
-            if (diag := ed.diagnostic_at(here)) is not None:
+            here = min(ed.selection.start, ed.selection.end)
+            if (diag := ed.diagnostic_at(*here)) is not None:
                 status.set_hint(diag.message)
                 return
             if not shutil.which("php"):
@@ -2582,8 +2585,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             status.set_hint(f"{hint} · {self.lsp_status('php')}")
             return
         if ed.div_enabled:
-            here = ed.document.get_index_from_location(min(ed.selection.start, ed.selection.end))
-            if (diag := ed.diagnostic_at(here)) is not None:
+            here = min(ed.selection.start, ed.selection.end)
+            if (diag := ed.diagnostic_at(*here)) is not None:
                 status.set_hint((_("Error: ") if diag.severity == "error" else _("Warning: ")) + diag.message)
                 return
             d = ed.dialect

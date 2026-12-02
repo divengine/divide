@@ -773,7 +773,7 @@ class SimulationMixin:
         if dialog.edit:
             path = dialog.path_of(dialog.values["doubles"])
             if path is not None and path.is_file():
-                self.open_file(path)  # type: ignore[attr-defined]
+                await self.open_file(path)  # type: ignore[attr-defined]
             return
         spec_from = dialog.path_of(dialog.values["doubles"])
         context_from = _('typed') if dialog.values["context"].startswith("{") else dialog.values["context"]

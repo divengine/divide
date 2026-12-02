@@ -295,4 +295,4 @@ class HelpWindow(_TVWindow):
         return manual.book_of(self.view.name_)
 
     def action_close(self) -> None:
-        self.app.close_window(self)  # type: ignore[attr-defined]
+        self.app.request_close(self)  # type: ignore[attr-defined]

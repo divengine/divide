@@ -678,10 +678,6 @@ msgid "Cannot move {rel}: {exc}"
 msgstr "No se puede mover {rel}: {exc}"
 
 #, python-brace-format
-msgid "Cannot open {name}: {exc}"
-msgstr "No se puede abrir {name}: {exc}"
-
-#, python-brace-format
 msgid "Cannot read the template {template}"
 msgstr "No se puede leer la plantilla {template}"
 
@@ -3174,13 +3170,6 @@ msgstr "Guardar el contexto en"
 msgid "Save e~x~ample template..."
 msgstr "Guardar plantilla de e~j~emplo..."
 
-#, python-brace-format
-msgid "Save failed: {exc}"
-msgstr "No se pudo guardar: {exc}"
-
-msgid "Save file as"
-msgstr "Guardar archivo como"
-
 msgid "Save scenario"
 msgstr "Guardar escenario"
 
@@ -3227,10 +3216,6 @@ msgstr "Guardado en {path} ({pinned})"
 
 msgid "Saved to"
 msgstr "Guardado en"
-
-#, python-brace-format
-msgid "Saved {name}"
-msgstr "{name} guardado"
 
 msgid "Say into which branch it goes (main, for example)."
 msgstr "Indica en qué rama entra (main, por ejemplo)."
@@ -7659,4 +7644,16 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "~L~anguage"
 #~ msgstr "~I~dioma"
+
+#~ msgid "Cannot open {name}: {exc}"
+#~ msgstr "No se puede abrir {name}: {exc}"
+
+#~ msgid "Save failed: {exc}"
+#~ msgstr "No se pudo guardar: {exc}"
+
+#~ msgid "Save file as"
+#~ msgstr "Guardar archivo como"
+
+#~ msgid "Saved {name}"
+#~ msgstr "{name} guardado"
 

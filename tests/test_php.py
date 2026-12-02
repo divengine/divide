@@ -82,7 +82,7 @@ async def test_php_editor(tmp_path: Path):
             if ed.diagnostics:
                 break
         assert [d.severity for d in ed.diagnostics] == ["error"]
-        assert any(name == "diag.error" for row in ed._highlights.values() for *_, name in row)
+        assert any(name == "diag.error" for row in ed._diagnostic_spans.values() for *_, name in row)  # drawn over the colours
         await pilot.press("alt+f9")
         await settle(pilot)
         await pilot.press("enter")  # the box: "Errors: press any key"

@@ -41,6 +41,39 @@ async def test_open_edit_save(tmp_path):
         assert tpl.read_text(encoding="utf-8").startswith("XY<!--{")
 
 
+async def test_a_file_changed_on_disk_is_not_overwritten_without_asking(tmp_path):
+    """TurboFrame's saves: written whole (atomic), and a file another program changed since it was read asks
+    first; Cancel keeps the disk's version, Overwrite writes the editor's."""
+    import os
+
+    from divide.ui.dialogs import MessageBox
+
+    page = tmp_path / "page.tpl"
+    page.write_text("mine\n", encoding="utf-8")
+    app = Divide(tmp_path, [page])
+    async with app.run_test(size=(100, 30)) as pilot:
+        for _ in range(40):
+            await pilot.pause(0.02)
+            if app.active_editor() is not None:
+                break
+        win = app.active_editor()
+        page.write_text("theirs, longer\n", encoding="utf-8")
+        later = page.stat().st_mtime + 5
+        os.utime(page, (later, later))
+        win.editor.insert("x")
+        await pilot.press("f2")
+        await settle(pilot, 6)
+        assert isinstance(app.screen, DialogScreen) and isinstance(app.screen.dialog, MessageBox)
+        await pilot.press("escape")  # Cancel
+        await settle(pilot, 6)
+        assert page.read_text(encoding="utf-8") == "theirs, longer\n" and win.dirty
+        await pilot.press("f2")
+        await settle(pilot, 6)
+        await pilot.press("o")  # Overwrite
+        await settle(pilot, 6)
+        assert page.read_text(encoding="utf-8") == "xmine\n" and not win.dirty
+
+
 async def test_dialect_detected(tmp_path):
     (tmp_path / "angle.dialect").write_text("{'DIV_TAG_REPLACEMENT_PREFIX': '<<', 'DIV_TAG_REPLACEMENT_SUFFIX': '>>'}", encoding="utf-8")
     tpl = tmp_path / "a.tpl"

@@ -304,7 +304,7 @@ async def test_a_deleted_open_folder_and_the_buffers_are_left_alone(tree):
     app = Divide(tree, [])
     async with app.run_test(size=(100, 30)) as pilot:
         t = await project(pilot, app)
-        app.open_file(tree / "a" / "x.txt")
+        await app.open_file(tree / "a" / "x.txt")
         await until(pilot, lambda: app.window_for(tree / "a" / "x.txt") is not None, "the file did not open")
         await opened(pilot, t, tree / "a")
         await opened(pilot, t, tree / "a" / "deep")

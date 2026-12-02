@@ -343,7 +343,7 @@ class RunMixin:
 
     async def _debug_paused(self, location: Location) -> None:
         if location.file is not None:
-            win = self.open_file(location.file)
+            win = await self.open_file(location.file)
             if win is not None:
                 win.editor.move_cursor((location.line - 1, 0), center=True)
                 win.editor.focus()
@@ -582,7 +582,7 @@ class RunMixin:
         frame = frames[index]
         self.debug_frame = frame.level
         if frame.file is not None:
-            win = self.open_file(frame.file)
+            win = await self.open_file(frame.file)
             if win is not None:
                 win.editor.move_cursor((frame.line - 1, 0), center=True)
         await self.refresh_debug_windows()

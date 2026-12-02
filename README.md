@@ -310,7 +310,7 @@ file only to colour, and reports nothing about it.
   - `lexer.py` — dialect-aware lexer → `Token(start, end, kind)`
   - `diagnostics.py` — Div errors and warnings for the editor and the Messages window
   - `complete.py` — completion of variables, loops, include paths and tags
-- `src/divide/editor/` — `DivEditor` (Textual `TextArea` fed by the lexer instead of tree-sitter) and theme
+- `src/divide/editor/`: `DivEditor` (TurboFrame's `CodeEditor` fed by the lexer instead of tree-sitter for Div and Div JSON) and its themes
 - `src/divide/ui/` — Turbo Vision pieces on [textual-vision](https://pypi.org/project/textual-vision/):
   editor / project windows, message boxes, file dialog, completion list, project file operations,
   the dialector, the help window; `HRule` / `VRule` divide a window and join its frame in Ts

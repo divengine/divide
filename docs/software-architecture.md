@@ -61,7 +61,7 @@ flowchart TB
         Windows["Windows & dialogs<br/>editor, project, messages, output, help,<br/>jsontree, dialector, tracer, git, diff,<br/>forge, composer, div setup, welcome, mcp,<br/>run flow, flow tree, flow designer, functions,<br/>test function, flow simulation, mock simulation"]
     end
     subgraph Editor["Editor: divide.editor"]
-        DivEditor["DivEditor<br/>(TextArea + divide's highlighting)"]
+        DivEditor["DivEditor<br/>(TurboFrame's CodeEditor + divide's highlighting)"]
         Search["search"]
         ETheme["editor themes"]
     end
@@ -94,7 +94,7 @@ flowchart TB
 |---|---|
 | `divide.app` | The `Divide` application: menu bar, status line, key bindings, the command dispatcher (`run_command`), window layout, the glue between editors and services. It is composed from the feature mixins. |
 | `divide.ui` | Turbo Vision windows, dialogs and lists. One module per feature area, usually a window or dialog plus a mixin that adds the feature to the app. |
-| `divide.editor` | `DivEditor`, the text editor (Textual's TextArea with divide's highlighting for Div and Div JSON, tree-sitter for PHP), plus find/replace and the editor colour themes. |
+| `divide.editor` | `DivEditor`, the text editor (TurboFrame's `CodeEditor` with divide's highlighting for Div and Div JSON, tree-sitter for PHP), and the editor colour themes (TurboFrame's). |
 | `divide.lang` | The languages: which files they own, and their lexers, checkers, completion and outline. UI-independent. `treesitter`: the grammars of the other files of a project (HTML, CSS, JavaScript, Markdown, SQL, XML, YAML, TOML, shell); `plain`: INI and CSV. |
 | `divide.run` | Everything that runs an external program: render and resolve through the bridge, a template's engine, data file, dialect and checks as the IDE sees them (`workbench`, shared by the editor and the MCP server), scripts, the web server, the DBGp debugger, the render trace, the Div setup (`setup`), Runner Flows (`flow`: find Runner, run its bootstrap, read a saved context; `flowmodel`: a Flow's structure from its YAML, in-place edits, Runner's check; `flowedit`: the Designer's structural edits; `flowfunctions`: the Flow's Modules and Functions), one Function tested with its real dependencies (`functest`), a Flow simulated by Runner with test doubles, no Function code run (`simulate`), a Function's Mock Simulation, its real PHP with its declared dependencies doubled (`funcscan`: what its file asks its context for; `funcsim`: the run; `functrace`: its PHP line trace), git (`git`), the forges (`forge`, through `gh` and `tea`), Composer (`composer`), the folders watched for outside changes (`fswatch`), and the guard that no child outlives divide (`children`). UI-independent. |
 | `divide.mcpserver` | divide's own MCP server, standard library only: `tools` (the seven tools, on `divide.run`), `protocol` (MCP's JSON-RPC in both eras), `http` (Streamable HTTP on `/mcp`, run by the IDE: Options > MCP server, `divide.ui.mcp`) and `stdio` (`divide --mcp PROJECT`). The project's setup, a template's checks, renders and the render trace for MCP clients, without the UI. See 4.1. |

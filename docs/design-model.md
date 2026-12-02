@@ -73,7 +73,7 @@ classDiagram
 | Class | Module | Responsibility |
 |---|---|---|
 | `_TVWindow` | windows (from `turboframe.ui.windows`) | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
-| `EditorWindow` / `EditorView` | windows | A file in a `DivEditor`, its path, dirty flag and indicator (`line:col`). |
+| `EditorWindow` / `EditorView` | windows | A file in a `DivEditor` (TurboFrame's `EditorWindow`): its path, file stamp, dirty flag and indicator (`line:col`). |
 | `ProjectWindow` / `ProjectTree` | windows | The project folder as a tree. Hidden folders, file marks, a click to select, a double click to open. |
 | `LocationsWindow` | windows | A list of lines, each possibly a place in a file. Enter jumps there. Base of `MessagesWindow` and `FindResultsWindow`. |
 | `OutputWindow` | windows | The output of a render or a script. |
@@ -116,11 +116,19 @@ classDiagram
 
 ## 3. Editor (`divide.editor`)
 
-- **`DivEditor`** (a Textual `TextArea`) knows its language (`lang`) and, for
-  templates, its dialect. It builds the highlight map with divide's lexers
-  (`_LexerCache` keyed by text and dialect) or with tree-sitter for PHP. It
-  holds diagnostics and paints them, exposes `div_blocks()` for the outline,
-  posts `DiagnosticsChanged`, and repaints itself when the theme changes.
+- **`DivEditor`** (TurboFrame's `CodeEditor`, a Textual `TextArea`) knows its
+  language (`lang`) and, for templates, its dialect. It builds the highlight map
+  with divide's lexers (`_LexerCache` keyed by text and dialect) or with
+  tree-sitter for PHP, holds the diagnostics (Div's, `php -l`'s and the
+  language server's), completes templates with Div's provider, exposes
+  `div_blocks()` for the outline and posts `DiagnosticsChanged`. `CodeEditor`
+  draws the diagnostics and marks over the colours, the gutter's marks, the
+  completion, signature, documentation and hover popups, and repaints on a
+  theme change; the editor themes are TurboFrame's (`turboframe.ui.editor`).
+- **Files** are read and saved by TurboFrame's `EditorMixin` (`turboframe.files`):
+  a save is atomic, and asks before overwriting a file another program
+  changed since it was read. divide's steps go in its hooks (`after_open`,
+  `after_save`, `after_close`).
 - **`search`**: `SearchOptions`, `compile_pattern`, `find`, `replace_all`.
   Find, Replace and Find in files all use them.
 

@@ -916,7 +916,7 @@ class CommitDialog(_Dialog):
 
     DEFAULT_CSS = """
     CommitDialog { width: 78; height: 20; }
-    CommitDialog EditorView { height: 1fr; }
+    CommitDialog DivEditor { height: 1fr; }
     CommitDialog .cm-what { height: 2; color: $text-muted; background: $surface; }
     CommitDialog .cm-what.-bad { color: $error; }
     CommitDialog CheckBoxes { width: 1fr; }
@@ -1217,7 +1217,7 @@ class GitMixin:
             return
         self._show_diff(_('Commit {oid}').format(oid=oid[:7]), text)
 
-    def on_diff_view_line_chosen(self, message: DiffView.LineChosen) -> None:
+    async def on_diff_view_line_chosen(self, message: DiffView.LineChosen) -> None:
         """Enter on a diff's line: the file, at that line."""
         root = self.git_root
         if root is None:
@@ -1226,7 +1226,7 @@ class GitMixin:
         if not file.is_file():
             self.notify(_('{file} is not there (deleted)').format(file=message.path), timeout=3)  # type: ignore[attr-defined]
             return
-        win = self.open_file(file)  # type: ignore[attr-defined]
+        win = await self.open_file(file)  # type: ignore[attr-defined]
         if win is not None:
             row = min(message.line - 1, win.editor.document.line_count - 1)
             win.editor.move_cursor((max(0, row), 0))
@@ -1300,7 +1300,7 @@ class GitMixin:
             case "open" if row is not None and row.kind == "change":
                 file = root / row.item.path  # type: ignore[union-attr]
                 if file.is_file():
-                    self.open_file(file)  # type: ignore[attr-defined]
+                    await self.open_file(file)  # type: ignore[attr-defined]
                 else:
                     self.notify(_('{file} is not there (deleted)').format(file=row.item.path), timeout=3)  # type: ignore[attr-defined,union-attr]
             case "commit" | "amend":

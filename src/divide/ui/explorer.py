@@ -163,14 +163,14 @@ class ExplorerMixin:
             return
         match action:
             case "open" if member is not None:
-                win = self.open_file(tree.selected_path)  # type: ignore[attr-defined]
+                win = await self.open_file(tree.selected_path)  # type: ignore[attr-defined]
                 if win is not None:
                     self._select_in(win, member.start, member.end)  # type: ignore[attr-defined]
                 return
             case "open":
                 path = tree.selected_path
                 if path is not None and path.is_file():
-                    self.open_file(path)  # type: ignore[attr-defined]
+                    await self.open_file(path)  # type: ignore[attr-defined]
                 elif path is not None and tree.cursor_node is not None:
                     tree.cursor_node.toggle()
             case "new_file":
@@ -232,7 +232,7 @@ class ExplorerMixin:
             return None
         await tree.reveal(target)
         if not folder:
-            self.open_file(target)  # type: ignore[attr-defined]
+            await self.open_file(target)  # type: ignore[attr-defined]
         return target
 
     async def rename_entry(self, tree: ProjectTree) -> Path | None:

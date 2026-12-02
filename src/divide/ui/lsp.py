@@ -327,7 +327,7 @@ class LspMixin:
         text = ed.text
         word = (re.search(r"[\w$]*$", text[:offset]).group(0) + re.match(r"\w*", text[offset:]).group(0)).lstrip("$")  # type: ignore[union-attr]
         place = found[0]
-        target = self.window_for(place.path) or self.open_file(place.path)  # type: ignore[attr-defined]
+        target = self.window_for(place.path) or await self.open_file(place.path)  # type: ignore[attr-defined]
         if target is None:
             return True
         text = target.editor.text

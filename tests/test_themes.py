@@ -214,7 +214,7 @@ async def test_switching_repaints_everything(tmp_path):
     async with app.run_test(size=(90, 26)) as pilot:
         await settle(pilot)
         editor = next(w for w in app.windows() if isinstance(w, EditorWindow)).editor
-        assert app.theme == themes.DEFAULT and editor.theme == "turbo-pascal"
+        assert app.theme == themes.DEFAULT and editor.theme == "turbo-pascal-editor"
         output = OutputWindow(number=9)
         app.insert_window(output)
         await settle(pilot)
@@ -223,7 +223,7 @@ async def test_switching_repaints_everything(tmp_path):
         await settle(pilot)
         palette = themes.current()
         assert palette.name == "modern-dark"
-        assert editor.theme == "modern-dark" and output.view.theme == "modern-dark-output"
+        assert editor.theme == "modern-dark-editor" and output.view.theme == "modern-dark-output"
         desktop = app.screen.query_one(Background)
         assert desktop.styles.background.hex.upper() == palette.colour("desktop").upper()
         assert output.styles.background.hex.upper() == palette.colour("output-bg").upper()

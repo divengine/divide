@@ -61,7 +61,7 @@ class ContextDialog(_Dialog):
     ContextDialog { width: 76; height: 24; }
     ContextDialog .context-view { height: 1fr; }
     ContextDialog ContextTree { height: 1fr; background: $window-content-background; }
-    ContextDialog EditorView { height: 1fr; }
+    ContextDialog DivEditor { height: 1fr; }
     ContextDialog .context-hint { height: 1; color: $text; }
     """
 

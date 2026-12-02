@@ -670,25 +670,30 @@ class FlowFunctionsMixin:
             if win.is_mounted:
                 win.reload()
 
-    def flow_open_function_file(self, path: Path) -> EditorWindow | None:
+    def flow_open_function_file(self, path: Path) -> None:
         """A Function in the PHP editor, at its top-level ``return`` (the callable)."""
-        win = self.open_file(path)  # type: ignore[attr-defined]
+        self.run_worker(self._flow_open_function_file(path), group="editor-open")  # type: ignore[attr-defined]
+
+    async def _flow_open_function_file(self, path: Path) -> None:
+        win = await self.open_file(path)  # type: ignore[attr-defined]
         if win is None:
-            return None
+            return
         info = ff.inspect_source(path)
         if info.line:
             text = win.editor.text
             lines = text.split("\n")
             start = sum(len(x) + 1 for x in lines[: info.line - 1])
             self.call_after_refresh(lambda: self._select_in(win, start))  # type: ignore[attr-defined]
-        return win
 
     def flow_goto_reference(self, ref: ff.Reference) -> None:
         """A Step that uses a Function: in the Flow Designer (the Flow opened if it is not)."""
+        self.run_worker(self._flow_goto_reference(ref), group="editor-open")  # type: ignore[attr-defined]
+
+    async def _flow_goto_reference(self, ref: ff.Reference) -> None:
         source = next((w for w in self.editor_windows() if w.path is not None  # type: ignore[attr-defined]
                        and ff._key(w.path) == ff._key(ref.flow)), None)
         if source is None:
-            source = self.open_file(ref.flow)  # type: ignore[attr-defined]
+            source = await self.open_file(ref.flow)  # type: ignore[attr-defined]
         if source is not None:
             self.open_flow_window(source, "design", ("step", ref.block, ref.step))  # type: ignore[attr-defined]
 
@@ -775,7 +780,7 @@ class FlowFunctionsMixin:
             except OSError as exc:
                 await self.run_dialog(information(_('Functions'), str(exc)))  # type: ignore[attr-defined]
                 return
-        self.open_file(path)  # type: ignore[attr-defined]
+        await self.open_file(path)  # type: ignore[attr-defined]
 
     def flow_functions_saved(self, path: Path) -> None:
         """A file was saved: a Function, a Flow or the project's settings may say something else now."""

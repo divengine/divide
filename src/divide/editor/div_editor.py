@@ -4,8 +4,11 @@ Textual's TextArea highlights through tree-sitter queries. Div has no
 tree-sitter grammar (and its dialects change the tags at runtime), so for
 templates and JSON the highlight map builder is replaced by divide's lexers.
 PHP keeps Textual's own builder, with tree-sitter's PHP grammar. The map
-format is Textual's: ``{line: [(start_byte, end_byte | None, name)]}``;
-diagnostics are drawn over it.
+format is Textual's: ``{line: [(start_byte, end_byte | None, name)]}``.
+
+The rest is TurboFrame's ``CodeEditor``: a selectable Turbo Vision view with
+the completion, signature, documentation and hover popups, the diagnostics and
+marks drawn over the colours, the debugger's and git's marks in the gutter.
 """
 
 from __future__ import annotations
@@ -13,30 +16,25 @@ from __future__ import annotations
 import bisect
 from pathlib import Path
 
-from rich.style import Style
-from textual.geometry import Region, Spacing
+from textual import events
 from textual.message import Message
-from textual.widgets import TextArea
+from turboframe.ui.editor import EDITOR, CodeEditor
 
 from divide.lang.div.dialect import DEFAULT_DIALECT, Dialect
 from divide.lang import divjson
 from divide.lang.divjson import DivJsonError
+from divide.lang.div.complete import CompletionResult, complete
 from divide.lang.div.diagnostics import Diagnostic, check, include_paths
 from divide.lang.div.lexer import Lexer
 from divide import lang as languages
 from divide.lang import php, plain, treesitter
 
-from divide import themes
 from divide.run import setup as div_setup
 from divide.run import workbench
 
-from . import theme as editor_themes
+from . import theme as editor_themes  # noqa: F401  (divide's colours for the Output window's Div tags)
 
 DIV_EXTENSIONS = set(languages.DIV.extensions)
-
-
-
-
 JSON_EXTENSIONS = set(languages.JSON.extensions)
 language_of = languages.language_of
 
@@ -68,17 +66,24 @@ class _LexerCache:
 _LEXERS = _LexerCache()
 
 
-class _Mark:
-    """A highlight span that is not a token (diagnostic overlay)."""
-
-    __slots__ = ("start", "end", "kind")
-
-    def __init__(self, start: int, end: int, kind: str) -> None:
-        self.start, self.end, self.kind = start, end, kind
-
-
-class DivEditor(TextArea):
+class DivEditor(CodeEditor):
     """Editor for one file: Div templates and Div JSON are highlighted (and JSON validated)."""
+
+    LANGUAGES: dict[str, str | None] = {}  # divide picks the grammar itself (_set_language)
+    SMART_LANGUAGES = frozenset({"php"})  # the language server's: completion, signatures, hovers
+
+    DEFAULT_CSS = """
+    DivEditor, DivEditor:focus {
+        scrollbar-size: 1 1;
+        scrollbar-background: $secondary;
+        scrollbar-background-hover: $secondary;
+        scrollbar-background-active: $secondary;
+        scrollbar-color: $background;
+        scrollbar-color-hover: $primary;
+        scrollbar-color-active: $primary;
+        scrollbar-corner-color: $secondary;
+    }
+    """
 
     class DialectChanged(Message):
         def __init__(self, editor: "DivEditor", dialect: Dialect) -> None:
@@ -86,43 +91,16 @@ class DivEditor(TextArea):
             self.editor = editor
             self.dialect = dialect
 
-    def _render_line(self, y: int):
-        """TextArea paints the selection before the syntax colours, so a selected keyword kept its
-        own colour on the selection's background (yellow on light grey: unreadable). As Borland's
-        editors do, a block is drawn in the selection's colours only: the selection goes last, as
-        one more highlight of its lines."""
-        start, end = self.selection
-        if start == end:
-            return super()._render_line(y)
-        try:
-            row = self.wrapped_document._offset_to_line_info[y + self.scroll_offset.y][0]
-        except (IndexError, KeyError, TypeError):
-            return super()._render_line(y)
-        (top_row, top_col), (bottom_row, bottom_col) = sorted((start, end))
-        if not top_row <= row <= bottom_row:
-            return super()._render_line(y)
-        text = self.document.get_line(row)
-        a = top_col if row == top_row else 0
-        b = bottom_col if row == bottom_row else len(text)
-        if b <= a:
-            return super()._render_line(y)
-        spans = self._highlights[row]
-        spans.append((len(text[:a].encode()), len(text[:b].encode()), editor_themes.SELECTION))
-        try:
-            return super()._render_line(y)
-        finally:
-            spans.pop()
-
     def __init__(
         self,
         text: str = "",
         *,
         path: Path | None = None,
         roots: list[Path] | None = None,
-        kind: str = editor_themes.EDITOR,  # or OUTPUT: the colours of the Output window
-        **kwargs,
+        kind: str = EDITOR,  # or OUTPUT: the colours of the Output window
+        read_only: bool = False,
     ) -> None:
-        self.path = path
+        self._path = path  # the editor's path until it is in a window (CodeEditor.path)
         self.roots = roots or []
         self.lang = language_of(path)
         self.json_error: DivJsonError | None = None
@@ -143,18 +121,12 @@ class DivEditor(TextArea):
         self._text_cache: str | None = None  # PHP: the text last sent to be checked
         self.lint_diagnostics: list[Diagnostic] = []  # from php -l
         self.server_diagnostics: list = []  # from the language server
-        super().__init__(
-            text,
-            soft_wrap=False,
-            tab_behavior="indent",
-            show_line_numbers=True,
-            **kwargs,
-        )
-        self.kind = kind
-        for theme in editor_themes.all_themes():
-            self.register_theme(theme)
-        self.apply_palette()
+        self._diagnostic_spans: dict = {}
+        self._mark_spans: dict = {}
+        super().__init__(text, path=path, read_only=read_only, kind=kind)
         self._set_language()
+        if self.language is None:
+            self._build_highlight_map()  # again: CodeEditor starts without diagnostics and marks
 
     def _set_language(self) -> None:
         """PHP and the other files of a project (HTML, YAML...) are parsed by tree-sitter
@@ -175,24 +147,16 @@ class DivEditor(TextArea):
         return self.language is not None
 
     def on_mount(self) -> None:
-        self.app.theme_changed_signal.subscribe(self, lambda _theme: self.apply_palette())
         if self.lang == "php" or self.is_flow:
             self.post_message(self.CheckRequested(self))
 
-    def reveal_cursor(self) -> None:
-        """The cursor in view with its line in the middle, and sideways only as far as needed,
-        with the selection's start too when both fit: TextArea's ``center=True`` centres the
-        column as well, scrolling away the start of a line that fits in the window."""
-        self._recompute_cursor_offset()
-        x, y = self._cursor_offset
-        start_x, start_y = self.wrapped_document.location_to_offset(self.selection.start)
-        left, right = x, x + 3
-        if start_y == y and abs(start_x - x) + 3 <= self.scrollable_content_region.width - self.gutter_width:
-            left, right = min(start_x, x), max(start_x, x) + 3
-        self.scroll_to_region(Region(left, y, right - left, 1), spacing=Spacing(right=self.gutter_width),
-                              animate=False, force=True)
-        self.scroll_to(y=max(0, y - self.scrollable_content_region.height // 2), animate=False, force=True,
-                       immediate=True)
+    @property
+    def path(self) -> Path | None:
+        return CodeEditor.path.fget(self)  # type: ignore[attr-defined]  # its window's, else its own
+
+    @path.setter
+    def path(self, path: Path | None) -> None:
+        self._path = path
 
     def div_blocks(self) -> list:
         """The constructs of the template as it is now (lexed again if the colours lag behind)."""
@@ -202,10 +166,6 @@ class DivEditor(TextArea):
             self.tokens = lexer.tokenize(self.text)
             self.blocks, self._blocks_text = lexer.blocks, self.text
         return self.blocks
-
-    def apply_palette(self) -> None:
-        """The colours of the current palette (Options > Colors)."""
-        self.theme = editor_themes.theme_name(themes.current(), self.kind)
 
     @property
     def checked(self) -> bool:
@@ -226,10 +186,12 @@ class DivEditor(TextArea):
         self.lint_diagnostics = list(diagnostics)
         self._merge_outside_diagnostics()
 
-    def set_server_diagnostics(self, diagnostics: list) -> None:
-        """What the language server says about the text (``divide.lsp``)."""
+    def set_diagnostics(self, diagnostics: list) -> None:
+        """What the language server says about the text, with what ``php -l`` found (``set_lint``)."""
         self.server_diagnostics = list(diagnostics)
         self._merge_outside_diagnostics()
+
+    set_server_diagnostics = set_diagnostics
 
     def _merge_outside_diagnostics(self) -> None:
         # The language's own checker first; the server adds what is not on the same line.
@@ -244,8 +206,6 @@ class DivEditor(TextArea):
         merged.sort(key=lambda d: (d.start, d.end))
         if merged != self.diagnostics:
             self._set_diagnostics(merged)
-            self._build_highlight_map()
-            self.refresh()
 
     class CheckRequested(Message):
         """The text changed: a checker outside the editor (php -l) should look again."""
@@ -280,7 +240,7 @@ class DivEditor(TextArea):
                 self._text_cache = self.text
                 if self.is_mounted:
                     self.post_message(self.CheckRequested(self))
-            self._overlay([_Mark(d.start, d.end, "diag." + d.severity) for d in self.diagnostics])
+            self._draw_overlays()
             return
         self._line_cache.clear()
         highlights = self._highlights
@@ -297,9 +257,6 @@ class DivEditor(TextArea):
                 if self.is_mounted:
                     self.post_message(self.IncludesChanged(self))
             self._set_diagnostics(check(text, tokens, self.dialect, self.include_targets))
-            # Overlays after the syntax colours: errors on red, warnings underlined.
-            tokens = tokens + [_Mark(d.start, d.end, "diag." + d.severity) for d in self.diagnostics]
-            tokens += [_Mark(start, end, kind) for start, end, kind in self.marks if end > start]
         elif self.lang == "json":
             tokens = divjson.tokenize(text)
             self._check_json(text, tokens)
@@ -311,7 +268,6 @@ class DivEditor(TextArea):
                     severity = "error" if self.json_error is not None else "warning"
                     found.append(Diagnostic(problem.offset, max(end, problem.offset + 1), severity, problem.text))
                 self._set_diagnostics(found)
-                tokens = tokens + [_Mark(d.start, d.end, "diag." + d.severity) for d in self.diagnostics]
         elif self.lang == "ini":
             tokens = plain.ini_tokens(text)
         elif self.lang == "csv":
@@ -324,13 +280,18 @@ class DivEditor(TextArea):
                     self._text_cache = self.text
                     if self.is_mounted:
                         self.post_message(self.CheckRequested(self))  # Runner checks a Flow (or its marks go)
-                self._overlay([_Mark(d.start, d.end, "diag." + d.severity) for d in self.diagnostics])
+            self._draw_overlays()
             return
         else:
             tokens = []  # plain text: only the marks (a diff's lines)
-        if self.lang != "div":
-            tokens = tokens + [_Mark(start, end, kind) for start, end, kind in self.marks if end > start]
         self._overlay(tokens)
+        self._draw_overlays()
+
+    def _draw_overlays(self) -> None:
+        """The diagnostics (errors on red, warnings underlined) and the marks, drawn over the syntax colours
+        by CodeEditor: their rows again, the text changed."""
+        self._diagnostic_spans = self._spans([(d.start, d.end, f"diag.{d.severity}") for d in self.diagnostics])
+        self._mark_spans = self._spans([m for m in self.marks if m[1] > m[0]])
 
     def _overlay(self, tokens: list) -> None:
         """Add spans (by text offset) to the highlight map."""
@@ -360,6 +321,68 @@ class DivEditor(TextArea):
                 row += 1
                 start = line_end + 1
 
+    # ------------------------------------------------------------ Div's completion
+    # A template completes from its own provider (divide.lang.div.complete); PHP asks the language server
+    # (CodeEditor's).
+
+    def action_complete(self) -> None:
+        if self.div_enabled:
+            self.update_completion(explicit=True)
+        else:
+            super().action_complete()
+
+    def _complete_at_cursor(self, explicit: bool) -> CompletionResult | None:
+        if not self.div_enabled or self.read_only:
+            return None
+        offset = self._caret_index()
+        if offset is None:
+            return None
+        provider = getattr(self.app, "completion_data_for", None)
+        data = provider(self) if provider is not None else None
+        setup = getattr(self.app, "div_setup", None)
+        return complete(
+            self.text, offset, self.tokens, self.dialect,
+            data=data, template=self.path, roots=self.roots, explicit=explicit,
+            template_ext=setup().template_ext if setup is not None else ".tpl",
+        )
+
+    def update_completion(self, explicit: bool = False) -> None:
+        if self.div_enabled:
+            self.show_completion(self._complete_at_cursor(explicit), explicit)
+        else:
+            super().update_completion(explicit)
+
+    def _refresh_completion(self) -> None:
+        if not self.div_enabled:
+            super()._refresh_completion()
+            return
+        self._completion_pending = False
+        typed, self._typed = self._typed, False
+        if self.completing:
+            assert self._popup is not None and self._popup.result is not None
+            start = self._popup.result.start
+            result = self._complete_at_cursor(self._popup.explicit)
+            if result is None or not result.items or (result.start != start and not typed):
+                self.hide_completion()
+            else:
+                self.update_completion(self._popup.explicit)
+        elif typed:
+            self.update_completion(explicit=False)
+
+    def on_text_area_changed(self) -> None:
+        if self.div_enabled:
+            self._schedule_completion()
+
+    def on_text_area_selection_changed(self) -> None:
+        if self.div_enabled:
+            self._schedule_completion()
+
+    def on_click(self, event: events.Click) -> None:
+        # Ctrl+click on an include (or a PHP name) goes there, after the click has placed the cursor.
+        if event.ctrl and (self.div_enabled or self.lang == "php") and hasattr(self.app, "action_command"):
+            event.prevent_default()  # not CodeEditor's as well
+            self.call_after_refresh(self.app.action_command, "GOTO_INCLUDE")
+
     def set_include_targets(self, targets: dict) -> None:
         """Div's answers for the includes (from the app); re-checks when they change."""
         if targets != self.include_targets:
@@ -376,12 +399,14 @@ class DivEditor(TextArea):
             self.editor = editor
 
     def _set_diagnostics(self, diagnostics: list[Diagnostic]) -> None:
-        if diagnostics != self.diagnostics:
-            self.diagnostics = diagnostics
-            if self.is_mounted:
-                self.post_message(self.DiagnosticsChanged(self))
+        changed = diagnostics != self.diagnostics
+        CodeEditor.set_diagnostics(self, diagnostics)  # drawn at once, without waiting for a key
+        if changed and self.is_mounted:
+            self.post_message(self.DiagnosticsChanged(self))
 
-    def diagnostic_at(self, offset: int) -> Diagnostic | None:
+    def diagnostic_at(self, row: int, column: int) -> Diagnostic | None:
+        """The diagnostic at (row, column): one that covers it, or starts there."""
+        offset = self.document.get_index_from_location((row, column))
         for d in self.diagnostics:
             if d.start <= offset < d.end or (d.start == offset):
                 return d
@@ -412,11 +437,6 @@ class DivEditor(TextArea):
             super().__init__()
             self.editor = editor
 
-    def set_marks(self, marks: list[tuple[int, int, str]]) -> None:
-        if marks != self.marks:
-            self.marks = marks
-            self._build_highlight_map()
-            self.refresh()
 
     def _update_dialect(self, text: str) -> None:
         """The template's dialect: Div's answer for its ``@_DIALECT`` when the app has

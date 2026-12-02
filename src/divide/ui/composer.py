@@ -754,7 +754,7 @@ class ComposerMixin:
             case "dump":
                 await self._composer_run(win, command, ["dump-autoload"], _('Writing the autoloader'))
             case "json":
-                self.open_file(self.root / "composer.json")  # type: ignore[attr-defined]
+                await self.open_file(self.root / "composer.json")  # type: ignore[attr-defined]
             case "new":
                 await self._composer_new(win, command)
             case "program":

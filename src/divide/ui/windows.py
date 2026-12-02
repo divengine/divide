@@ -10,7 +10,6 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from rich.segment import Segment
 from rich.style import Style
 from rich.text import Text
 from textual import events, work
@@ -18,22 +17,20 @@ from textual.app import ComposeResult
 from textual.await_complete import AwaitComplete
 from textual.binding import Binding
 from textual.message import Message
-from textual.strip import Strip
 from textual.widgets import DirectoryTree
 from textual.widgets._directory_tree import DirEntry
 from textual.widgets._tree import TOGGLE_STYLE
 from textual_vision.constants import Command, OptionFlag, WindowFlag
 from textual_vision.events import CommandMessage
 from textual_vision.group import TVViewMixin
-from textual_vision.window import Window
+from turboframe.files import SourceFile
+from turboframe.ui.editor import EditorWindow as TFEditorWindow
 
 from divide.editor.div_editor import DivEditor
 from divide import themes
 from divide import outline as outline_mod
 from divide.lang import language_of
 from divide.editor.theme import OUTPUT
-from divide.lang.div.complete import CARET, CompletionResult, complete
-from divide.ui.completion import CompletionPopup, InfoPopup
 from divide.ui import icons as icons_mod
 from turboframe.ui.filter import Filtered, FilteredTree
 from turboframe.ui.windows import (HBAR_AFTER_INDICATOR, FrameScrollBar, HRule, IndicatorFrame, LocationsWindow,
@@ -42,365 +39,22 @@ from turboframe.ui.windows import (HBAR_AFTER_INDICATOR, FrameScrollBar, HRule, 
 
 UNTITLED = "NONAME{:02d}.TPL"
 
-
-# Textual runs the handler of every class in the MRO unless prevent_default()
-# is called, so handlers here never call super(): they prevent_default() when
-# they replace the base behaviour and simply return when they extend it.
+EditorView = DivEditor  # the name divide's windows and dialogs know it by
 
 
-class EditorView(DivEditor, TVViewMixin):
-    """The Div editor as a selectable Turbo Vision view."""
+class EditorWindow(TFEditorWindow):
+    """A file in divide's editor (TurboFrame's window: ``* 12:5`` on its bottom border); ``roots`` are the
+    template folders its includes are looked up in."""
 
-    DEFAULT_CSS = """
-    EditorView, EditorView:focus {
-        border: none; padding: 0; width: 1fr; height: 1fr;
-        scrollbar-size: 1 1;
-        scrollbar-background: $secondary;
-        scrollbar-background-hover: $secondary;
-        scrollbar-background-active: $secondary;
-        scrollbar-color: $background;
-        scrollbar-color-hover: $primary;
-        scrollbar-color-active: $primary;
-        scrollbar-corner-color: $secondary;
-    }
-    """
+    EDITOR = DivEditor
+    UNTITLED = UNTITLED
 
-    BINDINGS = [
-        Binding("ctrl+space,ctrl+@", "complete", "Complete", show=False),
-        Binding("ctrl+a", "select_all", "Select all", show=False),  # TextArea's ctrl+a is Home
-    ]
-
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self.tv_options = OptionFlag.SELECTABLE
-        self._popup: CompletionPopup | None = None
-        self._signature: InfoPopup | None = None  # the call's signature, over the line
-        self._doc: InfoPopup | None = None  # the documentation of the selected completion
-        self._typed = False  # the last change came from a key typed here
-        self._completion_pending = False
-        self.breakpoint_rows: set[int] = set()  # debugger marks, 0-based rows
-        self.execution_row: int | None = None
-        self.change_rows: dict[int, str] = {}  # git: the rows changed since the last commit (add, mod, del)
-
-    # ------------------------------------------------------------ debugger
-    # Turbo Pascal's bars: breakpoints in red, the line about to run in cyan.
-
-    def set_debug_marks(self, breakpoints: set[int], execution: int | None) -> None:
-        if breakpoints != self.breakpoint_rows or execution != self.execution_row:
-            self.breakpoint_rows = set(breakpoints)
-            self.execution_row = execution
-            self.refresh()
-
-    def set_change_marks(self, rows: dict[int, str]) -> None:
-        """git's marks in the gutter: the line number on green (added), brown (changed) or
-        red (lines removed just above)."""
-        if rows != self.change_rows:
-            self.change_rows = rows
-            self.refresh()
-
-    def render_line(self, y: int) -> Strip:
-        strip = super().render_line(y)
-        if not self.breakpoint_rows and self.execution_row is None and not self.change_rows:
-            return strip
-        try:
-            row, section = self.wrapped_document._offset_to_line_info[y + self.scroll_offset.y]
-        except (IndexError, TypeError, ValueError):
-            return strip
-        palette = themes.current()
-        change = self.change_rows.get(row) if section == 0 and self.show_line_numbers else None
-        if change is not None and self.gutter_width:
-            gutter = self.gutter_width
-            mark = palette.style(f"diff-{change}", f"diff-{change}-bg")
-            number = strip.crop(0, gutter - 1)
-            number = Strip(list(Segment.apply_style(list(number), post_style=mark)), number.cell_length)
-            strip = Strip.join([number, strip.crop(gutter - 1, strip.cell_length)])
-        if row == self.execution_row:
-            style = palette.style("execution", "execution-bg")
-        elif row in self.breakpoint_rows:
-            style = palette.style("breakpoint", "breakpoint-bg")
-        else:
-            style = None
-        if palette.marks and section == 0 and self.gutter_width:
-            # hue told these apart: a mark in the margin's last cell tells them on a monochrome theme
-            glyph = ("►" if row == self.execution_row else "■" if row in self.breakpoint_rows
-                     else MARGIN_MARKS.get(change) if change is not None else None)
-            if glyph is not None:
-                gutter = self.gutter_width
-                cell = palette.style("editor-gutter" if style is None else "execution" if row == self.execution_row else "breakpoint",
-                                     None if style is None else "execution-bg" if row == self.execution_row else "breakpoint-bg",
-                                     bold=True)
-                strip = Strip.join([strip.crop(0, gutter - 1), Strip([Segment(glyph, cell)], 1),
-                                    strip.crop(gutter, strip.cell_length)])
-        if style is None:
-            return strip
-        gutter = self.gutter_width
-        code = strip.crop(gutter, strip.cell_length)
-        code = Strip(list(Segment.apply_style(list(code), post_style=style)), code.cell_length)
-        return Strip.join([strip.crop(0, gutter), code])
-
-    # ------------------------------------------------------------ completion
-    @property
-    def completing(self) -> bool:
-        return self._popup is not None and self._popup.display and self._popup.result is not None
-
-    def action_complete(self) -> None:
-        self.update_completion(explicit=True)
-
-    def _caret_index(self) -> int | None:
-        sel = self.selection
-        if sel.start != sel.end:
-            return None
-        return self.document.get_index_from_location(sel.end)
-
-    def _complete_at_cursor(self, explicit: bool) -> CompletionResult | None:
-        if not self.div_enabled or self.read_only:
-            return None
-        offset = self._caret_index()
-        if offset is None:
-            return None
-        provider = getattr(self.app, "completion_data_for", None)
-        data = provider(self) if provider is not None else None
-        setup = getattr(self.app, "div_setup", None)
-        return complete(
-            self.text, offset, self.tokens, self.dialect,
-            data=data, template=self.path, roots=self.roots, explicit=explicit,
-            template_ext=setup().template_ext if setup is not None else ".tpl",
-        )
-
-    def update_completion(self, explicit: bool = False) -> None:
-        if self.lang == "php":
-            # asked to the language server; the answer comes back in show_completion
-            provider = getattr(self.app, "lsp_complete", None)
-            if provider is None or self.read_only or self._caret_index() is None:
-                self.hide_completion()
-            else:
-                provider(self, explicit)
-            return
-        self.show_completion(self._complete_at_cursor(explicit), explicit)
-
-    def show_completion(self, result: CompletionResult | None, explicit: bool) -> None:
-        if result is None or not result.items:
-            self.hide_completion()
-            return
-        if self._popup is None or not self._popup.is_attached:
-            self._popup = CompletionPopup(self)
-            self.screen.mount(self._popup)
-        x, y = self.cursor_screen_offset
-        self._popup.show(result, explicit=explicit, at=(x - len(result.prefix), y), screen_size=tuple(self.screen.size))
-        self._ask_doc()
-
-    def hide_completion(self) -> None:
-        if self._popup is not None:
-            self._popup.result = None
-            self._popup.display = False
-        self.hide_doc()
-
-    # ------------------------------------------------------------ signature and documentation
-    def _info(self, which: str) -> InfoPopup:
-        popup = getattr(self, "_" + which)
-        if popup is None or not popup.is_attached:
-            popup = InfoPopup(which)
-            setattr(self, "_" + which, popup)
-            self.screen.mount(popup)
-        return popup
-
-    @property
-    def signature_shown(self) -> bool:
-        return self._signature is not None and self._signature.display and bool(self._signature.lines)
-
-    def show_signature(self, lines: list[str], mark: tuple[int, int, int] | None) -> None:
-        """Over the cursor's line (under it when there is no room above)."""
-        popup = self._info("signature")
-        x, y = self.cursor_screen_offset
-        width, height = len(max(lines, key=len)) + 4, len(lines) + 2
-        sw, sh = self.screen.size
-        top = y - height if y - height >= 1 else y + 1
-        popup.show(lines, x=min(max(0, x - 2), max(0, sw - width - 2)), y=min(top, max(0, sh - height - 1)), mark=mark)
-
-    def hide_signature(self) -> None:
-        if self._signature is not None:
-            self._signature.hide()
-
-    def show_doc(self, lines: list[str]) -> None:
-        """Beside the completion list (on its left when there is no room on its right)."""
-        if not self.completing or not lines:
-            self.hide_doc()
-            return
-        popup = self._info("doc")
-        assert self._popup is not None
-        px, py = int(self._popup.styles.offset.x.value), int(self._popup.styles.offset.y.value)
-        pw = int(self._popup.styles.width.value)
-        width = len(max(lines, key=len)) + 4
-        sw, sh = self.screen.size
-        x = px + pw + 2
-        if x + width > sw:
-            x = px - width - 1
-        if x < 0:
-            x = max(0, sw - width - 2)
-        popup.show(lines, x=x, y=min(py, max(0, sh - len(lines) - 3)))
-
-    def hide_doc(self) -> None:
-        if self._doc is not None:
-            self._doc.hide()
-
-    def _ask_doc(self) -> None:
-        """The selected completion changed: its documentation, when someone knows it."""
-        item = self._popup.selected if self._popup is not None and self.completing else None
-        provider = getattr(self.app, "lsp_document", None)
-        if item is None or item.data is None or provider is None:
-            self.hide_doc()
-            return
-        provider(self, item)
-
-    def accept_completion(self) -> None:
-        popup = self._popup
-        item = popup.selected if popup is not None else None
-        result = popup.result if popup is not None else None
-        self.hide_completion()
-        offset = self._caret_index()
-        if item is None or result is None or offset is None or result.start > offset:
-            return
-        insert = item.insert
-        caret = insert.find(CARET)
-        insert = insert.replace(CARET, "")
-        after = item.after if item.after and not self.text.startswith(item.after, offset) else ""
-        doc = self.document
-        self.replace(insert + after, doc.get_location_from_index(result.start), doc.get_location_from_index(offset))
-        cursor = result.start + (caret if caret >= 0 else len(insert))
-        # other edits that come with the item (a language server's `use` line): before the
-        # word only, from the last to the first, inserts at one place in the server's order
-        extra = [(i, e) for i, e in enumerate(item.extra) if e[1] <= result.start]
-        for _, (start, end, text) in sorted(extra, key=lambda pair: (-pair[1][0], -pair[0])):
-            self.replace(text, doc.get_location_from_index(start), doc.get_location_from_index(end))
-            cursor += len(text) - (end - start)
-        self.move_cursor(doc.get_location_from_index(cursor))
-        self._typed = False
-        if item.retrigger:
-            self.call_after_refresh(self.update_completion, True)
-
-    def _refresh_completion(self) -> None:
-        self._completion_pending = False
-        typed, self._typed = self._typed, False
-        if self.lang == "php":
-            if self.completing:
-                self.update_completion(self._popup.explicit)  # type: ignore[union-attr]
-            elif typed:
-                self.update_completion(explicit=False)
-            return
-        if self.completing:
-            assert self._popup is not None and self._popup.result is not None
-            start = self._popup.result.start
-            result = self._complete_at_cursor(self._popup.explicit)
-            if result is None or not result.items or (result.start != start and not typed):
-                self.hide_completion()
-            else:
-                self.update_completion(self._popup.explicit)
-        elif typed:
-            self.update_completion(explicit=False)
-
-    def _schedule_completion(self) -> None:
-        if not self._completion_pending and (self._typed or self.completing):
-            self._completion_pending = True
-            self.call_after_refresh(self._refresh_completion)
-
-    async def _on_key(self, event: events.Key) -> None:
-        if self.completing:
-            assert self._popup is not None
-            key = event.key
-            handled = True
-            if key == "up":
-                self._popup.move(-1)
-                self._ask_doc()
-            elif key == "down":
-                self._popup.move(1)
-                self._ask_doc()
-            elif key == "pageup":
-                self._popup.page(-1)
-                self._ask_doc()
-            elif key == "pagedown":
-                self._popup.page(1)
-                self._ask_doc()
-            elif key in ("enter", "tab"):
-                self.accept_completion()
-            elif key == "escape":
-                self.hide_completion()
-            else:
-                handled = False
-            if handled:
-                event.stop()
-                event.prevent_default()
-                return
-        if event.key == "escape" and self.signature_shown:
-            self.hide_signature()
-            event.stop()
-            event.prevent_default()
-            return
-        if event.is_printable or event.key == "backspace":
-            self._typed = True
-
-    def on_text_area_changed(self) -> None:
-        self._schedule_completion()
-        self._signature_follow()
-
-    def on_text_area_selection_changed(self) -> None:
-        self._schedule_completion()
-        if self.signature_shown:
-            self._signature_follow()
-
-    def _signature_follow(self) -> None:
-        hook = getattr(self.app, "lsp_signature_changed", None)
-        if hook is not None and self.lang == "php":
-            hook(self)
-
-    def on_blur(self) -> None:
-        self.hide_completion()
-        self.hide_signature()
-
-    def on_click(self, event: events.Click) -> None:
-        # Ctrl+click on an include opens it (after the click has placed the cursor).
-        if event.ctrl and (self.div_enabled or self.lang == "php") and hasattr(self.app, "action_command"):
-            self.call_after_refresh(self.app.action_command, "GOTO_INCLUDE")
+    def __init__(self, source: SourceFile | None = None, *, roots: list[Path] | None = None, root: Path | None = None,
+                 untitled: int = 0, number: int = 0) -> None:
+        super().__init__(source, root=root, untitled=untitled, number=number)
+        self.editor.roots = roots or []
 
 
-class EditorWindow(_TVWindow):
-
-    def __init__(self, path: Path | None, text: str, *, roots: list[Path], untitled: int = 0, number: int = 0) -> None:
-        self.path = path
-        self.untitled = untitled
-        self.editor = EditorView(text, path=path, roots=roots)
-        self.saved_text = text
-        super().__init__(self.display_name, number=number)
-
-    @property
-    def display_name(self) -> str:
-        return self.path.name if self.path else UNTITLED.format(self.untitled)
-
-    @property
-    def dirty(self) -> bool:
-        return self.editor.text != self.saved_text
-
-    def compose_content(self) -> ComposeResult:
-        yield self.editor
-
-    def on_mount(self) -> None:
-        self.call_after_refresh(self.refresh_indicator)
-
-    def refresh_indicator(self) -> None:
-        frame = self.frame  # (not there while the window opens or closes)
-        if not isinstance(frame, IndicatorFrame):
-            return
-        row, col = self.editor.cursor_location
-        frame.set_indicator(f"{'*' if self.dirty else ' '} {row + 1}:{col + 1}")
-
-    def on_command_message(self, message: CommandMessage) -> None:
-        # The close icon must go through the app, which asks about unsaved changes.
-        if message.command == Command.CLOSE:
-            message.stop()
-            message.prevent_default()  # Window.close() would skip the unsaved-changes check
-            self.app.close_window(self)  # type: ignore[attr-defined]
-
-
-@dataclass
 class FileEntry(DirEntry):
     """A file the project window can unfold into its members (its outline)."""
 
@@ -1185,7 +839,7 @@ class ProjectWindow(_TVWindow):
         if message.command == Command.CLOSE:
             message.stop()
             message.prevent_default()  # Window.close() would skip the unsaved-changes check
-            self.app.close_window(self)  # type: ignore[attr-defined]
+            self.app.request_close(self)  # type: ignore[attr-defined]
 
 
 # Turbo Pascal's Output window: white on black in the Borland palettes.

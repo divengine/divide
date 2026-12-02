@@ -84,7 +84,7 @@ async def test_check_messages_and_navigation(tmp_path):
         assert len(win.editor.diagnostics) == 2
         assert "2 errors" in app.status_line._hint_text
         # error spans are painted over the syntax colours
-        assert any(name == "diag.error" for _, _, name in win.editor._highlights[1])
+        assert any(name == "diag.error" for _, _, name in win.editor._diagnostic_spans[1])  # drawn over the colours
 
         await pilot.press("alt+f9")  # Run > Check: the box says so, the Messages window is behind it
         await settle(pilot)

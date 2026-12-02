@@ -622,10 +622,6 @@ msgid "Cannot move {rel}: {exc}"
 msgstr ""
 
 #, python-brace-format
-msgid "Cannot open {name}: {exc}"
-msgstr ""
-
-#, python-brace-format
 msgid "Cannot read the template {template}"
 msgstr ""
 
@@ -2970,13 +2966,6 @@ msgstr ""
 msgid "Save e~x~ample template..."
 msgstr ""
 
-#, python-brace-format
-msgid "Save failed: {exc}"
-msgstr ""
-
-msgid "Save file as"
-msgstr ""
-
 msgid "Save scenario"
 msgstr ""
 
@@ -3019,10 +3008,6 @@ msgid "Saved in {path} ({pinned})"
 msgstr ""
 
 msgid "Saved to"
-msgstr ""
-
-#, python-brace-format
-msgid "Saved {name}"
 msgstr ""
 
 msgid "Say into which branch it goes (main, for example)."

@@ -399,6 +399,6 @@ async def test_ctrl_f9_on_other_yaml_is_not_a_flow(tmp_path):
         await pilot.pause(0.3)
         assert not app.wants_flow()
         script = write(tmp_path, "a.php", "<?php echo 1;")
-        app.open_file(script)
+        await app.open_file(script)
         await pilot.pause(0.3)
         assert app.wants_run() and not app.wants_flow()  # Ctrl+F9 on PHP runs the script, as before
