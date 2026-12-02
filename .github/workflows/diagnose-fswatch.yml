@@ -1,8 +1,8 @@
 name: Diagnose fswatch on Windows (temporary, #29)
 
 # Temporary, for #29: test_fswatch's "b did not open" fails now and then on Windows, only inside the whole
-# suite (40 runs of the test alone all passed). Eight jobs each run every test up to test_fswatch in one
-# process, as the suite does, with the instrumented wait (at a failure: the folder's nodes, what is watched
+# suite (40 runs of the test alone all passed). Twelve jobs, set up as the tests job, each run every test up to
+# test_fswatch in one process, as the suite does, with the instrumented wait (at a failure: the folder's nodes, what is watched
 # and refused, the notifications, the threads alive), and upload a failure's output. Removed before merging.
 on:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        n: [1, 2, 3, 4, 5, 6, 7, 8]
+        n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@v4
 
@@ -30,16 +30,26 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@v2  # as the tests job: php, composer and Xdebug
         with:
           php-version: "8.3"
-          coverage: none
+          tools: composer
+          coverage: xdebug
+
+      - name: The examples' vendor/, as the tests job
+        shell: bash
+        run: |
+          for example in shop runner generator; do
+            composer install --no-interaction --no-progress --working-dir "examples/$example"
+          done
 
       - name: divide
         run: python -m pip install -e ".[dev]"
 
       - name: Every test up to test_fswatch, in one process (as the suite runs them)
         shell: bash
+        env:
+          DIVIDE_DIV_PHP: ${{ github.workspace }}/examples/shop/vendor/autoload.php
         run: |
           mkdir -p "$RUNNER_TEMP/evidence"
           files=$(ls tests/test_*.py | sort | awk '{print} /test_fswatch.py/ {exit}')
