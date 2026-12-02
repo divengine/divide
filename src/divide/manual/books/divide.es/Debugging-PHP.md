@@ -53,7 +53,7 @@ Sin puntos de ruptura, Ctrl+F9 ejecuta el script hasta el final; con uno, inicia
 
 ## Pila de llamadas
 
-**Ctrl+F3** abre la ventana Pila de llamadas abajo a la derecha: primero la función donde se detuvo el script, `{main}` al final. **Enter** sobre una llamada muestra su línea, y a partir de entonces Vigilancias y Evaluar miran las variables de esa llamada. El siguiente paso vuelve a la más interna.
+**Ctrl+F3** abre la ventana Pila de llamadas abajo a la derecha: primero la función donde se detuvo el script, `{main}` al final. Antes de que corra el depurador, dice *(no se ejecuta)*. **Enter** sobre una llamada muestra su línea, y a partir de entonces Vigilancias y Evaluar miran las variables de esa llamada. El siguiente paso vuelve a la más interna.
 
 ## Páginas web
 

@@ -35,7 +35,9 @@ Tres formas de llegar a algún sitio sin los menús ni el árbol del proyecto: *
 - **Archivos**: en qué archivos buscar, con comodines separados por `;` (`*.tpl;*.php`). Deja `*` para todos. Un comodín también puede incluir carpetas: `components/*`.
 - **Opciones**: mayúsculas y minúsculas, palabras completas y expresión regular, como en **Buscar**.
 
-Las dos líneas recuerdan lo que escribiste en ellas (consulta [[El escritorio|The Desktop#historial-de-las-l%C3%ADneas-de-entrada]]). Los archivos abiertos en editores se buscan tal como están, guardados o no. Los archivos binarios y los de más de 2 MB se omiten.
+Las dos líneas recuerdan lo que escribiste en ellas (consulta [[El escritorio|The Desktop#historial-de-las-l%C3%ADneas-de-entrada]]). Los archivos abiertos en editores se buscan tal como están, guardados o no. Los archivos binarios, los de Python compilado y los de más de 2 MB se omiten.
+
+Una búsqueda tiene límites, para que una carpeta enorme nunca bloquee divide: mira los primeros 20.000 archivos del proyecto, lista como mucho 2.000 coincidencias y se detiene a los 20 segundos con lo que encontró. Cuando llega a un límite, un aviso dice cuál; acota los archivos (**Archivos**) o el texto para buscar más allá.
 
 Lo que encuentra va a la ventana **Buscar en archivos**, abajo en el escritorio, como el grep de Turbo Pascal lo ponía en la ventana Mensajes. La primera línea dice cuántas coincidencias encontró y en cuántos archivos. Después hay una fila por cada línea con una coincidencia: `file(line): the line`. **Enter** o un doble clic abre el archivo ahí, con la coincidencia seleccionada. Hacer otra búsqueda reemplaza la lista.
 

@@ -10,9 +10,9 @@ Un servidor de lenguaje es un programa que conoce un lenguaje a fondo: lee el pr
 
 | Tecla | |
 |---|---|
-| al escribir, o **Ctrl+Space** | autocompletado: las funciones, clases, métodos y variables del servidor, con sus tipos; después de `->`, `::`, `$` y `\` se abre solo; una clase de otro namespace trae su línea `use`. La documentación del elemento seleccionado se muestra junto a la lista |
+| al escribir, o **Ctrl+Space** | autocompletado: las funciones, clases, métodos y variables del servidor, con sus tipos; después de `->`, `::`, `$` y `\` se abre solo; una clase de otro namespace trae su línea `use`. La documentación del elemento seleccionado se muestra junto a la lista, después de su detalle (el tipo que devuelve un método, por ejemplo) |
 | al escribir `(` o `,` | la firma de la llamada, sobre la línea, con el parámetro que estás escribiendo marcado; sigue al cursor dentro de los paréntesis y se va cuando se cierran (o con **Esc**) |
-| **Ctrl+F1** | lo que el servidor sabe de la palabra bajo el cursor (su firma, su documentación), en un diálogo |
+| **Ctrl+F1** | lo que el servidor sabe de la palabra bajo el cursor (su firma, su documentación), en un recuadro bajo el cursor; cualquier tecla o un movimiento del cursor lo cierra |
 | **Ctrl+Enter** / Ctrl+clic | la definición del símbolo bajo el cursor, en su archivo; sobre una cadena con un nombre de archivo, ese archivo (consulta [[Edición de PHP\|Editing PHP]]) |
 | | los errores y avisos del servidor se suman a los de PHP en el editor y en la ventana Mensajes (**Alt+F9**) |
 

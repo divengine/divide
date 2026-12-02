@@ -23,11 +23,13 @@ Qué archivo es ese, y qué dice, es asunto de Div: divide le pide a Div que car
 
 Los diálogos son los clásicos: mayúsculas y minúsculas, palabras completas, expresiones regulares (con grupos `\1` en el reemplazo), hacia adelante o hacia atrás, desde el cursor o en todo el archivo, y *preguntar al reemplazar* para confirmar cada cambio. Se propone como texto a buscar el texto seleccionado, o la palabra bajo el cursor.
 
+Buscar da la vuelta: pasada la última coincidencia sigue desde el principio del archivo (hacia atrás, desde el final), y la línea de estado dice *La búsqueda volvió al principio*. Cuando el texto no está en el archivo, un cuadro de mensaje lo nombra.
+
 ![el diálogo Reemplazar](images/replace.png)
 
 ## Teclas de edición
 
-Funcionan las habituales: flechas, Home/End, PgUp/PgDn, Shift para seleccionar, **Ctrl+Z** / **Ctrl+Y** deshacer y rehacer, **Ctrl+X/C/V** cortar, copiar y pegar, **Ctrl+A** seleccionar todo, **Tab** sangra (**F7** abre la [[Traza del render|Render Trace]]). **Ctrl+Space** abre el [[autocompletado|Completion]], **Ctrl+Enter** va a la plantilla a la que apunta un include (ver [[Verificación de plantillas|Checking Templates]]), **Ctrl+O** lista las etiquetas de la plantilla para saltar a ellas (ver [[Esquema|Outline]]).
+Funcionan las habituales: flechas, Home/End, PgUp/PgDn, Shift para seleccionar, **Ctrl+Z** / **Ctrl+Y** deshacer y rehacer, **Ctrl+X/C/V** cortar, copiar y pegar, **Ctrl+A** seleccionar todo, **Tab** sangra, **Enter** conserva la sangría de la línea que parte (**F7** abre la [[Traza del render|Render Trace]]). **Ctrl+Space** abre el [[autocompletado|Completion]], **Ctrl+Enter** va a la plantilla a la que apunta un include (ver [[Verificación de plantillas|Checking Templates]]), **Ctrl+O** lista las etiquetas de la plantilla para saltar a ellas (ver [[Esquema|Outline]]).
 
 ## Otros archivos
 

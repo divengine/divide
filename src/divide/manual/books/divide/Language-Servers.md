@@ -10,9 +10,9 @@ A language server is a program that knows a language deeply: it reads the whole 
 
 | Key | |
 |---|---|
-| typing, or **Ctrl+Space** | completion: the server's functions, classes, methods and variables, with their types; after `->`, `::`, `$` and `\` it opens by itself; a class from another namespace brings its `use` line. The documentation of the selected item shows beside the list |
+| typing, or **Ctrl+Space** | completion: the server's functions, classes, methods and variables, with their types; after `->`, `::`, `$` and `\` it opens by itself; a class from another namespace brings its `use` line. The documentation of the selected item shows beside the list, after its detail (a method's return type, for example) |
 | typing `(` or `,` | the signature of the call, over the line, with the parameter you are typing marked; it follows the cursor inside the parentheses and goes when they close (or with **Esc**) |
-| **Ctrl+F1** | what the server knows about the word under the cursor (its signature, its documentation), in a dialog |
+| **Ctrl+F1** | what the server knows about the word under the cursor (its signature, its documentation), in a box under the cursor; any key or a move of the cursor closes it |
 | **Ctrl+Enter** / Ctrl+click | the definition of the symbol under the cursor, in its file; on a string with a file name, that file (see [[Editing PHP]]) |
 | | the server's errors and warnings join PHP's in the editor and in the Messages window (**Alt+F9**) |
 

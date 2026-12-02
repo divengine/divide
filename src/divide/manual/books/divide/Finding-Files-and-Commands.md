@@ -35,7 +35,9 @@ Three ways to get somewhere without the menus or the project tree: **Go to file*
 - **Files**: which files to look in, with wildcards separated by `;` (`*.tpl;*.php`). Leave `*` for all of them. A wildcard can include folders too: `components/*`.
 - **Options**: case sensitive, whole words only and regular expression, as in **Find**.
 
-Both lines remember what you typed in them (see [[The Desktop#input-line-history]]). The files open in editors are searched as they are, saved or not. Binary files and files over 2 MB are skipped.
+Both lines remember what you typed in them (see [[The Desktop#input-line-history]]). The files open in editors are searched as they are, saved or not. Binary files, compiled Python files and files over 2 MB are skipped.
+
+A search has limits, so that a huge folder never blocks divide: it looks at the first 20,000 files of the project, lists at most 2,000 matches, and stops after 20 seconds with what it found. When it reaches a limit, a notice says which one; narrow the files (**Files**) or the text to look further.
 
 What it finds goes to the **Find in files** window at the bottom of the desktop, as Turbo Pascal's grep put it in the Messages window. The first line says how many matches it found and in how many files. Then there is one row per line with a match: `file(line): the line`. **Enter** or a double click opens the file there, with the match selected. Running another search replaces the list.
 
