@@ -167,6 +167,11 @@ jobs:
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # RT-006's real language server: phpactor's official PHAR, at a fixed version, checked against the
+      # SHA-256 GitHub publishes for that release's asset. A test tool of this job only, never part of divide.
+      PHPACTOR_VERSION: "2026.10.07.0"
+      PHPACTOR_SHA256: "b28bf6166e016d539fc2f2aec18ef918b12590e436a6f1ccbdf30b5bbdbdb16b"
     steps:
       - uses: actions/checkout@v4
 
@@ -175,11 +180,23 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - uses: shivammathur/setup-php@v2  # php -S, served from divide; phpactor, a real language server (RT-006)
+      - uses: shivammathur/setup-php@v2  # php -S, served from divide; php runs phpactor (RT-006)
         with:
           php-version: "8.3"
           coverage: none
-          tools: phpactor
+
+      - name: phpactor, a real language server for RT-006 (fixed version, checksum checked)
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/phpactor"
+          mkdir -p "$dir"
+          curl -fsSL --retry 0 -o "$dir/phpactor" \
+            "https://github.com/phpactor/phpactor/releases/download/${PHPACTOR_VERSION}/phpactor.phar"
+          echo "${PHPACTOR_SHA256}  $dir/phpactor" | sha256sum -c -
+          chmod +x "$dir/phpactor"
+          echo "$dir" >> "$GITHUB_PATH"
+          php "$dir/phpactor" --version
 
       - name: divide (its divide command) and the acceptance tests' tools
         run: python -m pip install -e ".[dev]" -r acceptance/requirements.txt

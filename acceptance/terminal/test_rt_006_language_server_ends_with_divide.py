@@ -4,7 +4,8 @@ Preconditions: a project with ``a.php``; PHP and phpactor installed; no settings
 automatic, the first server found).
 Actions: ``divide PROJECT PROJECT/a.php``; wait until the server runs (a process of the test); Alt+X.
 Expected: the language server is a real child of divide (it carries the test's mark); divide exits with
-code 0 within 15 s of Alt+X; no process of the test is left, the server and whatever it started included.
+code 0 within 15 s of Alt+X; the server and every process it started (its children, at any depth) are gone;
+no process of the test is left.
 """
 import shutil
 
@@ -13,8 +14,24 @@ import turboframe.testing.terminal as tf
 from support.terminal import divide_command
 
 
+def servers(box) -> list:
+    return [p for p in tf.marked(box.mark, box.run_id) if "phpactor" in " ".join(p.cmdline())]
+
+
 def serving(box) -> bool:
-    return any("phpactor" in " ".join(p.cmdline()) for p in tf.marked(box.mark, box.run_id))
+    return bool(servers(box))
+
+
+def tree_of(processes) -> dict[int, str]:
+    """The processes and all their children, by pid: what must end with divide."""
+    found = {}
+    for process in processes:
+        for each in [process, *process.children(recursive=True)]:
+            try:
+                found[each.pid] = " ".join(each.cmdline())[:120]
+            except Exception:  # gone meanwhile
+                pass
+    return found
 
 
 async def test_the_language_server_ends_with_divide(php, box, evidence, checkpoint, no_process_left, terminal):
@@ -29,6 +46,7 @@ async def test_the_language_server_ends_with_divide(php, box, evidence, checkpoi
             break
         await terminal.get_by_text("Alt+X Exit").expect()    # yields to the session between tries
     assert serving(box), "no language server of the test"
+    server_tree = tree_of(servers(box))  # the server and what it started
     await checkpoint.terminal(terminal, "serving", "a.php open, phpactor running as divide's child")
 
     await tf.alt(terminal, "x")
@@ -37,3 +55,8 @@ async def test_the_language_server_ends_with_divide(php, box, evidence, checkpoi
     # Checked while the terminal is still open: closing it would end what is still attached to it.
     left = tf.left_behind(box.mark, box.run_id, evidence, timeout=10)  # described in the evidence
     assert left == [], "left behind:\n" + tf.describe(left)
+    import psutil
+
+    alive = {pid: line for pid, line in server_tree.items() if psutil.pid_exists(pid)
+             and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE}
+    assert alive == {}, f"the server's processes still running: {alive}"
