@@ -365,3 +365,24 @@ def test_run_data_files_default_is_no_other_command_of_divide():
                     and getattr(value, "__class__", None) is type(CM_DATA_DEFAULT):
                 clashes.append(f"{info.name}.{name}")
     assert clashes == []
+
+
+async def test_a_window_opened_over_a_file_keeps_the_focus(tmp_path):
+    """A file shown (its editor focused once the screen refreshes), then at once a window over it, as Tools >
+    Dialector does: the editor does not take the focus back from it (divengine/turboframe#60)."""
+    from divide.ui.windows import OutputWindow
+
+    page = tmp_path / "page.tpl"
+    page.write_text("{$title}\n", encoding="utf-8")
+    app = Divide(tmp_path, [page])
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(pilot, 6)
+        win = app.active_editor()
+        view = OutputWindow(number=app.free_number())
+        app.insert_window(view)
+        await settle(pilot, 6)
+        app._show_editor(win)  # its editor's focus comes after the next refresh...
+        app.raise_window(view)  # ...and meanwhile a window goes over it
+        view.view.focus()
+        await settle(pilot, 6)
+        assert app.active_window() is view and app.focused is view.view

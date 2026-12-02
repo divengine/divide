@@ -607,6 +607,18 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         else:
             window.editor.set_base_dialect(self.div_setup().dialect)
 
+    def _show_editor(self, window: EditorWindow) -> None:
+        """On top, its editor focused once it is mounted, unless a window opened over it meanwhile (a view of
+        the file: the Dialector, the JSON tree, a Flow window). TurboFrame's focuses it anyway:
+        divengine/turboframe#60."""
+        self.raise_window(window)
+
+        def focus() -> None:
+            if self.active_window() is window:
+                window.editor.focus()
+
+        self.call_after_refresh(focus)
+
     async def open_file(self, path: Path) -> EditorWindow | None:
         """``path`` in its editor, on top. A file not there yet opens empty: saving creates it (an include
         followed to a template still to write)."""
