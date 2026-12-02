@@ -28,12 +28,32 @@ def tree(tmp_path):
 
 
 # ------------------------------------------------------------------ the project window
-async def until(pilot, condition, what: str, tries: int = 250) -> None:
+async def until(pilot, condition, what, tries: int = 250) -> None:
+    """``what``: the failure's message, or a function that gives it (the state at the failure)."""
     for _ in range(tries):
         await pilot.pause(0.02)
         if condition():
             return
-    pytest.fail(what)
+    pytest.fail(what() if callable(what) else what)
+
+
+def watch_state(tree, folder: Path | None = None, expanded=None) -> str:
+    """What the tree and its watcher say (for a failure: #29)."""
+    watcher = tree.watcher
+    lines = [f"watched: {sorted(str(f) for f in watcher.folders) if watcher else None}",
+             f"refused: {sorted(str(f) for f in getattr(watcher, '_refused', ()))}",
+             f"watch problem: {tree.watch_problem}",
+             f"generation: {getattr(watcher, 'generation', None)}",
+             f"watched folders asked: {[str(f) for f in tree.watched_folders()]}"]
+    if folder is not None:
+        node = tree._node_for(folder)
+        lines.append(f"node now: {None if node is None else (id(node), node.is_expanded, node.data.loaded, names(node))}")
+        if expanded is not None:
+            lines.append(f"node expanded: {(id(expanded), expanded.is_expanded, expanded.data.loaded)}"
+                         f" (the same: {expanded is node})")
+    lines.append(f"root: {names(tree.root)}")
+    lines.append(f"notifications: {[str(n.message) for n in tree.app._notifications]}")
+    return "\n".join(lines)
 
 
 def names(node) -> list[str]:
@@ -52,7 +72,8 @@ async def opened(pilot, tree, folder: Path):
     node = tree._node_for(folder)
     node.expand()
     await until(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
-                and folder in tree.watcher.folders, f"{folder.name} did not open")
+                and folder in tree.watcher.folders,
+                lambda: f"{folder.name} did not open\n" + watch_state(tree, folder, node))
     return tree._node_for(folder)
 
 
@@ -241,3 +262,22 @@ async def test_a_folder_closed_or_reloaded_while_it_is_read(tree, monkeypatch):
         gate.set()
         await until(pilot, lambda: "a" not in names(t.root), "the deleted folder is still shown")
         await pilot.pause(0.5)
+
+
+async def test_an_empty_folder_opened_is_watched_even_when_the_update_runs_first(tree):
+    """#29: opening a folder asks for the watched set before Textual marks the folder loaded; when that update
+    runs first (a slow machine), the folder is left out, and an empty folder ("b" here) is never populated to
+    ask again, so changes in it went unseen ("b did not open" on Windows CI). TurboFrame's explorer asks again
+    when Textual queues the folder for loading (divengine/turboframe a8d519d, v0.2.0): the order is forced here."""
+    from divide.app import Divide
+
+    app = Divide(tree, [])
+    async with app.run_test(size=(100, 30)) as pilot:
+        t = await project(pilot, app)
+        node = t._node_for(tree / "b")
+        assert node is not None and not node.data.loaded and not any((tree / "b").iterdir())  # empty
+        node._expanded = True  # opened: Textual has not queued it for loading yet
+        t.watcher.set_folders(t.watched_folders())  # the expansion's update, run first: not loaded, left out
+        assert tree / "b" not in t.watcher.folders
+        t._add_to_load_queue(node)  # Textual queues it: loaded now
+        await until(pilot, lambda: tree / "b" in t.watcher.folders, lambda: "b is not watched\n" + watch_state(t, tree / "b"))
