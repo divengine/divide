@@ -53,8 +53,6 @@ def watch_state(tree, folder: Path | None = None, expanded=None) -> str:
                          f" (the same: {expanded is node})")
     lines.append(f"root: {names(tree.root)}")
     lines.append(f"notifications: {[str(n.message) for n in tree.app._notifications]}")
-    alive = threading.enumerate()
-    lines.append(f"threads: {len(alive)}: {sorted(t.name for t in alive)[:60]}")
     return "\n".join(lines)
 
 
@@ -264,3 +262,22 @@ async def test_a_folder_closed_or_reloaded_while_it_is_read(tree, monkeypatch):
         gate.set()
         await until(pilot, lambda: "a" not in names(t.root), "the deleted folder is still shown")
         await pilot.pause(0.5)
+
+
+async def test_an_empty_folder_opened_is_watched_even_when_the_update_runs_first(tree):
+    """#29: opening a folder asks for the watched set before Textual marks the folder loaded; when that update
+    runs first (a slow machine), the folder is left out, and an empty folder ("b" here) is never populated to
+    ask again, so changes in it went unseen ("b did not open" on Windows CI). TurboFrame's explorer asks again
+    when Textual queues the folder for loading (divengine/turboframe a8d519d, v0.2.0): the order is forced here."""
+    from divide.app import Divide
+
+    app = Divide(tree, [])
+    async with app.run_test(size=(100, 30)) as pilot:
+        t = await project(pilot, app)
+        node = t._node_for(tree / "b")
+        assert node is not None and not node.data.loaded and not any((tree / "b").iterdir())  # empty
+        node._expanded = True  # opened: Textual has not queued it for loading yet
+        t.watcher.set_folders(t.watched_folders())  # the expansion's update, run first: not loaded, left out
+        assert tree / "b" not in t.watcher.folders
+        t._add_to_load_queue(node)  # Textual queues it: loaded now
+        await until(pilot, lambda: tree / "b" in t.watcher.folders, lambda: "b is not watched\n" + watch_state(t, tree / "b"))
