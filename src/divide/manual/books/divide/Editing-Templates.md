@@ -23,11 +23,13 @@ Which file that is, and what it says, is Div's business: divide asks Div to load
 
 The dialogs are the classic ones: case sensitive, whole words only, regular expressions (with `\1` groups in the replacement), forward or backward, from the cursor or the entire file, and *prompt on replace* to confirm each change. The selected text, or the word under the cursor, is proposed as what to find.
 
+Find wraps around: past the last match it goes on from the start of the file (searching backward, from its end), and the status line says *Search wrapped around*. When the text is nowhere in the file, a message box names it.
+
 ![the Replace dialog](images/replace.png)
 
 ## Editing keys
 
-The usual ones work: arrows, Home/End, PgUp/PgDn, Shift to select, **Ctrl+Z** / **Ctrl+Y** undo and redo, **Ctrl+X/C/V** cut, copy and paste, **Ctrl+A** select all, **Tab** indents (**F7** opens the [[Render Trace]]). **Ctrl+Space** opens [[Completion]], **Ctrl+Enter** goes to the template an include points to (see [[Checking Templates]]), **Ctrl+O** lists the template's tags to jump to them (see [[Outline]]).
+The usual ones work: arrows, Home/End, PgUp/PgDn, Shift to select, **Ctrl+Z** / **Ctrl+Y** undo and redo, **Ctrl+X/C/V** cut, copy and paste, **Ctrl+A** select all, **Tab** indents, **Enter** keeps the indentation of the line it breaks (**F7** opens the [[Render Trace]]). **Ctrl+Space** opens [[Completion]], **Ctrl+Enter** goes to the template an include points to (see [[Checking Templates]]), **Ctrl+O** lists the template's tags to jump to them (see [[Outline]]).
 
 ## Other files
 

@@ -30,7 +30,7 @@ Pon el cursor sobre una cadena que nombra un archivo y pulsa **Ctrl+Enter** (o C
 
 ## Con un servidor de lenguaje
 
-Con [phpactor](https://phpactor.readthedocs.io) o [intelephense](https://intelephense.com) instalado, el editor de PHP completa funciones, clases y métodos con su documentación, muestra la firma de la llamada que estás escribiendo, muestra qué es un símbolo (**Ctrl+F1**), va a su definición (**Ctrl+Enter**) y añade los avisos del servidor a los errores de PHP. Consulta [[Servidores de lenguaje|Language Servers]].
+Con [phpactor](https://phpactor.readthedocs.io) o [intelephense](https://intelephense.com) instalado, el editor de PHP completa funciones, clases y métodos con su documentación, muestra la firma de la llamada que estás escribiendo, muestra qué es un símbolo en un recuadro bajo el cursor (**Ctrl+F1**), va a su definición (**Ctrl+Enter**) y añade los avisos del servidor a los errores de PHP. Consulta [[Servidores de lenguaje|Language Servers]].
 
 ## Ejecución y depuración
 

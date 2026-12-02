@@ -56,7 +56,7 @@ Cada ventana tiene un número en su borde superior (**Alt+1…9** va a ella) y, 
 - **F5**: amplía la ventana a todo el escritorio y la devuelve a su tamaño.
 - **Alt+F3** o **Ctrl+W**: la cierra (divide pregunta por los cambios sin guardar).
 - Arrastra una ventana por su título, cambia su tamaño desde una esquina inferior, haz clic en `[■]` para cerrarla y en `[▲]` para ampliarla.
-- **Ventana > Mosaico** coloca todas las ventanas en una cuadrícula; **Cascada** las apila.
+- **Ventana > Mosaico** coloca las ventanas en una cuadrícula junto a la ventana del proyecto, que conserva su lugar; **Cascada** las apila.
 
 Las barras de desplazamiento están en el borde de la ventana activa, como en Turbo Pascal: la vertical en el borde derecho (`▲ ▒ ■ ▼`), la horizontal en el borde inferior después del `line:col` (`◄ ▒ ■ ►`), así el texto conserva la columna y la fila que ocuparía una barra dentro de la ventana. Una flecha mueve una línea, un clic en la pista una página, y el `■` se puede arrastrar; el foco se queda en el texto. Las ventanas en segundo plano muestran un borde simple, y una barra solo aparece cuando hay algo que desplazar.
 
@@ -99,6 +99,15 @@ Los diálogos funcionan como en Turbo Vision: **Tab** / **Shift+Tab** van de un 
 Las líneas de entrada recuerdan lo que aceptaste en ellas, como en Turbo Pascal: el `▐↓▌` a la derecha de una línea abre las entradas anteriores, la más reciente primero. **↓** en la línea (o un clic en la flecha) abre la lista, **Enter** o un clic devuelve una entrada a la línea, **Esc** cierra la lista. Cada tipo de línea tiene su propio historial: nombres de archivo, textos a buscar y a reemplazar, números de línea, los argumentos de un programa, expresiones a vigilar… Una entrada se recuerda cuando el diálogo termina con OK, no con Cancelar, y los historiales se guardan en la configuración para la siguiente sesión.
 
 ![el historial del nombre de archivo](images/open-history.png)
+
+## Abrir y guardar archivos
+
+- **Guardar** (**F2**) escribe el archivo entero de una vez: divide lo escribe junto al original y luego lo pone en su lugar, así que un guardado interrumpido nunca deja medio archivo, y el archivo conserva sus permisos.
+- Si otro programa cambió el archivo desde que divide lo leyó (un checkout de git, otro editor), **F2** pregunta antes: **Sobrescribir** escribe el texto de divide, **Cancelar** deja el archivo del disco como está y conserva tus cambios en el editor.
+- **Guardar como** pregunta antes de reemplazar un archivo que ya existe, y rechaza un archivo abierto en otra ventana.
+- Un archivo que no se puede editar como texto no se abre, y un mensaje dice por qué: no es un archivo normal, pasa de 5 MB, es binario o no está en UTF-8 (al guardarlo no se podría escribir como estaba).
+- divide edita con saltos de línea `\n`, que es como cuentan sus plantillas, datos y Flows. Un archivo escrito con saltos `\r\n` (los de Windows) se abre como siempre, y al guardarlo sus saltos pasan a ser `\n`. Git y los editores leen ambos; si un repositorio debe conservar `\r\n`, deja que git los convierta (`core.autocrlf`).
+- Un ajuste que no se puede guardar (una carpeta personal de solo lectura) se aplica en la sesión, sin error.
 
 ## Colores
 
@@ -151,7 +160,7 @@ Por ssh o dentro de tmux `COLORTERM` suele perderse y el terminal parece uno de 
 
 ## Idioma
 
-divide habla inglés y español. Toma el idioma del sistema (`LANG`, `LC_ALL`…) cuando lo tiene, inglés si no. **Opciones > Idioma** elige otro, y divide lo recuerda; se aplica desde el próximo inicio.
+divide habla inglés y español. Toma el idioma del sistema (`LANG`, `LC_ALL`…) cuando lo tiene, inglés si no. **Opciones > Idioma** elige otro, y divide lo recuerda; se aplica desde el próximo inicio. Si la elección no se puede guardar, un aviso dice por qué.
 
 ![Opciones > Idioma](images/language-dialog.png)
 

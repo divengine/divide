@@ -53,7 +53,7 @@ Without breakpoints, Ctrl+F9 runs the script to its end; with one, it starts the
 
 ## Call stack
 
-**Ctrl+F3** opens the Call stack window at the bottom right: the function where the script stopped first, `{main}` last. **Enter** on a call shows its line, and from then on Watches and Evaluate look at that call's variables. The next step goes back to the innermost one.
+**Ctrl+F3** opens the Call stack window at the bottom right: the function where the script stopped first, `{main}` last. Before the debugger runs, it says *(not running)*. **Enter** on a call shows its line, and from then on Watches and Evaluate look at that call's variables. The next step goes back to the innermost one.
 
 ## Web pages
 
