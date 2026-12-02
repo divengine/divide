@@ -53,6 +53,8 @@ def watch_state(tree, folder: Path | None = None, expanded=None) -> str:
                          f" (the same: {expanded is node})")
     lines.append(f"root: {names(tree.root)}")
     lines.append(f"notifications: {[str(n.message) for n in tree.app._notifications]}")
+    alive = threading.enumerate()
+    lines.append(f"threads: {len(alive)}: {sorted(t.name for t in alive)[:60]}")
     return "\n".join(lines)
 
 
