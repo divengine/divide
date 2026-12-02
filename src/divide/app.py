@@ -32,7 +32,6 @@ from textual_vision.constants import Command
 from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
-from textual.widgets.text_area import Selection
 from textual_vision.window import Window
 
 from divide import __version__
@@ -1702,13 +1701,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             self._select_in(win, start, end)
 
     def _select_in(self, win: EditorWindow, start: int, end: int | None = None) -> None:
-        """Raise ``win`` and select [start, end) in it."""
-        self.raise_window(win)
-        ed = win.editor
-        doc = ed.document
-        ed.selection = Selection(doc.get_location_from_index(start), doc.get_location_from_index(end if end is not None else start))
-        ed.reveal_cursor()
-        ed.focus()
+        """Raise ``win`` and select [start, end) in it (TurboFrame's ``select_in``); the Messages window's bar
+        follows to that place."""
+        self.select_in(win, start, end)
         messages = self.messages_window()
         if messages is not None:
             for index, item in enumerate(messages.items):
