@@ -191,3 +191,27 @@ async def test_enter_on_a_file_that_unfolds_opens_it(tmp_path):
         await settle(pilot)
         assert [w.path for w in app.editor_windows()] == [root / "README.md"]
         assert not readme.is_expanded  # it opens, it does not unfold
+
+
+async def test_a_member_of_a_file_with_crlf_newlines_is_selected_where_it_is(tmp_path):
+    """A file written on Windows (\\r\\n): its members' offsets count the editor's \\n newlines, so Enter on one
+    selects its name."""
+    root = project(tmp_path)
+    (root / "cart.php").write_bytes(CART.replace("\n", "\r\n").encode("utf-8"))
+    app = Divide(root, [])
+    async with app.run_test(size=(100, 30)) as pilot:
+        await settle(pilot)
+        tree = app.project_window().project_tree
+        await until(pilot, lambda: len(tree.root.children) == 3)
+        cart = next(c for c in tree.root.children if c.label.plain == "cart.php")
+        tree.move_cursor(cart)
+        await pilot.press("right")
+        await settle(pilot)
+        cart.children[0].expand()
+        await settle(pilot)
+        add = next(c for c in cart.children[0].children if c.data.member.text.startswith("+ add"))
+        tree.move_cursor(add)
+        await pilot.press("enter")
+        await settle(pilot)
+        editor = app.active_editor()
+        assert editor is not None and editor.editor.selected_text == "add"

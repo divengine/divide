@@ -70,6 +70,11 @@ class ProjectTree(ExplorerTree):
     def unfolds(self, path: Path) -> bool:
         return outline_mod.has_outline(language_of(path))
 
+    def member_text(self, path: Path) -> str | None:
+        """With ``\\n`` newlines, as the editor holds a file (``lf_source``): a member's offsets select it there."""
+        text = super().member_text(path)
+        return text.replace("\r\n", "\n").replace("\r", "\n") if text is not None else None
+
     def members(self, path: Path, text: str) -> list:
         context: dict = {"path": path}
         window = self.app.window_for(path) if hasattr(self.app, "window_for") else None  # type: ignore[attr-defined]
