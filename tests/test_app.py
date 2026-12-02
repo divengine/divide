@@ -74,6 +74,31 @@ async def test_a_file_changed_on_disk_is_not_overwritten_without_asking(tmp_path
         assert page.read_text(encoding="utf-8") == "xmine\n" and not win.dirty
 
 
+async def test_a_file_with_crlf_newlines_is_edited_as_divide_counts_them(tmp_path):
+    """A file written on Windows (\\r\\n): divide's offsets count \\n newlines, so the editor holds them; the
+    colours fall on their words, Find in files' results select their match, and a save writes \\n."""
+    page = tmp_path / "page.tpl"
+    page.write_bytes(b"<h1>{$title}</h1>\r\n<p>{$body}</p>\r\n")
+    app = Divide(tmp_path, [page])
+    async with app.run_test(size=(100, 30)) as pilot:
+        for _ in range(40):
+            await pilot.pause(0.02)
+            if app.active_editor() is not None:
+                break
+        win = app.active_editor()
+        assert "\r" not in win.editor.text and not win.dirty
+        assert (5, 9, "div.var") in win.editor._highlights[1]  # "body" of {$body}, where it is on its line
+        text = win.editor.text
+        start = text.index("{$body}")
+        app.goto_location(page, start, start + len("{$body}"))
+        await settle(pilot, 4)
+        assert win.editor.selected_text == "{$body}"
+        win.editor.insert("x")
+        await pilot.press("f2")
+        await settle(pilot, 6)
+        assert b"\r" not in page.read_bytes() and not win.dirty
+
+
 async def test_dialect_detected(tmp_path):
     (tmp_path / "angle.dialect").write_text("{'DIV_TAG_REPLACEMENT_PREFIX': '<<', 'DIV_TAG_REPLACEMENT_SUFFIX': '>>'}", encoding="utf-8")
     tpl = tmp_path / "a.tpl"

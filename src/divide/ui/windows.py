@@ -39,6 +39,15 @@ from turboframe.ui.windows import (HBAR_AFTER_INDICATOR, FrameScrollBar, HRule, 
 
 UNTITLED = "NONAME{:02d}.TPL"
 
+
+def lf_source(source: SourceFile | None) -> SourceFile | None:
+    """``source`` with ``\\n`` newlines: divide's lexers, outlines, Flows and offsets count them so, as
+    divide has always read its files (a file with ``\\r\\n`` is saved with ``\\n``)."""
+    if source is None or "\r" not in source.text:
+        return source
+    return SourceFile(source.path, source.text.replace("\r\n", "\n").replace("\r", "\n"), source.stamp)
+
+
 EditorView = DivEditor  # the name divide's windows and dialogs know it by
 
 
@@ -51,8 +60,11 @@ class EditorWindow(TFEditorWindow):
 
     def __init__(self, source: SourceFile | None = None, *, roots: list[Path] | None = None, root: Path | None = None,
                  untitled: int = 0, number: int = 0) -> None:
-        super().__init__(source, root=root, untitled=untitled, number=number)
+        super().__init__(lf_source(source), root=root, untitled=untitled, number=number)
         self.editor.roots = roots or []
+
+    def saved(self, source: SourceFile) -> None:
+        super().saved(lf_source(source))  # what is on disk now, as the editor holds it
 
 
 class FileEntry(DirEntry):
