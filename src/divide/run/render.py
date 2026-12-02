@@ -20,7 +20,6 @@ from __future__ import annotations
 
 from divide.i18n import _
 
-import asyncio
 import json
 import os
 import re
@@ -161,29 +160,16 @@ async def _call_bridge(request: dict, *, cwd: Path, php: str | None, timeout: fl
 
 async def _raw_bridge(request: dict, *, cwd: Path, php: str, timeout: float) -> dict:
     """The bridge's reply to ``request`` as it is (no setup added)."""
-    proc = await children.start(
-        php,
-        str(BRIDGE),
-        cwd=str(cwd),
-        stdin=asyncio.subprocess.PIPE,
-        stdout=asyncio.subprocess.PIPE,
-        stderr=asyncio.subprocess.PIPE,
-    )
+    # stopped from the progress box: communicate kills php and the cancel goes on
+    result = await children.communicate(php, str(BRIDGE), cwd=str(cwd), input=json.dumps(request).encode(),
+                                        timeout=timeout)
+    if result.timed_out:
+        raise RenderError(_('php took longer than {timeout:.0f}s and was stopped').format(timeout=timeout))
     try:
-        out, err = await asyncio.wait_for(proc.communicate(json.dumps(request).encode()), timeout)
-    except TimeoutError:
-        children.kill(proc)
-        await proc.wait()
-        raise RenderError(_('php took longer than {timeout:.0f}s and was stopped').format(timeout=timeout)) from None
-    except asyncio.CancelledError:  # stopped from the progress box
-        children.kill(proc)
-        await asyncio.shield(proc.wait())
-        raise
-    try:
-        reply = json.loads(out.decode("utf-8", "replace"))
+        reply = json.loads(result.text())
     except ValueError:
-        detail = (err or out).decode("utf-8", "replace").strip()[:500]
-        raise RenderError(_('php bridge failed (exit {returncode}): {detail}').format(returncode=proc.returncode, detail=detail)) from None
+        detail = (result.err or result.out).decode("utf-8", "replace").strip()[:500]
+        raise RenderError(_('php bridge failed (exit {returncode}): {detail}').format(returncode=result.code, detail=detail)) from None
     return reply if isinstance(reply, dict) else {}
 
 

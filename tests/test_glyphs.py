@@ -16,10 +16,3 @@ def test_only_ascii_and_cp437_glyphs():
     found = check_glyphs(SOURCE, skip=("glyphs.py",))  # glyphs.py: the table of what is translated
     assert found == [], "\n".join(found)
 
-
-def test_scrollbars_snap_to_cells():
-    import divide.app  # noqa: F401  (installs the renderer)
-    from textual.scrollbar import ScrollBar
-
-    bars = ScrollBar.renderer.render_bar(size=10, virtual_size=37, window_size=10, position=3.3)
-    assert all(ch in " " for seg in bars.segments for ch in seg.text)

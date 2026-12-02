@@ -32,17 +32,6 @@ from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
 from textual_vision.status_line import StatusDef, StatusItem
 from textual.widgets.text_area import Selection
-from textual.scrollbar import ScrollBar, ScrollBarRender
-
-
-class CellScrollBarRender(ScrollBarRender):
-    """Thumbs in whole cells, as Turbo Vision's: Textual's eighths (▁▂▃ ▉▊▋) are not CP437."""
-
-    VERTICAL_BARS = [" "]
-    HORIZONTAL_BARS = [" "]
-
-
-ScrollBar.renderer = CellScrollBarRender  # the way Textual documents to change every scrollbar
 from textual_vision.window import Window
 
 from divide import __version__
@@ -101,8 +90,9 @@ from divide.ui.runner import CallStackWindow, RunMixin, WatchesWindow
 from divide.ui.tracer import TraceMixin, TraceWindow
 from divide.ui.colors import ColorsMixin
 from divide.ui.outline import OutlineMixin, OutlineWindow
-from divide.ui.palette import PaletteMixin
+from divide.ui.palette import CM_COMMANDS, CM_GOTO_FILE, PaletteMixin  # Ctrl+P, Alt+P
 from divide.ui.language import LanguageMixin
+from turboframe.ui.language import CM_LANGUAGE  # Options > Language
 from divide.ui.findfiles import FindInFilesMixin, FindResultsWindow
 from divide.ui.webserver import ServerLogWindow, WebMixin
 from divide.ui.mcp import McpMixin
@@ -207,11 +197,9 @@ CM_XDEBUG = Command.USER + 90
 CM_MCP_SERVER = Command.USER + 203
 CM_TRACE_RENDER = Command.USER + 91
 CM_OUTLINE = Command.USER + 92  # Ctrl+O
-CM_GOTO_FILE = Command.USER + 93  # Ctrl+P
-CM_COMMANDS = Command.USER + 94  # Alt+P
 CM_FIND_IN_FILES = Command.USER + 95  # Shift+F2
 CM_HELP_FULLTEXT = Command.USER + 96  # Help > Search
-CM_LANGUAGE = Command.USER + 97  # Options > Language
+
 DEBUG_STEPS = {CM_TRACE: "step_into", CM_STEP: "step_over", CM_STEP_OUT: "step_out", CM_GOTO_CURSOR: "cursor"}
 # the debugger's keys in the Simulation window: through the playback, never running anything
 PLAYBACK_KEYS = {CM_TRACE: ("event", 1), CM_STEP: ("step", 1), CM_STEP_OUT: ("step", -1), CM_GOTO_CURSOR: ("goto", 0),
@@ -1038,7 +1026,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case _ if command == CM_FIND_IN_FILES:
                 await self.find_in_files()
             case _ if command in (CM_GOTO_FILE, CM_COMMANDS):
-                await self.palette(commands=command == CM_COMMANDS)
+                await self.palette_command(command)
             case _ if command == CM_OUTLINE:
                 self.show_outline()
             case _ if command == CM_TRACE_RENDER:

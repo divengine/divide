@@ -143,7 +143,7 @@ Environment variables:
 books' pages (`manual/books/*/*`, a translation in `books/<id>.<lang>`), the
 help's search indexes (`manual/search.sqlite`, `manual/search.<lang>.sqlite`) and the compiled translations
 (`locale/*/LC_MESSAGES/*.mo`) inside the package. After changing texts,
-`tools/i18n.py all` extracts, merges and compiles the catalogues. The books are refreshed from
+`python -m turboframe.i18n_tools --domain divide --src src/divide all` (TurboFrame's catalogue tool) extracts, merges and compiles the catalogues. The books are refreshed from
 their sources, and the index rebuilt, with:
 
 ```sh

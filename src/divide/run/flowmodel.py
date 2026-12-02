@@ -24,7 +24,6 @@ from __future__ import annotations
 
 from divide.i18n import _
 
-import asyncio
 import json
 import re
 import shutil
@@ -1000,14 +999,12 @@ async def check(runner_bootstrap: Path | None, text: str, name: str, names: list
     with tempfile.TemporaryDirectory(prefix="divide-flow-") as work:
         flow = Path(work) / (name or "flow.yml")
         flow.write_text(text, encoding="utf-8")
-        proc = await children.start(
+        result = await children.communicate(
             php, "-d", "display_errors=stderr", "-d", "log_errors=0", str(CHECKER), str(source), str(flow),
-            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE)
-        try:
-            out, err = await asyncio.wait_for(proc.communicate(json.dumps(names).encode("utf-8")), timeout)
-        except asyncio.TimeoutError:
-            proc.kill()
+            input=json.dumps(names).encode("utf-8"), timeout=timeout)
+        if result.timed_out:
             return CheckResult(None, _('Runner did not answer in {s}s').format(s=int(timeout)))
+        out, err = result.out, result.err
         try:
             answer = json.loads(out.decode("utf-8", "replace").strip().splitlines()[-1])
         except (ValueError, IndexError):

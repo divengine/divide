@@ -1,13 +1,10 @@
 """The interface in other languages (divide.i18n): catalogues, hotkeys, placeholders, glyphs."""
 
-import ast
-import string
-from collections import Counter
 from pathlib import Path
 
 import pytest
-from babel.messages.pofile import read_po
-from rich.cells import cell_len
+from turboframe.testing.i18n import catalogue_problems, local_underscore_problems
+from turboframe.testing.i18n import unique_hotkeys as repeated_hotkeys
 
 from divide import i18n
 from divide.app import Divide
@@ -15,64 +12,23 @@ from divide.ui.dialogs import DialogScreen
 
 SRC = Path(i18n.__file__).parent
 CATALOGUES = sorted(i18n.LOCALE_DIR.glob("*/LC_MESSAGES/divide.po"))
-HOTKEY = "~"
-
-
-def messages(po: Path):
-    for m in read_po(po.open("rb")):
-        if m.id:
-            ids = m.id if isinstance(m.id, tuple) else (m.id,)
-            strs = m.string if isinstance(m.string, tuple) else (m.string,)
-            yield m, ids, strs
-
-
-def fields(text: str) -> Counter:
-    try:
-        return Counter(f for _, f, _, _ in string.Formatter().parse(text) if f is not None)
-    except ValueError:  # Div code in the text ({= ... =}): kept as it is
-        return Counter(c for c in text if c in "{}")
-
-
-@pytest.fixture
-def spanish():
-    i18n.use("es")
-    yield
-    i18n.use("en")
 
 
 def test_catalogues_exist():
     assert {p.parent.parent.name for p in CATALOGUES} == {"es"}
     assert "es" in i18n.available() and i18n.available()[0] == "en"
-    pot = {m.id for m in read_po((i18n.LOCALE_DIR / "divide.pot").open("rb")) if m.id}
-    for po in CATALOGUES:
-        assert {m.id for m, _, _ in messages(po)} == pot, f"{po}: tools/i18n.py update"
-        assert po.with_suffix(".mo").stat().st_mtime >= po.stat().st_mtime - 1, f"{po}: tools/i18n.py compile"
 
 
 @pytest.mark.parametrize("po", CATALOGUES, ids=lambda p: p.parent.parent.name)
-def test_every_text_is_translated_and_keeps_its_marks(po):
-    for message, ids, strs in messages(po):
-        assert all(strs) and not message.fuzzy, f"untranslated: {ids[0]!r}"
-        for msgid, msgstr in zip(ids * len(strs), strs):
-            assert fields(msgid) == fields(msgstr), f"placeholders differ: {msgid!r} -> {msgstr!r}"
-            assert msgid.count(HOTKEY) == msgstr.count(HOTKEY), f"hotkey marks: {msgid!r} -> {msgstr!r}"
-            if HOTKEY in msgstr:
-                hot = msgstr.split(HOTKEY)[1]
-                assert hot and (len(hot) == 1 or hot.startswith(("F", "Alt+"))), f"one letter: {msgstr!r}"
-
-
-@pytest.mark.parametrize("po", CATALOGUES, ids=lambda p: p.parent.parent.name)
-def test_translations_are_single_width(po):
-    """A grid of cells: every character one cell wide (Latin-1 letters and CP437, no emoji)."""
-    for _, _, strs in messages(po):
-        for text in strs:
-            bad = [c for c in text if c != "\n" and cell_len(c) != 1]
-            assert not bad, f"{text!r}: {bad}"
+def test_the_catalogue_has_every_marked_text_translated(po):
+    """Every text marked in divide (``_``, ``N_``, ``ngettext``) and no other, translated, with its
+    placeholders, its hotkey marks, one cell per character, and compiled: TurboFrame's check
+    (``python -m turboframe.i18n_tools --domain divide --src src/divide all`` makes it pass)."""
+    assert catalogue_problems(po, src=SRC) == []
 
 
 def unique_hotkeys(items: list[str], where: str) -> None:
-    keys = [t.split(HOTKEY)[1].lower() for t in items if t.count(HOTKEY) >= 2]
-    repeated = [k for k, n in Counter(keys).items() if n > 1]
+    repeated = repeated_hotkeys(items)
     assert not repeated, f"{where}: {repeated} in {items}"
 
 
@@ -160,15 +116,4 @@ def test_language_choice(monkeypatch, tmp_path):
 
 def test_no_local_underscore_hides_gettext():
     """``x, _ = ...`` in a function that also calls ``_("...")`` breaks it at run time."""
-    for path in sorted(SRC.rglob("*.py")):
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for fn in ast.walk(tree):
-            if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                continue
-            body = [n for stmt in fn.body for n in ast.walk(stmt)]
-            comps = {id(n) for c in body if isinstance(c, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp))
-                     for n in ast.walk(c)}
-            stores = [n.lineno for n in body if isinstance(n, ast.Name) and n.id == "_"
-                      and isinstance(n.ctx, ast.Store) and id(n) not in comps]
-            calls = any(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "_" for n in body)
-            assert not (stores and calls), f"{path.name}:{fn.name} assigns _ at {stores}"
+    assert local_underscore_problems(SRC) == []

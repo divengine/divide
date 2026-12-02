@@ -19,7 +19,6 @@ traces are bounded; nothing is written to the project.
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 import shutil
@@ -315,18 +314,12 @@ def _page(rows: list[Mutation], offset: int, limit: int, kind: str | None, run: 
 
 async def _php_version(php: str) -> str | None:
     try:
-        proc = await children.start(
-            php, "-r", "echo PHP_VERSION;", stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL)
+        result = await children.communicate(php, "-r", "echo PHP_VERSION;", timeout=10)
     except OSError:
         return None
-    try:
-        out, _ = await asyncio.wait_for(proc.communicate(), 10)
-    except (TimeoutError, asyncio.CancelledError):
-        children.kill(proc)
-        await proc.wait()
-        raise
-    return out.decode("utf-8", "replace").strip()[:40] or None
+    if result.timed_out:
+        raise TimeoutError
+    return result.text().strip()[:40] or None
 
 
 # ---------------------------------------------------------------- the tools

@@ -256,9 +256,12 @@ plural, n)` for plurals, with `{named}` placeholders filled by
 then `--language` read from `sys.argv`, then the config's `language`, then
 `LANGUAGE` / `LC_ALL` / `LC_MESSAGES` / `LANG`) and loads
 `locale/<lang>/LC_MESSAGES/divide.mo`, or uses English when there is none.
-`ui.language.LanguageDialog` (Options > Language) writes the config's choice.
-`tools/i18n.py` extracts `locale/divide.pot`, merges it into each
-`divide.po` and compiles the `.mo` files with Babel. `tools/i18n_mark.py`
+TurboFrame's `Domain` and `choose_language` do the choosing and the switching,
+for divide's texts and TurboFrame's alike. TurboFrame's Options > Language
+(`turboframe.ui.language`, through `ui.language`) writes the config's choice.
+`python -m turboframe.i18n_tools --domain divide --src src/divide all` extracts `locale/divide.pot` (the texts of `_()`, `N_()` and
+`ngettext()`), merges it into each `divide.po` and compiles the `.mo` files
+with Babel; `tests/test_i18n.py` runs TurboFrame's catalogue check. `tools/i18n_mark.py`
 is the codemod that marked the texts, kept for new modules.
 
 ## 9. Themes (`divide.themes`)

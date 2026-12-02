@@ -20,35 +20,15 @@ from __future__ import annotations
 from divide.i18n import _
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 from divide.lang.div.dialect import SCOPE_VARS, Dialect
 from divide.lang.div.lexer import Token
-
-CARET = "\x00"  # marks the cursor inside a snippet's text
+from turboframe.ui.completion import CARET, Completion, CompletionResult  # the data the popups show
 
 _MODIFIERS = ("^^^", "^^", "^", "_", "%%%%", "%%%", "%%", "%", "&&", "&", "~", "/", "'")
 _NAME = r"[A-Za-z_][\w.\-]*"
-
-
-@dataclass(frozen=True)
-class Completion:
-    label: str
-    insert: str  # replaces text[start:cursor]; may contain CARET
-    detail: str = ""
-    after: str = ""  # inserted after the cursor unless already there
-    retrigger: bool = False  # complete again right after inserting (snippet that opens a context)
-    extra: tuple = ()  # other edits (start, end, text) in the text as it was, e.g. a `use` line to import a class
-    data: object = None  # where it came from (a language server's item: its documentation is asked for later)
-
-
-@dataclass
-class CompletionResult:
-    start: int
-    prefix: str
-    items: list[Completion] = field(default_factory=list)
-    context: str = ""  # "var" | "loop" | "close" | "path" | "tag"
 
 
 # ------------------------------------------------------------------ variables

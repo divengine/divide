@@ -5,16 +5,7 @@ import pytest
 from divide.app import CM_ABOUT, Divide
 from divide.ui import history
 from divide.ui.dialogs import MessageBox
-from divide.ui.palette import (
-    COMMANDS_TITLE,
-    FILES_TITLE,
-    PaletteDialog,
-    file_item,
-    match,
-    menu_items,
-    project_files,
-    rank,
-)
+from divide.ui.palette import COMMANDS_TITLE, FILES_TITLE, PaletteDialog, menu_items
 
 
 @pytest.fixture(autouse=True)
@@ -25,29 +16,6 @@ def isolated_config(tmp_path_factory, monkeypatch):
 async def settle(pilot, times: int = 6) -> None:
     for _ in range(times):
         await pilot.pause()
-
-
-def test_match_scores_words_runs_and_names():
-    assert match("xyz", "abc") is None
-    assert match("ba", "ab") is None  # the letters in order
-    score, offsets = match("fop", "File > Open...")
-    assert offsets == [0, 7, 8]
-    # the file name over its folders, word starts over letters inside words
-    names = [file_item(n) for n in ("history/notes.md", "src/ui/history.py", "dialogs.py")]
-    assert [i.text for i in rank("hist", names)][0] == "src/ui/history.py"
-    assert [i.text for i in rank("dp", names)] == ["dialogs.py"]
-    # long paths cost little: no combinations are tried
-    long = "a/" * 200 + "a" * 300
-    assert match("a" * 40, long) is not None
-
-
-def test_project_files(tmp_path):
-    (tmp_path / "a.tpl").write_text("", encoding="utf-8")
-    (tmp_path / "node_modules").mkdir()
-    (tmp_path / "node_modules" / "x.js").write_text("", encoding="utf-8")
-    (tmp_path / "parts").mkdir()
-    (tmp_path / "parts" / "b.tpl").write_text("", encoding="utf-8")
-    assert project_files(tmp_path) == ["a.tpl", "parts/b.tpl"]  # not a repository: a walk
 
 
 def test_menu_items():

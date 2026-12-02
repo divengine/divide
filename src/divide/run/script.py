@@ -12,7 +12,6 @@ from divide.i18n import _, ngettext
 
 import asyncio
 import re
-import shlex
 import shutil
 import time
 from collections.abc import Callable
@@ -94,12 +93,7 @@ def php_messages(stderr: str) -> list[ScriptMessage]:
     return found
 
 
-def split_args(text: str) -> list[str]:
-    """Run > Parameters as the shell would split them (bad quoting: split on spaces)."""
-    try:
-        return shlex.split(text)
-    except ValueError:
-        return text.split()
+split_args = children.split_arguments  # Run > Parameters as this system's shell splits them
 
 
 def command(script: Path, args: list[str], *, php: str | None = None, ini: list[str] | None = None) -> list[str]:

@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from divide.i18n import _
 
-import asyncio
 import json
 import re
 import shutil
@@ -103,23 +102,16 @@ async def _run(forge: Forge, args: list[str], root: Path, stdin: str | None = No
            "GH_PAGER": "cat"}
     options = children.options(group=True)  # a session of its own: nothing of divide's screen to ask on
     try:
-        proc = await children.start(
-            *program, *args, cwd=str(root), env=env,
-            stdin=asyncio.subprocess.PIPE if stdin is not None else asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE, **options,
-        )
+        result = await children.communicate(*program, *args, cwd=str(root), env=env, timeout=timeout,
+                                            input=stdin.encode("utf-8") if stdin is not None else None, **options)
     except OSError as exc:
         raise ForgeError(_('{program} could not start: {exc}').format(program=forge.program, exc=exc)) from None
-    try:
-        out, err = await asyncio.wait_for(proc.communicate(stdin.encode("utf-8") if stdin is not None else None), timeout)
-    except (asyncio.CancelledError, TimeoutError):
-        children.kill(proc)
-        await asyncio.shield(proc.wait())
-        raise
-    if proc.returncode:
-        message = (err or out).decode("utf-8", "replace").strip()
+    if result.timed_out:
+        raise TimeoutError
+    if result.code:
+        message = (result.err or result.out).decode("utf-8", "replace").strip()
         raise ForgeError(message or _('{program} failed').format(program=forge.program))
-    return out.decode("utf-8", "replace")
+    return result.text()
 
 
 def _json(text: str) -> list[dict]:

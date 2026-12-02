@@ -1,21 +1,14 @@
 # Translations template for divide.
-# Copyright (C) 2026 ORGANIZATION
 # This file is distributed under the same license as the divide project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
-"POT-Creation-Date: 2026-12-01 10:26+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
 
 msgid "  (nothing found)"
 msgstr ""
@@ -193,9 +186,6 @@ msgid "(none)"
 msgstr ""
 
 msgid "(not resolved)"
-msgstr ""
-
-msgid "(not running)"
 msgstr ""
 
 msgid "(not saved)"
@@ -604,9 +594,6 @@ msgstr ""
 msgid "CALL"
 msgstr ""
 
-msgid "Call stack"
-msgstr ""
-
 msgid "Cancel"
 msgstr ""
 
@@ -769,9 +756,6 @@ msgid "Clos~e~ folder"
 msgstr ""
 
 msgid "Cl~a~ss namespace (PSR-4)"
-msgstr ""
-
-msgid "Commands"
 msgstr ""
 
 msgid "Comment begin"
@@ -1717,9 +1701,6 @@ msgid ""
 "function)."
 msgstr ""
 
-msgid "Go to File"
-msgstr ""
-
 msgid "Go to fi~l~e..."
 msgstr ""
 
@@ -1836,9 +1817,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Issues  {n}"
-msgstr ""
-
-msgid "It applies from the next start."
 msgstr ""
 
 #, python-brace-format
@@ -2211,9 +2189,6 @@ msgstr ""
 msgid "No call or jump leads from or to it"
 msgstr ""
 
-msgid "No command matches"
-msgstr ""
-
 msgid "No commits yet"
 msgstr ""
 
@@ -2232,9 +2207,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "No double yet for: {names}"
-msgstr ""
-
-msgid "No file matches"
 msgstr ""
 
 msgid "No file opened yet"
@@ -3895,13 +3867,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-msgid "Type a command · delete the > for the files · Enter run · Esc close"
-msgstr ""
-
 msgid "Type a few letters: Packagist is searched as you type."
-msgstr ""
-
-msgid "Type a file name · > for the commands · Enter open · Esc close"
 msgstr ""
 
 msgid "Type a name."
@@ -6169,9 +6135,6 @@ msgstr ""
 msgid "~A~rray"
 msgstr ""
 
-msgid "~A~utomatic (the system's)"
-msgstr ""
-
 msgid "~A~utomatic: the first one found"
 msgstr ""
 
@@ -6476,9 +6439,6 @@ msgid "~K~eep null and simulate"
 msgstr ""
 
 msgid "~K~ey"
-msgstr ""
-
-msgid "~L~anguage"
 msgstr ""
 
 msgid "~L~anguage servers..."

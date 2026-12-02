@@ -359,3 +359,14 @@ async def test_ctrl_f9_stops_at_breakpoints_and_watches_keys(tmp_path):
         assert await until(pilot, lambda: app.watches == [] and watches.lines[0] == "── local variables ──")
         await pilot.press("ctrl+f2")
         assert await until(pilot, lambda: app.session is None)
+
+
+async def test_the_call_stack_before_a_session_says_so(tmp_path):
+    """Ctrl+F3 before the debugger runs: the window's first, empty show says "(not running)"."""
+    script = tmp_path / "a.php"
+    script.write_text("<?php\necho 1;\n", encoding="utf-8")
+    app = Divide(tmp_path, [script])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await settle(pilot)
+        await pilot.press("ctrl+f3")
+        assert await until(pilot, lambda: app.stack_window() is not None and app.stack_window().lines == ["(not running)"])

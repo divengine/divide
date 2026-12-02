@@ -54,7 +54,8 @@ before it reaches the manual.
   placeholders and `.format()` rather than f-strings, and `ngettext()` for
   plurals. Texts that are data (Div's log markers, file contents, help topic
   names, snippet labels) are not marked. No function that calls `_()` may
-  also assign `_` (`x, _ = ...`). After changing texts, `tools/i18n.py all`
+  also assign `_` (`x, _ = ...`). After changing texts,
+  `python -m turboframe.i18n_tools --domain divide --src src/divide all` (TurboFrame's catalogue tool)
   updates the catalogues; each translation keeps the placeholders and one
   `~hotkey~` letter unique in its menu or dialog (`tests/test_i18n.py`).
 - **Div.** Div is used through its public API and its behaviour is never reimplemented; it is not changed to suit the IDE (a change to Div is an explicit technical decision in Div's project).

@@ -165,31 +165,21 @@ def test_error_levels():
 
 
 # ------------------------------------------------------------------ no request without it
-class FakeProcess:
-    returncode = 0
-    requests: list = []
-
-    async def communicate(self, data: bytes):
-        FakeProcess.requests.append(json.loads(data))
-        return json.dumps({"messages": [], "valid": True, "translated": "", "resolved": {}}).encode(), b""
-
-    def kill(self):
-        pass
-
-    async def wait(self):
-        return 0
-
-
 @pytest.fixture
 def requests(monkeypatch):
-    FakeProcess.requests = []
+    """php is not run: TurboFrame's communicate (which render calls) keeps each request and answers."""
+    from turboframe import process
 
-    async def fake_exec(*args, **kwargs):
-        return FakeProcess()
+    sent: list = []
 
-    monkeypatch.setattr(render_mod.asyncio, "create_subprocess_exec", fake_exec)
+    async def fake_communicate(*argv, input=None, **kwargs):
+        sent.append(json.loads(input))
+        reply = {"messages": [], "valid": True, "translated": "", "resolved": {}}
+        return process.Output(0, json.dumps(reply).encode(), b"")
+
+    monkeypatch.setattr(process, "communicate", fake_communicate)
     monkeypatch.setattr(render_mod.shutil, "which", lambda name: "/usr/bin/php")
-    return FakeProcess.requests
+    return sent
 
 
 async def every_operation(root: Path):

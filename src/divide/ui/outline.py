@@ -28,7 +28,7 @@ from divide import outline as outline_mod
 from divide import themes
 from divide.outline import Node
 from turboframe.ui.filter import Filtered, FilteredTree
-from divide.ui.runner import _ListWindow
+from turboframe.ui.debugwindows import ListWindow
 from divide.ui.windows import EditorWindow, LocationsWindow, ProjectWindow, _TVWindow
 
 WIDTH = 36
@@ -270,7 +270,7 @@ class OutlineMixin:
         window.styles.height = "100%"
         window.styles.offset = (left, 0)
         for other in self.windows():
-            if other.zoomed or isinstance(other, (_ListWindow, ProjectWindow, LocationsWindow, OutlineWindow)):
+            if other.zoomed or isinstance(other, (ListWindow, ProjectWindow, LocationsWindow, OutlineWindow)):
                 continue
             x = int(other.styles.offset.x.value) if other.styles.offset.x else 0
             if x < left and x + (other.size.width or width) > left and left - x >= 20:

@@ -1,33 +1,31 @@
-"""User settings in ``$XDG_CONFIG_HOME/divide/config.json`` (default ``~/.config``)."""
+"""User settings in ``$XDG_CONFIG_HOME/divide/config.json`` (default ``~/.config``, on Windows too).
+
+TurboFrame's ``JsonStore`` reads and writes it; this module is the store divide
+hands to TurboFrame's components (any object with ``load()`` and ``save(dict)``).
+"""
 
 from __future__ import annotations
 
-import json
-import os
 from pathlib import Path
 from typing import Any
 
+from turboframe.config import JsonStore
+
+store = JsonStore("divide", appdata=False)  # ~/.config on Windows too, where divide has always kept it
+
 
 def config_path() -> Path:
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "divide" / "config.json"
+    return store.path
 
 
 def load() -> dict[str, Any]:
-    try:
-        data = json.loads(config_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
-    return data if isinstance(data, dict) else {}
+    return store.load()
 
 
 def save(settings: dict[str, Any]) -> None:
-    path = config_path()
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    store.save(settings)
 
 
 def set_value(key: str, value: Any) -> None:
-    settings = load()
-    settings[key] = value
-    save(settings)
+    """``key`` kept; on a read-only home it is kept for nothing, without an error."""
+    store.set_value(key, value)

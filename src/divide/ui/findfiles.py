@@ -32,7 +32,7 @@ from textual_vision.label import Label
 from turboframe.search import SearchError, SearchOptions, compile_pattern
 from divide.ui.dialogs import _Dialog, information
 from divide.ui.history import HistoryInput
-from divide.ui.palette import project_files
+from turboframe.files import project_files
 from divide.ui.windows import LocationsWindow, MessageItem
 
 MAX_MATCHES = 2000

@@ -24,16 +24,14 @@ import subprocess
 from pathlib import Path
 
 from textual import events
-from textual.app import ComposeResult
-from textual_vision.list_box import ListBox
 
 from divide import config
 from divide.run.dbgp import DebugError, DebugSession, Location, xdebug_ini
 from divide.run.script import ScriptMessage, ScriptResult, command, run_script, size_text, split_args
 from divide.ui.dialogs import InputDialog, information
-from turboframe.ui.filter import Filtered, FilteredList
+from turboframe.ui.debugwindows import CallStackWindow, ListWindow, debug_css
 from divide.ui.progress import ProgressDialog, run_with_progress
-from divide.ui.windows import MessageItem, WheelList, _TVWindow
+from divide.ui.windows import MessageItem, _TVWindow
 
 NO_XDEBUG = (
     _('The debugger needs Xdebug, the PHP extension.\n\nInstall it (Debian/Ubuntu: sudo apt install php-xdebug; elsewhere: pecl install xdebug) or give the path of xdebug.so in Options > Xdebug.')
@@ -42,63 +40,13 @@ NOT_PAUSED = _('Start the script in the debugger first (F7, F8 or F4) and stop a
 DEBUG_HINT = _('F7 trace · F8 step · F4 to cursor · Ctrl+F9 run · Ctrl+F2 reset')
 
 
-# Turbo Pascal's debugger windows: all cyan, black text, the chosen line white on red
-# (in the Borland palettes: the colours are the palette's debug-* roles).
+# Turbo Pascal's debugger windows (cyan, the chosen line white on red): TurboFrame's.
 
 
-class PickList(WheelList, FilteredList, ListBox):
-    DEFAULT_CSS = """
-    PickList { background: $divide-debug-bg; }
-    PickList > .list-viewer--normal { color: $divide-debug-text; background: $divide-debug-bg; }
-    PickList > .list-viewer--focused { color: $divide-debug-selected; background: $divide-debug-selected-bg; }
-    """
-    can_focus = True
-
-    def select_item(self, item: int) -> None:
-        super().select_item(item)
-        window = next((a for a in self.ancestors if isinstance(a, _TVWindow)), None)
-        if hasattr(window, "activate"):
-            window.activate(self.original(item))  # type: ignore[union-attr]
-
-    def on_click(self, event) -> None:
-        if event.chain >= 2:
-            self.select_item(self.focused)
-
-
-DEBUG_CSS = """
-    {name} {{ background: $divide-debug-bg; }}
-    {name} IndicatorFrame .frame--active {{ color: $divide-debug-frame; }}
-    {name} IndicatorFrame .frame--passive {{ color: $divide-debug-frame-passive; }}
-    {name} IndicatorFrame .frame--title {{ color: $divide-debug-title; }}
-"""
-
-
-class _ListWindow(_TVWindow):
-    def __init__(self, title: str, number: int = 0) -> None:
-        super().__init__(title, number=number)
-        self.list = PickList([])
-        self.lines: list[str] = []
-
-    def compose_content(self) -> ComposeResult:
-        yield Filtered(self.list)
-
-    def show(self, lines: list[str]) -> None:
-        if lines == self.lines:
-            return
-        keep = self.list.current if self.lines else 0
-        self.lines = lines or ["(empty)"]
-        self.list.set_list(self.lines)
-        if keep > 0:
-            self.list.focus_original(min(keep, len(self.lines) - 1))
-
-    def activate(self, index: int) -> None:
-        pass
-
-
-class WatchesWindow(_ListWindow):
+class WatchesWindow(ListWindow):
     """The watch expressions, then the variables of the frame. Ins adds, Del removes."""
 
-    DEFAULT_CSS = DEBUG_CSS.format(name="WatchesWindow")
+    DEFAULT_CSS = debug_css("WatchesWindow")
 
     def __init__(self, number: int = 0) -> None:
         super().__init__("Watches", number=number)
@@ -114,18 +62,6 @@ class WatchesWindow(_ListWindow):
             focused = self.list.current
             if 0 <= focused < len(self.rows) and self.rows[focused] is not None:
                 app.run_worker(app.remove_watch(self.rows[focused]), group="command")  # type: ignore[attr-defined]
-
-
-class CallStackWindow(_ListWindow):
-    """Where the script is: the innermost call first. Enter shows a frame."""
-
-    DEFAULT_CSS = DEBUG_CSS.format(name="CallStackWindow")
-
-    def __init__(self, number: int = 0) -> None:
-        super().__init__(_('Call stack'), number=number)
-
-    def activate(self, index: int) -> None:
-        self.app.run_worker(self.app.select_frame(index), group="command")  # type: ignore[attr-defined]
 
 
 def message_items(messages: list[ScriptMessage], text_of) -> list[MessageItem]:
@@ -572,7 +508,7 @@ class RunMixin:
         window.styles.height = min(8, height)
         window.styles.offset = (half if side == "right" else 0, top)
         for other in self.windows():
-            if other.zoomed or isinstance(other, (_ListWindow,)) or type(other).__name__ in ("MessagesWindow", "FindResultsWindow", "ProjectWindow"):
+            if other.zoomed or isinstance(other, ListWindow) or type(other).__name__ in ("MessagesWindow", "FindResultsWindow", "ProjectWindow"):
                 continue
             y = int(other.styles.offset.y.value) if other.styles.offset.y else 0
             if y + (other.size.height or height) > top and top - y >= 5:
@@ -636,7 +572,7 @@ class RunMixin:
             stack.show([
                 f"{'►' if f.level == self.debug_frame else ' '} {f.where}  {f.file.name if f.file else '?'}:{f.line}"
                 for f in frames
-            ] or [_('(not running)')])
+            ])  # none: the window says "(not running)"
 
     async def select_frame(self, index: int) -> None:
         """Enter on a call: show its line; Watches and Evaluate look from there."""

@@ -136,11 +136,8 @@ async def xdebug_ini(php: str | None = None, extension: str | None = None) -> li
     php = php or shutil.which("php")
     if not php:
         return None
-    proc = await children.start(
-        php, "-m", stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
-    )
-    out, _ = await proc.communicate()
-    if "xdebug" in out.decode("utf-8", "replace").lower().split():
+    result = await children.communicate(php, "-m")
+    if "xdebug" in result.text().lower().split():
         return []
     if extension and Path(extension).expanduser().is_file():
         return ["-d", f"zend_extension={Path(extension).expanduser()}"]

@@ -1,13 +1,10 @@
 # Spanish translations for divide.
-# Copyright (C) 2026 ORGANIZATION
 # This file is distributed under the same license as the divide project.
-# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
 "Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
-"POT-Creation-Date: 2026-12-01 10:26+0000\n"
 "PO-Revision-Date: 2026-11-16 02:29+0000\n"
 "Last-Translator: divide\n"
 "Language: es\n"
@@ -16,7 +13,6 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Generated-By: Babel 2.18.0\n"
 
 msgid "  (nothing found)"
 msgstr "  (no se encontró nada)"
@@ -197,9 +193,6 @@ msgstr "(ninguno)"
 
 msgid "(not resolved)"
 msgstr "(sin resolver)"
-
-msgid "(not running)"
-msgstr "(no se ejecuta)"
 
 msgid "(not saved)"
 msgstr "(no se guarda)"
@@ -657,9 +650,6 @@ msgstr "Brillante: en composer.json · tenue: dependencia"
 msgid "CALL"
 msgstr "CALL"
 
-msgid "Call stack"
-msgstr "Pila de llamadas"
-
 msgid "Cancel"
 msgstr "Cancelar"
 
@@ -833,9 +823,6 @@ msgstr "C~e~rrar carpeta"
 
 msgid "Cl~a~ss namespace (PSR-4)"
 msgstr "N~a~mespace (PSR-4)"
-
-msgid "Commands"
-msgstr "Comandos"
 
 msgid "Comment begin"
 msgstr "Inicio de comentario"
@@ -1842,9 +1829,6 @@ msgstr ""
 "Indica el archivo de dobles (Editar dobles escribe uno con un doble para "
 "cada función)."
 
-msgid "Go to File"
-msgstr "Ir a archivo"
-
 msgid "Go to fi~l~e..."
 msgstr "Ir a ~a~rchivo..."
 
@@ -1971,9 +1955,6 @@ msgstr "Issue creada: {url}"
 #, python-brace-format
 msgid "Issues  {n}"
 msgstr "Issues  {n}"
-
-msgid "It applies from the next start."
-msgstr "Se aplica desde el próximo inicio."
 
 #, python-brace-format
 msgid "It is the entry Block: the Flow will start at {block}."
@@ -2355,9 +2336,6 @@ msgstr "No hay ninguna rama activa (HEAD separado): cambia antes a una rama."
 msgid "No call or jump leads from or to it"
 msgstr "Ningún call ni jump sale de él ni llega a él"
 
-msgid "No command matches"
-msgstr "Ningún comando coincide"
-
 msgid "No commits yet"
 msgstr "Aún no hay commits"
 
@@ -2379,9 +2357,6 @@ msgstr "No hay doble para {name} ({kinds}, la usa {places})"
 #, python-brace-format
 msgid "No double yet for: {names}"
 msgstr "Todavía sin doble: {names}"
-
-msgid "No file matches"
-msgstr "Ningún archivo coincide"
 
 msgid "No file opened yet"
 msgstr "Aún no se ha abierto ningún archivo"
@@ -4203,18 +4178,8 @@ msgstr "Dos cambios se solapan: edítalo en el código (Ctrl+T)"
 msgid "Type"
 msgstr "Tipo de paquete"
 
-msgid "Type a command · delete the > for the files · Enter run · Esc close"
-msgstr ""
-"Escribe un comando · borra el > para los archivos · Enter ejecutar · Esc "
-"cerrar"
-
 msgid "Type a few letters: Packagist is searched as you type."
 msgstr "Escribe unas letras: se busca en Packagist mientras escribes."
-
-msgid "Type a file name · > for the commands · Enter open · Esc close"
-msgstr ""
-"Escribe un nombre de archivo · > para los comandos · Enter abrir · Esc "
-"cerrar"
 
 msgid "Type a name."
 msgstr "Escribe un nombre."
@@ -6599,9 +6564,6 @@ msgstr "~E~nmendar el último commit..."
 msgid "~A~rray"
 msgstr "~A~rray"
 
-msgid "~A~utomatic (the system's)"
-msgstr "~A~utomático (el del sistema)"
-
 msgid "~A~utomatic: the first one found"
 msgstr "~A~utomático: el primero que se encuentre"
 
@@ -6907,9 +6869,6 @@ msgstr "~M~antener null y simular"
 
 msgid "~K~ey"
 msgstr "~C~lave"
-
-msgid "~L~anguage"
-msgstr "~I~dioma"
 
 msgid "~L~anguage servers..."
 msgstr "Servidores de ~l~enguaje..."
@@ -7661,4 +7620,43 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "The same green phosphor on a black screen."
 #~ msgstr "El mismo fósforo verde sobre una pantalla negra."
+
+#~ msgid "(not running)"
+#~ msgstr "(no se ejecuta)"
+
+#~ msgid "Call stack"
+#~ msgstr "Pila de llamadas"
+
+#~ msgid "Commands"
+#~ msgstr "Comandos"
+
+#~ msgid "Go to File"
+#~ msgstr "Ir a archivo"
+
+#~ msgid "It applies from the next start."
+#~ msgstr "Se aplica desde el próximo inicio."
+
+#~ msgid "No command matches"
+#~ msgstr "Ningún comando coincide"
+
+#~ msgid "No file matches"
+#~ msgstr "Ningún archivo coincide"
+
+#~ msgid "Type a command · delete the > for the files · Enter run · Esc close"
+#~ msgstr ""
+#~ "Escribe un comando · borra el >"
+#~ " para los archivos · Enter ejecutar"
+#~ " · Esc cerrar"
+
+#~ msgid "Type a file name · > for the commands · Enter open · Esc close"
+#~ msgstr ""
+#~ "Escribe un nombre de archivo · >"
+#~ " para los comandos · Enter abrir "
+#~ "· Esc cerrar"
+
+#~ msgid "~A~utomatic (the system's)"
+#~ msgstr "~A~utomático (el del sistema)"
+
+#~ msgid "~L~anguage"
+#~ msgstr "~I~dioma"
 

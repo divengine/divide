@@ -7,7 +7,6 @@ buffer and reports the first error, as it would when the file runs.
 
 from __future__ import annotations
 
-import asyncio
 import re
 import shutil
 from functools import lru_cache
@@ -60,18 +59,13 @@ async def lint(text: str, php: str | None = None, timeout: float = 10.0) -> list
     php = php or shutil.which("php")
     if not php:
         return None
-    proc = await children.start(
-        php, "-d", "display_errors=stderr", "-d", "log_errors=0", "-l",
-        stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.PIPE,
-    )
-    try:
-        out, err = await asyncio.wait_for(proc.communicate(text.encode("utf-8")), timeout)
-    except asyncio.TimeoutError:
-        proc.kill()
+    result = await children.communicate(php, "-d", "display_errors=stderr", "-d", "log_errors=0", "-l",
+                                        input=text.encode("utf-8"), timeout=timeout)
+    if result.timed_out:
         return None
-    if proc.returncode == 0:
+    if result.code == 0:
         return []
-    return parse_lint(err.decode("utf-8", "replace") + out.decode("utf-8", "replace"), text)
+    return parse_lint(result.text("err") + result.text("out"), text)
 
 
 def in_parentheses(text: str, offset: int, window: int = 4000) -> bool:

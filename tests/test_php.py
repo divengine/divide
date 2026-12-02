@@ -1,7 +1,9 @@
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
+from turboframe import process as children
 
 from divide import lang
 from divide.app import Divide
@@ -46,6 +48,17 @@ async def test_lint_asks_php():
     assert await php.lint(SRC) == []
     [d] = await php.lint(SRC + "function f( {\n")
     assert d.severity == "error" and "unexpected" in d.message
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="the stand-in php is a shell script")
+async def test_a_lint_out_of_time_ends_php(tmp_path: Path):
+    """PHP that does not answer in time is killed and reaped (TurboFrame's communicate): no lint, and no
+    process of it left, not even a zombie."""
+    slow = tmp_path / "php"
+    slow.write_text("#!/bin/sh\nexec sleep 30\n", encoding="utf-8")
+    slow.chmod(0o755)
+    assert await php.lint(SRC, php=str(slow), timeout=0.3) is None
+    assert children.running() == []
 
 
 @needs_php
