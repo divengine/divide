@@ -352,7 +352,7 @@ class ForgeMixin:
 
     async def _forge_menu(self, win: ForgeWindow) -> str:
         from textual_vision.menus import Menu, MenuItem as Item, Separator as Sep
-        from divide.ui.explorer import LocalMenu
+        from turboframe.ui.localmenu import LocalMenu
 
         it = win.item
         items = [Item(_('~O~pen in the browser'), CM_FG_OPEN, _('Enter')), Item(_('~C~opy the address'), CM_FG_COPY)]

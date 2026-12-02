@@ -776,7 +776,7 @@ class ComposerMixin:
 
     async def _composer_menu(self, win: ComposerWindow) -> str:
         from textual_vision.menus import Menu, MenuItem as Item, Separator as Sep
-        from divide.ui.explorer import LocalMenu
+        from turboframe.ui.localmenu import LocalMenu
 
         items = [
             Item(_('~A~dd a package...'), CM_CP_ADD, _('Ins')),

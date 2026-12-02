@@ -74,7 +74,7 @@ classDiagram
 |---|---|---|
 | `_TVWindow` | windows (from `turboframe.ui.windows`) | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
 | `EditorWindow` / `EditorView` | windows | A file in a `DivEditor` (TurboFrame's `EditorWindow`): its path, file stamp, dirty flag and indicator (`line:col`). |
-| `ProjectWindow` / `ProjectTree` | windows | The project folder as a tree. Hidden folders, file marks, a click to select, a double click to open. |
+| `ProjectWindow` / `ProjectTree` | windows | The project folder as a tree (TurboFrame's explorer): hidden folders, file marks, a click to select, a double click to open, files that unfold into their outline (divide's). Its file operations are TurboFrame's `ExplorerMixin`; divide's `ui.explorer` adds what follows a moved file (data files, breakpoints) and the include check. |
 | `LocationsWindow` | windows | A list of lines, each possibly a place in a file. Enter jumps there. Base of `MessagesWindow` and `FindResultsWindow`. |
 | `OutputWindow` | windows | The output of a render or a script. |
 | `DialogScreen`, `_Dialog` | dialogs | Modal dialogs over the desktop, Turbo Vision default-button behaviour, input histories remembered on OK. |
@@ -176,7 +176,6 @@ classDiagram
 | `trace.RenderTrace` | A traced render: `Mutation` and `Event` items in order. |
 | `workbench.check_template()` → `TemplateCheck` | A template's engine, data file, dialect and checks as the IDE sees them, shared by the editor and the MCP server. |
 | `bridge.php` | The PHP side of everything above: one JSON request, one JSON reply. |
-| `fswatch.FolderWatcher` | Folders watched one by one (not recursively) for outside changes, reported coalesced as a `Batch`. |
 
 ### 5.1 Runner Flows and Functions
 

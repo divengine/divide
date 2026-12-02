@@ -409,9 +409,6 @@ msgstr ""
 msgid "A double has an empty name, or spaces around it: \"{name}\""
 msgstr "Un doble tiene el nombre vacío o con espacios alrededor: \"{name}\""
 
-msgid "A folder cannot go inside itself."
-msgstr "Una carpeta no puede ir dentro de sí misma."
-
 #, python-brace-format
 msgid "A folder in {root}"
 msgstr "Una carpeta en {root}"
@@ -647,28 +644,12 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 #, python-brace-format
-msgid "Cannot copy {rel}: {exc}"
-msgstr "No se puede copiar {rel}: {exc}"
-
-#, python-brace-format
 msgid "Cannot create {name}: {exc}"
 msgstr "No se puede crear {name}: {exc}"
 
 #, python-brace-format
 msgid "Cannot create {rel}: {exc}"
 msgstr "No se puede crear {rel}: {exc}"
-
-#, python-brace-format
-msgid "Cannot create {value}: {exc}"
-msgstr "No se puede crear {value}: {exc}"
-
-#, python-brace-format
-msgid "Cannot delete {rel}: {exc}"
-msgstr "No se puede eliminar {rel}: {exc}"
-
-#, python-brace-format
-msgid "Cannot move {rel}: {exc}"
-msgstr "No se puede mover {rel}: {exc}"
 
 #, python-brace-format
 msgid "Cannot read the template {template}"
@@ -685,10 +666,6 @@ msgstr "No se puede leer {name}."
 #, python-brace-format
 msgid "Cannot read {name}: {exc}"
 msgstr "No se puede leer {name}: {exc}"
-
-#, python-brace-format
-msgid "Cannot rename: {exc}"
-msgstr "No se puede renombrar: {exc}"
 
 #, python-brace-format
 msgid "Cannot write {name}: {exc}"
@@ -969,12 +946,6 @@ msgstr "Copiado: {oid}"
 msgid "Copied: {url}"
 msgstr "Copiado: {url}"
 
-msgid "Copy"
-msgstr "Copiar"
-
-msgid "Cop~y~"
-msgstr "Cop~i~ar"
-
 #, python-brace-format
 msgid "Could not ask Div: {exc}"
 msgstr "No se pudo preguntar a Div: {exc}"
@@ -1041,9 +1012,6 @@ msgstr "C~o~ntexto: un objeto JSON (Editar... todo el escenario como árbol o JS
 
 msgid "C~r~eate"
 msgstr "C~r~ear"
-
-msgid "C~u~t"
-msgstr "C~o~rtar"
 
 #, python-brace-format
 msgid "DBGp error {code}"
@@ -1124,10 +1092,6 @@ msgid "Delete the branch {branch}?"
 msgstr "¿Borrar la rama {branch}?"
 
 #, python-brace-format
-msgid "Delete the folder {rel}"
-msgstr "Eliminar la carpeta {rel}"
-
-#, python-brace-format
 msgid "Delete {file}? It is not in git: it cannot be brought back."
 msgstr "¿Borrar {file}? No está en git: no se podrá recuperar."
 
@@ -1141,9 +1105,6 @@ msgstr "¿Eliminar {path!s} y sus {count} elemento(s)?"
 
 msgid "Development (require-dev)"
 msgstr "Desarrollo (require-dev)"
-
-msgid "De~l~ete..."
-msgstr "~E~liminar..."
 
 msgid "Dialect"
 msgstr "Dialecto"
@@ -1908,11 +1869,6 @@ msgstr "Ins añade un paquete (Div es divengine/div)."
 msgid "Ins makes a Function here."
 msgstr "Ins crea aquí una Function."
 
-msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
-msgstr ""
-"Ins nuevo archivo · F7 carpeta · F2 renombrar · Supr eliminar · Alt+F10 "
-"menú"
-
 msgid "Installed"
 msgstr "Instalado"
 
@@ -1921,9 +1877,6 @@ msgstr "Instalando los paquetes"
 
 msgid "Interface language"
 msgstr "Idioma de la interfaz"
-
-msgid "Invalid name."
-msgstr "Nombre no válido."
 
 #, python-brace-format
 msgid "Issue created: {url}"
@@ -2204,10 +2157,6 @@ msgstr "El Module {name} ya existe: {path}"
 msgid "Move"
 msgstr "Mover"
 
-#, python-brace-format
-msgid "Move {rel} to {folder}?"
-msgstr "¿Mover {rel} a {folder}?"
-
 msgid "Multi-repl. begin prefix"
 msgstr "Prefijo de inicio de multi-reempl."
 
@@ -2231,9 +2180,6 @@ msgstr "NO fijado a una versión del código"
 
 msgid "NOT pinned to a source version: it runs whatever the file is now"
 msgstr "NO fijado a una versión del código: ejecuta el archivo tal como esté"
-
-msgid "Nested folders are fine (a/b/c)"
-msgstr "Se admiten carpetas anidadas (a/b/c)"
 
 msgid "New Block"
 msgstr "Nuevo Block"
@@ -2263,12 +2209,6 @@ msgstr "Dialecto nuevo"
 msgid "New file"
 msgstr "Archivo nuevo"
 
-msgid "New folder"
-msgstr "Carpeta nueva"
-
-msgid "New fol~d~er..."
-msgstr "Nueva ~c~arpeta..."
-
 #, python-brace-format
 msgid "New issue on {repo}"
 msgstr "Nueva issue en {repo}"
@@ -2283,14 +2223,8 @@ msgstr "Nueva línea a <br>"
 msgid "New pull request: {branch}"
 msgstr "Nueva pull request: {branch}"
 
-msgid "New ~f~ile..."
-msgstr "~N~uevo archivo..."
-
 msgid "New ~i~ssue..."
 msgstr "Nueva ~i~ssue..."
-
-msgid "New ~n~ame"
-msgstr "~N~uevo nombre"
 
 msgid "Newer"
 msgstr "Más nueva"
@@ -2435,10 +2369,6 @@ msgid "Not saved: a paused run cannot be resumed."
 msgstr "No se guarda: una ejecución pausada no podrá reanudarse."
 
 #, python-brace-format
-msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
-msgstr "Sin vigilar los cambios hechos fuera: {name} ({why}). Ctrl+R actualiza."
-
-#, python-brace-format
 msgid "Not {protocol} version {version}"
 msgstr "No es {protocol} versión {version}"
 
@@ -2447,11 +2377,6 @@ msgstr "Nada ha cambiado desde el último commit"
 
 msgid "Nothing changed: the working tree is the last commit."
 msgstr "Nada ha cambiado: los archivos son los del último commit."
-
-msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
-msgstr ""
-"Nada cortado ni copiado: primero Ctrl+X o Ctrl+C sobre un archivo o una "
-"carpeta"
 
 msgid "Nothing found: fewer or other words"
 msgstr "No se encontró nada: prueba con menos palabras o con otras"
@@ -2867,9 +2792,6 @@ msgstr "Actualizando los datos de la plantilla"
 msgid "Refres~h~ template data"
 msgstr "Actuali~z~ar datos de la plantilla"
 
-msgid "Refre~s~h"
-msgstr "Ac~t~ualizar"
-
 #, python-brace-format
 msgid "Refs    {refs}"
 msgstr "Refs    {refs}"
@@ -2901,17 +2823,6 @@ msgstr "Quitando {name}"
 
 msgid "Remo~v~e snapshot"
 msgstr "~B~orrar snapshot"
-
-msgid "Rename"
-msgstr "Renombrar"
-
-#, python-brace-format
-msgid ""
-"Rename, Delete, Cut, Copy and Move work on files and folders: the bar is "
-"on a part of {name}"
-msgstr ""
-"Renombrar, Eliminar, Cortar, Copiar y Mover actúan sobre archivos y "
-"carpetas: la barra está sobre una parte de {name}"
 
 msgid "Render"
 msgstr "Renderizar"
@@ -3425,9 +3336,6 @@ msgstr "Prefijo de fin de sub-parser"
 
 msgid "Sub-parser end suffix"
 msgstr "Sufijo de fin de sub-parser"
-
-msgid "Subfolders are created too (parts/menu.tpl)"
-msgstr "También se crean las subcarpetas (parts/menu.tpl)"
 
 msgid "Substring range"
 msgstr "Rango de subcadena"
@@ -4141,9 +4049,6 @@ msgstr "Tipo de paquete"
 msgid "Type a few letters: Packagist is searched as you type."
 msgstr "Escribe unas letras: se busca en Packagist mientras escribes."
 
-msgid "Type a name."
-msgstr "Escribe un nombre."
-
 msgid "Type its name"
 msgstr "Escribe su nombre"
 
@@ -4208,12 +4113,6 @@ msgstr "Mayúsculas"
 
 msgid "Upstream"
 msgstr "Upstream"
-
-msgid "Use a folder inside the project."
-msgstr "Usa una carpeta dentro del proyecto."
-
-msgid "Use a name inside the project folder."
-msgstr "Usa un nombre dentro de la carpeta del proyecto."
 
 msgid "U~n~stage everything"
 msgstr "Q~u~itar todo lo preparado"
@@ -4978,10 +4877,6 @@ msgstr "falta"
 msgid "module"
 msgstr "module"
 
-#, python-brace-format
-msgid "more than {n} folders open"
-msgstr "más de {n} carpetas abiertas"
-
 msgid "nested"
 msgstr "anidado"
 
@@ -5343,9 +5238,6 @@ msgstr "termina el Flow anidado: {outcome}"
 
 msgid "the project"
 msgstr "el proyecto"
-
-msgid "the project folder"
-msgstr "la carpeta del proyecto"
 
 msgid ""
 "the project's \"php\" settings are not applied until you trust them "
@@ -5945,14 +5837,6 @@ msgstr ""
 "está y simularlo?"
 
 #, python-brace-format
-msgid "{name} copied: Ctrl+V in a folder copies it there"
-msgstr "{name} copiado: Ctrl+V en una carpeta lo copia ahí"
-
-#, python-brace-format
-msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
-msgstr "{name} cortado: Ctrl+V en otra carpeta lo mueve ahí (Esc: olvídalo)"
-
-#, python-brace-format
 msgid "{name} did not answer"
 msgstr "{name} no respondió"
 
@@ -6205,12 +6089,6 @@ msgstr[0] "{n} aviso"
 msgstr[1] "{n} avisos"
 
 #, python-brace-format
-msgid "{n} window with unsaved changes kept open"
-msgid_plural "{n} windows with unsaved changes kept open"
-msgstr[0] "{n} ventana con cambios sin guardar sigue abierta"
-msgstr[1] "{n} ventanas con cambios sin guardar siguen abiertas"
-
-#, python-brace-format
 msgid "{path} cannot be read: {error}"
 msgstr "{path} no se puede leer: {error}"
 
@@ -6307,32 +6185,6 @@ msgid "{ref} now leads to {step}"
 msgstr "{ref} ahora lleva a {step}"
 
 #, python-brace-format
-msgid "{rel} already exists. Replace it?"
-msgstr "{rel} ya existe. ¿Reemplazarlo?"
-
-#, python-brace-format
-msgid "{rel} already exists: folders are not merged."
-msgstr "{rel} ya existe: las carpetas no se fusionan."
-
-#, python-brace-format
-msgid "{rel} has unsaved changes in a window: save or close it first."
-msgstr ""
-"{rel} tiene cambios sin guardar en una ventana: guárdala o ciérrala "
-"primero."
-
-#, python-brace-format
-msgid "{rel} is no longer there."
-msgstr "{rel} ya no está."
-
-#, python-brace-format
-msgid "{rel} is not a folder."
-msgstr "{rel} no es una carpeta."
-
-#, python-brace-format
-msgid "{rel} · a folder of the project (created if missing)"
-msgstr "{rel} · una carpeta del proyecto (se crea si no existe)"
-
-#, python-brace-format
 msgid "{root} is not a folder"
 msgstr "{root} no es una carpeta"
 
@@ -6399,10 +6251,6 @@ msgid "{step} would have nothing left to do: change or delete it first"
 msgstr "{step} se quedaría sin nada que hacer: cámbialo o bórralo primero"
 
 #, python-brace-format
-msgid "{target} already exists."
-msgstr "{target} ya existe."
-
-#, python-brace-format
 msgid "{template} data · {state} · {seconds:.2f}s · exit {code} · {size}"
 msgstr "datos de {template} · {state} · {seconds:.2f}s · salida {code} · {size}"
 
@@ -6435,10 +6283,6 @@ msgstr "{value} no es un archivo."
 #, python-brace-format
 msgid "{what} is not JSON: {why}"
 msgstr "{what} no es JSON: {why}"
-
-#, python-brace-format
-msgid "{where} · a path moves it too (../{name})"
-msgstr "{where} · una ruta también lo mueve (../{name})"
 
 #, python-brace-format
 msgid "{where}: a sequence cannot hold a sequence"
@@ -6854,18 +6698,11 @@ msgstr "~M~odule (carpeta de la actividad y la condición; opcional)"
 msgid "~M~odule..."
 msgstr "~M~odule..."
 
-msgid "~M~ove to..."
-msgstr "~M~over a..."
-
 msgid "~N~ame"
 msgstr "~N~ombre"
 
 msgid "~N~ame (.div/function-simulations/, for the team in Git)"
 msgstr "~N~ombre (.div/function-simulations/, para el equipo en Git)"
-
-#, python-brace-format
-msgid "~N~ame (in {where}/)"
-msgstr "~N~ombre (en {where}/)"
 
 msgid "~N~ame (letters, digits, _ and -): what a Step's module says"
 msgstr "~N~ombre (letras, dígitos, _ y -): lo que dice el module de un Step"
@@ -7012,9 +6849,6 @@ msgstr "~A~ctualizar ahora"
 msgid "~R~emove the package"
 msgstr "~Q~uitar el paquete"
 
-msgid "~R~ename..."
-msgstr "~R~enombrar..."
-
 msgid "~R~ender trace"
 msgstr "~T~raza del render"
 
@@ -7122,9 +6956,6 @@ msgstr "Mo~s~aico"
 
 msgid "~T~itle"
 msgstr "~T~ítulo"
-
-msgid "~T~o folder"
-msgstr "~A~ la carpeta"
 
 msgid "~T~ools"
 msgstr "~H~erramientas"
@@ -7653,4 +7484,157 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "~W~hole words only"
 #~ msgstr "~P~alabras completas"
+
+#~ msgid "A folder cannot go inside itself."
+#~ msgstr "Una carpeta no puede ir dentro de sí misma."
+
+#~ msgid "Cannot copy {rel}: {exc}"
+#~ msgstr "No se puede copiar {rel}: {exc}"
+
+#~ msgid "Cannot create {value}: {exc}"
+#~ msgstr "No se puede crear {value}: {exc}"
+
+#~ msgid "Cannot delete {rel}: {exc}"
+#~ msgstr "No se puede eliminar {rel}: {exc}"
+
+#~ msgid "Cannot move {rel}: {exc}"
+#~ msgstr "No se puede mover {rel}: {exc}"
+
+#~ msgid "Cannot rename: {exc}"
+#~ msgstr "No se puede renombrar: {exc}"
+
+#~ msgid "Copy"
+#~ msgstr "Copiar"
+
+#~ msgid "Cop~y~"
+#~ msgstr "Cop~i~ar"
+
+#~ msgid "C~u~t"
+#~ msgstr "C~o~rtar"
+
+#~ msgid "Delete the folder {rel}"
+#~ msgstr "Eliminar la carpeta {rel}"
+
+#~ msgid "De~l~ete..."
+#~ msgstr "~E~liminar..."
+
+#~ msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
+#~ msgstr ""
+#~ "Ins nuevo archivo · F7 carpeta ·"
+#~ " F2 renombrar · Supr eliminar · "
+#~ "Alt+F10 menú"
+
+#~ msgid "Invalid name."
+#~ msgstr "Nombre no válido."
+
+#~ msgid "Move {rel} to {folder}?"
+#~ msgstr "¿Mover {rel} a {folder}?"
+
+#~ msgid "Nested folders are fine (a/b/c)"
+#~ msgstr "Se admiten carpetas anidadas (a/b/c)"
+
+#~ msgid "New folder"
+#~ msgstr "Carpeta nueva"
+
+#~ msgid "New fol~d~er..."
+#~ msgstr "Nueva ~c~arpeta..."
+
+#~ msgid "New ~f~ile..."
+#~ msgstr "~N~uevo archivo..."
+
+#~ msgid "New ~n~ame"
+#~ msgstr "~N~uevo nombre"
+
+#~ msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
+#~ msgstr "Sin vigilar los cambios hechos fuera: {name} ({why}). Ctrl+R actualiza."
+
+#~ msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
+#~ msgstr ""
+#~ "Nada cortado ni copiado: primero Ctrl+X"
+#~ " o Ctrl+C sobre un archivo o "
+#~ "una carpeta"
+
+#~ msgid "Refre~s~h"
+#~ msgstr "Ac~t~ualizar"
+
+#~ msgid "Rename"
+#~ msgstr "Renombrar"
+
+#~ msgid ""
+#~ "Rename, Delete, Cut, Copy and Move "
+#~ "work on files and folders: the bar"
+#~ " is on a part of {name}"
+#~ msgstr ""
+#~ "Renombrar, Eliminar, Cortar, Copiar y "
+#~ "Mover actúan sobre archivos y carpetas:"
+#~ " la barra está sobre una parte "
+#~ "de {name}"
+
+#~ msgid "Subfolders are created too (parts/menu.tpl)"
+#~ msgstr "También se crean las subcarpetas (parts/menu.tpl)"
+
+#~ msgid "Type a name."
+#~ msgstr "Escribe un nombre."
+
+#~ msgid "Use a folder inside the project."
+#~ msgstr "Usa una carpeta dentro del proyecto."
+
+#~ msgid "Use a name inside the project folder."
+#~ msgstr "Usa un nombre dentro de la carpeta del proyecto."
+
+#~ msgid "more than {n} folders open"
+#~ msgstr "más de {n} carpetas abiertas"
+
+#~ msgid "the project folder"
+#~ msgstr "la carpeta del proyecto"
+
+#~ msgid "{name} copied: Ctrl+V in a folder copies it there"
+#~ msgstr "{name} copiado: Ctrl+V en una carpeta lo copia ahí"
+
+#~ msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
+#~ msgstr "{name} cortado: Ctrl+V en otra carpeta lo mueve ahí (Esc: olvídalo)"
+
+#~ msgid "{n} window with unsaved changes kept open"
+#~ msgid_plural "{n} windows with unsaved changes kept open"
+#~ msgstr[0] "{n} ventana con cambios sin guardar sigue abierta"
+#~ msgstr[1] "{n} ventanas con cambios sin guardar siguen abiertas"
+
+#~ msgid "{rel} already exists. Replace it?"
+#~ msgstr "{rel} ya existe. ¿Reemplazarlo?"
+
+#~ msgid "{rel} already exists: folders are not merged."
+#~ msgstr "{rel} ya existe: las carpetas no se fusionan."
+
+#~ msgid "{rel} has unsaved changes in a window: save or close it first."
+#~ msgstr ""
+#~ "{rel} tiene cambios sin guardar en "
+#~ "una ventana: guárdala o ciérrala "
+#~ "primero."
+
+#~ msgid "{rel} is no longer there."
+#~ msgstr "{rel} ya no está."
+
+#~ msgid "{rel} is not a folder."
+#~ msgstr "{rel} no es una carpeta."
+
+#~ msgid "{rel} · a folder of the project (created if missing)"
+#~ msgstr "{rel} · una carpeta del proyecto (se crea si no existe)"
+
+#~ msgid "{target} already exists."
+#~ msgstr "{target} ya existe."
+
+#~ msgid "{where} · a path moves it too (../{name})"
+#~ msgstr "{where} · una ruta también lo mueve (../{name})"
+
+#~ msgid "~M~ove to..."
+#~ msgstr "~M~over a..."
+
+#~ msgid "~N~ame (in {where}/)"
+#~ msgstr "~N~ombre (en {where}/)"
+
+#~ msgid "~R~ename..."
+#~ msgstr "~R~enombrar..."
+
+#~ msgid "~T~o folder"
+#~ msgstr "~A~ la carpeta"
 

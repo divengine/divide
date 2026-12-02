@@ -27,6 +27,7 @@ from pathlib import Path
 
 from textual import events, on, work
 from textual.binding import Binding
+from textual.geometry import Region
 from textual_vision.constants import Command
 from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
@@ -59,7 +60,7 @@ from divide.run.render import (
     resolve_includes,
     translate_template,
 )
-from divide.ui.explorer import TREE_HINT, ExplorerMixin
+from divide.ui.explorer import ExplorerMixin
 from divide.ui.help import HelpWindow
 from divide.ui.helpsearch import HelpSearchDialog
 from divide.ui.jsontree import JsonTreeWindow
@@ -117,7 +118,7 @@ from divide import lsp
 from divide.lang import php
 from divide.lang.div.diagnostics import include_at, line_col
 from divide.run.render import RenderMessage
-from divide.ui.windows import EditorWindow, LocationsWindow, MessageItem, MessagesWindow, OutputWindow, ProjectTree, ProjectWindow
+from divide.ui.windows import EditorWindow, LocationsWindow, MessageItem, MessagesWindow, OutputWindow, ProjectWindow
 
 SAVE_FIRST = (
     _("Save the template first (F2). divide hands Div templates that live in a file: Div finds the includes and the data file from the template's folder.")
@@ -899,7 +900,14 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case Command.PREV:
                 self.cycle_windows(forward=False)
             case Command.TILE if self.desktop:
-                self.desktop.tile()
+                # the editors beside the project window, which stays (TurboFrame's Tile covers it:
+                # divengine/turboframe#59)
+                project = self.project_window()
+                if project is not None and not project.zoomed and project.region.right < self.desktop.size.width:
+                    left = project.region.right - self.desktop.region.x
+                    self.desktop.tile(Region(left, 0, self.desktop.size.width - left, self.desktop.size.height))
+                else:
+                    self.desktop.tile()
             case Command.CASCADE if self.desktop:
                 self.desktop.cascade()
             case Command.MENU if isinstance(self.menu_bar, DropMenuBar):
@@ -1162,7 +1170,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         setup = self.div_setup()
         if action == "menu":
             from textual_vision.menus import Menu, MenuItem as Item, Separator as Sep
-            from divide.ui.explorer import LocalMenu
+            from turboframe.ui.localmenu import LocalMenu
 
             items = [
                 Item(_('~E~dit section...'), CM_DS_EDIT, _('Enter')),
@@ -1367,7 +1375,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if engine is None:
             return None
         return await workbench.dialect_from_div(engine, self.root, ed.path, ref, history=self._history_for(ed.path),
-                                                describe=self._project_relative)
+                                                describe=self.relative_name)
 
     @work(group="includes")
     async def resolve_includes_of(self, ed: DivEditor) -> None:
@@ -1420,7 +1428,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         ext = self.div_setup().template_ext
         name = target.path if target.path.endswith(ext) else target.path + ext
         new = (win.path.parent / name).resolve()
-        rel = self._project_relative(new)
+        rel = self.relative_name(new)
         if await self.run_dialog(confirm(_('Go to include'), _('Div cannot find {path}. Create {rel}?').format(path=target.path, rel=rel))) != Command.YES:
             return
         try:
@@ -2016,7 +2024,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     async def _dialector_action(self, win: DialectorWindow, action: str) -> None:
         if action == "menu":
             from textual_vision.menus import Menu, MenuItem as Item, Separator as Sep
-            from divide.ui.explorer import LocalMenu
+            from turboframe.ui.localmenu import LocalMenu
 
             menu = Menu(items=[
                 Item(_('~E~dit section...'), CM_DX_EDIT, _('Enter')),
@@ -2076,8 +2084,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     return
                 template = self._focused_template.path if self._focused_template and self._focused_template.path else None
                 await self.translate_wizard(
-                    template=self._project_relative(template) if template else "",
-                    target=self._project_relative(win.source.path) if win.source.path else "",
+                    template=self.relative_name(template) if template else "",
+                    target=self.relative_name(win.source.path) if win.source.path else "",
                 )
             case "check":
                 win.check_now()
@@ -2229,13 +2237,13 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             found = None
         if found is None or found.file is None:
             return ref, f"[!] The template says @_DIALECT = {ref}, but Div cannot find that file"
-        return self._project_relative(found.file), _("Suggested: the template's @_DIALECT = {ref}").format(ref=ref)
+        return self.relative_name(found.file), _("Suggested: the template's @_DIALECT = {ref}").format(ref=ref)
 
     async def translate_wizard(self, *, template: str = "", source: str = "", target: str = "") -> None:
         """Tools > Translate a template: choose, preview, save as or open."""
         active = self.active_editor()
         if not template and active is not None and active.editor.div_enabled and active.path is not None:
-            template = self._project_relative(active.path)
+            template = self.relative_name(active.path)
         # The source dialect is suggested by the dialog from the template itself.
         project = self.div_setup().dialect
         dialog = TranslateDialog(template, source, target, root=self.root,
@@ -2315,17 +2323,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             self.notify(_('Div engine: {chosen}').format(chosen=dialog.chosen), timeout=3)
 
     # ------------------------------------------------------------ events
-    @on(ProjectTree.FileSelected)
-    def _file_selected(self, event: ProjectTree.FileSelected) -> None:
-        event.stop()
-        self.run_worker(self.open_file(event.path), group="editor-open")
-
-    @on(ProjectTree.MemberSelected)
-    def _member_selected(self, event: ProjectTree.MemberSelected) -> None:
-        """Enter on a class, a method, a heading... in the project window: its file, there."""
-        event.stop()
-        self._open_and_select(event.path, event.start, event.end)
-
     @on(DivEditor.Changed)
     @on(DivEditor.SelectionChanged)
     def _editor_changed(self, event: DivEditor.Changed | DivEditor.SelectionChanged) -> None:
@@ -2412,7 +2409,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             status.set_hint(f"{active.source.display_name}{dirty} · {error}")
             return
         if isinstance(active, ProjectWindow):
-            status.set_hint(TREE_HINT)
+            status.set_hint(active.explorer_tree.hint())
             return
         if isinstance(active, TraceWindow):
             status.set_hint(active.hint())

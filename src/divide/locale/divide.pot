@@ -371,9 +371,6 @@ msgstr ""
 msgid "A double has an empty name, or spaces around it: \"{name}\""
 msgstr ""
 
-msgid "A folder cannot go inside itself."
-msgstr ""
-
 #, python-brace-format
 msgid "A folder in {root}"
 msgstr ""
@@ -591,27 +588,11 @@ msgid "Cancel"
 msgstr ""
 
 #, python-brace-format
-msgid "Cannot copy {rel}: {exc}"
-msgstr ""
-
-#, python-brace-format
 msgid "Cannot create {name}: {exc}"
 msgstr ""
 
 #, python-brace-format
 msgid "Cannot create {rel}: {exc}"
-msgstr ""
-
-#, python-brace-format
-msgid "Cannot create {value}: {exc}"
-msgstr ""
-
-#, python-brace-format
-msgid "Cannot delete {rel}: {exc}"
-msgstr ""
-
-#, python-brace-format
-msgid "Cannot move {rel}: {exc}"
 msgstr ""
 
 #, python-brace-format
@@ -628,10 +609,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Cannot read {name}: {exc}"
-msgstr ""
-
-#, python-brace-format
-msgid "Cannot rename: {exc}"
 msgstr ""
 
 #, python-brace-format
@@ -895,12 +872,6 @@ msgstr ""
 msgid "Copied: {url}"
 msgstr ""
 
-msgid "Copy"
-msgstr ""
-
-msgid "Cop~y~"
-msgstr ""
-
 #, python-brace-format
 msgid "Could not ask Div: {exc}"
 msgstr ""
@@ -966,9 +937,6 @@ msgid "C~o~ntext: a JSON object (Edit... the whole scenario as a tree or JSON)"
 msgstr ""
 
 msgid "C~r~eate"
-msgstr ""
-
-msgid "C~u~t"
 msgstr ""
 
 #, python-brace-format
@@ -1048,10 +1016,6 @@ msgid "Delete the branch {branch}?"
 msgstr ""
 
 #, python-brace-format
-msgid "Delete the folder {rel}"
-msgstr ""
-
-#, python-brace-format
 msgid "Delete {file}? It is not in git: it cannot be brought back."
 msgstr ""
 
@@ -1064,9 +1028,6 @@ msgid "Delete {path!s} and its {count} item(s)?"
 msgstr ""
 
 msgid "Development (require-dev)"
-msgstr ""
-
-msgid "De~l~ete..."
 msgstr ""
 
 msgid "Dialect"
@@ -1773,9 +1734,6 @@ msgstr ""
 msgid "Ins makes a Function here."
 msgstr ""
 
-msgid "Ins new file · F7 folder · F2 rename · Del delete · Alt+F10 menu"
-msgstr ""
-
 msgid "Installed"
 msgstr ""
 
@@ -1783,9 +1741,6 @@ msgid "Installing the packages"
 msgstr ""
 
 msgid "Interface language"
-msgstr ""
-
-msgid "Invalid name."
 msgstr ""
 
 #, python-brace-format
@@ -2057,10 +2012,6 @@ msgstr ""
 msgid "Move"
 msgstr ""
 
-#, python-brace-format
-msgid "Move {rel} to {folder}?"
-msgstr ""
-
 msgid "Multi-repl. begin prefix"
 msgstr ""
 
@@ -2083,9 +2034,6 @@ msgid "NOT pinned to a source version"
 msgstr ""
 
 msgid "NOT pinned to a source version: it runs whatever the file is now"
-msgstr ""
-
-msgid "Nested folders are fine (a/b/c)"
 msgstr ""
 
 msgid "New Block"
@@ -2116,12 +2064,6 @@ msgstr ""
 msgid "New file"
 msgstr ""
 
-msgid "New folder"
-msgstr ""
-
-msgid "New fol~d~er..."
-msgstr ""
-
 #, python-brace-format
 msgid "New issue on {repo}"
 msgstr ""
@@ -2136,13 +2078,7 @@ msgstr ""
 msgid "New pull request: {branch}"
 msgstr ""
 
-msgid "New ~f~ile..."
-msgstr ""
-
 msgid "New ~i~ssue..."
-msgstr ""
-
-msgid "New ~n~ame"
 msgstr ""
 
 msgid "Newer"
@@ -2284,10 +2220,6 @@ msgid "Not saved: a paused run cannot be resumed."
 msgstr ""
 
 #, python-brace-format
-msgid "Not watched for outside changes: {name} ({why}). Ctrl+R refreshes."
-msgstr ""
-
-#, python-brace-format
 msgid "Not {protocol} version {version}"
 msgstr ""
 
@@ -2295,9 +2227,6 @@ msgid "Nothing changed since the last commit"
 msgstr ""
 
 msgid "Nothing changed: the working tree is the last commit."
-msgstr ""
-
-msgid "Nothing cut or copied: Ctrl+X or Ctrl+C on a file or a folder first"
 msgstr ""
 
 msgid "Nothing found: fewer or other words"
@@ -2683,9 +2612,6 @@ msgstr ""
 msgid "Refres~h~ template data"
 msgstr ""
 
-msgid "Refre~s~h"
-msgstr ""
-
 #, python-brace-format
 msgid "Refs    {refs}"
 msgstr ""
@@ -2716,15 +2642,6 @@ msgid "Removing {name}"
 msgstr ""
 
 msgid "Remo~v~e snapshot"
-msgstr ""
-
-msgid "Rename"
-msgstr ""
-
-#, python-brace-format
-msgid ""
-"Rename, Delete, Cut, Copy and Move work on files and folders: the bar is "
-"on a part of {name}"
 msgstr ""
 
 msgid "Render"
@@ -3209,9 +3126,6 @@ msgid "Sub-parser end prefix"
 msgstr ""
 
 msgid "Sub-parser end suffix"
-msgstr ""
-
-msgid "Subfolders are created too (parts/menu.tpl)"
 msgstr ""
 
 msgid "Substring range"
@@ -3830,9 +3744,6 @@ msgstr ""
 msgid "Type a few letters: Packagist is searched as you type."
 msgstr ""
 
-msgid "Type a name."
-msgstr ""
-
 msgid "Type its name"
 msgstr ""
 
@@ -3892,12 +3803,6 @@ msgid "Upper case"
 msgstr ""
 
 msgid "Upstream"
-msgstr ""
-
-msgid "Use a folder inside the project."
-msgstr ""
-
-msgid "Use a name inside the project folder."
 msgstr ""
 
 msgid "U~n~stage everything"
@@ -4624,10 +4529,6 @@ msgstr ""
 msgid "module"
 msgstr ""
 
-#, python-brace-format
-msgid "more than {n} folders open"
-msgstr ""
-
 msgid "nested"
 msgstr ""
 
@@ -4978,9 +4879,6 @@ msgid "the nested Flow ends: {outcome}"
 msgstr ""
 
 msgid "the project"
-msgstr ""
-
-msgid "the project folder"
 msgstr ""
 
 msgid ""
@@ -5532,14 +5430,6 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
-msgid "{name} copied: Ctrl+V in a folder copies it there"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} cut: Ctrl+V in another folder moves it there (Esc: never mind)"
-msgstr ""
-
-#, python-brace-format
 msgid "{name} did not answer"
 msgstr ""
 
@@ -5784,12 +5674,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} window with unsaved changes kept open"
-msgid_plural "{n} windows with unsaved changes kept open"
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-brace-format
 msgid "{path} cannot be read: {error}"
 msgstr ""
 
@@ -5886,30 +5770,6 @@ msgid "{ref} now leads to {step}"
 msgstr ""
 
 #, python-brace-format
-msgid "{rel} already exists. Replace it?"
-msgstr ""
-
-#, python-brace-format
-msgid "{rel} already exists: folders are not merged."
-msgstr ""
-
-#, python-brace-format
-msgid "{rel} has unsaved changes in a window: save or close it first."
-msgstr ""
-
-#, python-brace-format
-msgid "{rel} is no longer there."
-msgstr ""
-
-#, python-brace-format
-msgid "{rel} is not a folder."
-msgstr ""
-
-#, python-brace-format
-msgid "{rel} · a folder of the project (created if missing)"
-msgstr ""
-
-#, python-brace-format
 msgid "{root} is not a folder"
 msgstr ""
 
@@ -5974,10 +5834,6 @@ msgid "{step} would have nothing left to do: change or delete it first"
 msgstr ""
 
 #, python-brace-format
-msgid "{target} already exists."
-msgstr ""
-
-#, python-brace-format
 msgid "{template} data · {state} · {seconds:.2f}s · exit {code} · {size}"
 msgstr ""
 
@@ -6005,10 +5861,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "{what} is not JSON: {why}"
-msgstr ""
-
-#, python-brace-format
-msgid "{where} · a path moves it too (../{name})"
 msgstr ""
 
 #, python-brace-format
@@ -6425,17 +6277,10 @@ msgstr ""
 msgid "~M~odule..."
 msgstr ""
 
-msgid "~M~ove to..."
-msgstr ""
-
 msgid "~N~ame"
 msgstr ""
 
 msgid "~N~ame (.div/function-simulations/, for the team in Git)"
-msgstr ""
-
-#, python-brace-format
-msgid "~N~ame (in {where}/)"
 msgstr ""
 
 msgid "~N~ame (letters, digits, _ and -): what a Step's module says"
@@ -6583,9 +6428,6 @@ msgstr ""
 msgid "~R~emove the package"
 msgstr ""
 
-msgid "~R~ename..."
-msgstr ""
-
 msgid "~R~ender trace"
 msgstr ""
 
@@ -6692,9 +6534,6 @@ msgid "~T~ile"
 msgstr ""
 
 msgid "~T~itle"
-msgstr ""
-
-msgid "~T~o folder"
 msgstr ""
 
 msgid "~T~ools"

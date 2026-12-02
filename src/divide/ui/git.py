@@ -1383,7 +1383,7 @@ class GitMixin:
 
     async def _git_menu(self, win: _GitWindow) -> str:
         from textual_vision.menus import Menu, MenuItem as Item, Separator as Sep
-        from divide.ui.explorer import LocalMenu
+        from turboframe.ui.localmenu import LocalMenu
 
         if isinstance(win, GitChangesWindow):
             items = [
