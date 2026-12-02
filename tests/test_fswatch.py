@@ -28,12 +28,32 @@ def tree(tmp_path):
 
 
 # ------------------------------------------------------------------ the project window
-async def until(pilot, condition, what: str, tries: int = 250) -> None:
+async def until(pilot, condition, what, tries: int = 250) -> None:
+    """``what``: the failure's message, or a function that gives it (the state at the failure)."""
     for _ in range(tries):
         await pilot.pause(0.02)
         if condition():
             return
-    pytest.fail(what)
+    pytest.fail(what() if callable(what) else what)
+
+
+def watch_state(tree, folder: Path | None = None, expanded=None) -> str:
+    """What the tree and its watcher say (for a failure: #29)."""
+    watcher = tree.watcher
+    lines = [f"watched: {sorted(str(f) for f in watcher.folders) if watcher else None}",
+             f"refused: {sorted(str(f) for f in getattr(watcher, '_refused', ()))}",
+             f"watch problem: {tree.watch_problem}",
+             f"generation: {getattr(watcher, 'generation', None)}",
+             f"watched folders asked: {[str(f) for f in tree.watched_folders()]}"]
+    if folder is not None:
+        node = tree._node_for(folder)
+        lines.append(f"node now: {None if node is None else (id(node), node.is_expanded, node.data.loaded, names(node))}")
+        if expanded is not None:
+            lines.append(f"node expanded: {(id(expanded), expanded.is_expanded, expanded.data.loaded)}"
+                         f" (the same: {expanded is node})")
+    lines.append(f"root: {names(tree.root)}")
+    lines.append(f"notifications: {[str(n.message) for n in tree.app._notifications]}")
+    return "\n".join(lines)
 
 
 def names(node) -> list[str]:
@@ -52,7 +72,8 @@ async def opened(pilot, tree, folder: Path):
     node = tree._node_for(folder)
     node.expand()
     await until(pilot, lambda: tree._node_for(folder) is not None and tree._node_for(folder).data.loaded
-                and folder in tree.watcher.folders, f"{folder.name} did not open")
+                and folder in tree.watcher.folders,
+                lambda: f"{folder.name} did not open\n" + watch_state(tree, folder, node))
     return tree._node_for(folder)
 
 
