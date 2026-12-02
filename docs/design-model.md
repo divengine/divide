@@ -306,10 +306,14 @@ defaults, so they draw exactly as before.
   and its `Forge` (`github` through `gh`, `gitea` through `tea`);
   `PullRequest` and `Issue` are read from their JSON; creating, checking out
   and merging run the programs.
-- **`ui.git.GitMixin`** holds the windows, refreshes git's state (the project
-  window's marks, the editor's margin) after each change and every few
-  seconds, reads again the editors whose files git rewrote (not those with
-  unsaved changes), and runs the long commands under the progress box.
+- **`ui.git.GitMixin`** is TurboFrame's (`turboframe.ui.git`, with every
+  feature): it holds the windows, refreshes git's state (the project window's
+  marks, the editor's margin) after each change and every few seconds, reads
+  again the editors whose files git rewrote (not those with unsaved changes),
+  and runs the long commands under the progress box, their output in a
+  `LogWindow`. divide gives the folder, the windows' places (the Git log along
+  the bottom) and the diff's editor colours. The Composer and web server logs
+  are TurboFrame `LogWindow`s too.
   **`ui.forge.ForgeMixin`** holds the forge's window.
 
 ## 11. Composer and the Div setup (`divide.run.composer`, `divide.run.setup`)

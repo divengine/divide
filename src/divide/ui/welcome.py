@@ -7,6 +7,8 @@ recent one off its list. Help > Welcome shows it again.
 
 from __future__ import annotations
 
+from textual.color import Color
+
 from pathlib import Path
 
 from rich.style import Style
@@ -20,8 +22,20 @@ from divide import __version__, recent, themes
 from divide.i18n import _
 from divide.ui.dialogs import shown_path
 from turboframe.ui.filter import Filtered
-from divide.ui.git import AREA, HASH, PATH, WHEN, GitTree, Row, _paint
+from divide.ui.git import HASH, PATH, WHEN, GitTree, Row
 from divide.ui.windows import EditorView, HRule, _TVWindow
+
+def _paint(window, *boxes) -> None:
+    """The editor's colours (its ``palette_view``'s) on ``boxes``."""
+    from divide.ui.dialector import _editor_styles
+
+    normal, _focused = _editor_styles(window.palette_view)
+    bg = Color.from_rich_color(normal.bgcolor) if normal.bgcolor else None
+    fg = Color.from_rich_color(normal.color) if normal.color else None
+    for box in boxes:
+        box.styles.background = bg
+        box.styles.color = fg
+
 
 # What a Start row does (the app does it): new, file, folder, help
 START = (

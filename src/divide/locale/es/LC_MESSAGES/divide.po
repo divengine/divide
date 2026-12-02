@@ -44,9 +44,6 @@ msgstr " (dentro de {n} call(s))"
 msgid " (no Xdebug: not debugged)"
 msgstr " (sin Xdebug: sin depurar)"
 
-msgid " (the newest)"
-msgstr " (los más recientes)"
-
 #, python-brace-format
 msgid " ({count} names that are not Div tags are left out)"
 msgstr " (se omiten {count} nombres que no son etiquetas de Div)"
@@ -75,9 +72,6 @@ msgstr " · Ctrl+F9 la reanuda"
 
 msgid " · Ctrl+F9, Resume continues it"
 msgstr " · Ctrl+F9, Reanudar lo continúa"
-
-msgid " · no upstream"
-msgstr " · sin upstream"
 
 msgid " · unsaved changes simulated as they are, the file not saved"
 msgstr " · los cambios sin guardar se simulan tal cual, sin guardar el archivo"
@@ -163,9 +157,6 @@ msgstr "(no hay Functions aquí)"
 
 msgid "(no Steps)"
 msgstr "(sin Steps)"
-
-msgid "(no differences in the text)"
-msgstr "(sin diferencias en el texto)"
 
 msgid "(no folder)"
 msgstr "(sin carpeta)"
@@ -437,15 +428,6 @@ msgstr ""
 "Un id de {what} aquí son letras, dígitos, _ y -, empezando por letra o "
 "dígito"
 
-msgid "Abort the merge"
-msgstr "Cancelar la fusión"
-
-msgid "Abort the merge and go back to how the files were before it?"
-msgstr "¿Cancelar la fusión y volver a como estaban los archivos antes?"
-
-msgid "Abort the ~m~erge"
-msgstr "Ca~n~celar la fusión"
-
 msgid "About"
 msgstr "Acerca de"
 
@@ -505,9 +487,6 @@ msgstr ""
 "Otro id renombra el Step y los call y jump que llevan a él; el resultado "
 "de su activity se guarda entonces con el id nuevo."
 
-msgid "Apply it, ~k~eeping it"
-msgstr "Aplicarlo ~m~anteniéndolo"
-
 #, python-brace-format
 msgid "Arguments: {args}"
 msgstr "Argumentos: {args}"
@@ -541,10 +520,6 @@ msgstr "Asignación"
 msgid "Author"
 msgstr "Autor"
 
-#, python-brace-format
-msgid "Author  {who} <{email}>"
-msgstr "Autor   {who} <{email}>"
-
 msgid "Average"
 msgstr "Media"
 
@@ -556,10 +531,6 @@ msgstr "Prefijo de inicio"
 
 msgid "Begin suffix"
 msgstr "Sufijo de inicio"
-
-#, python-brace-format
-msgid "Blame: {file}"
-msgstr "Autoría: {file}"
 
 msgid "Block"
 msgstr "Block"
@@ -618,9 +589,6 @@ msgstr "~I~d del Block (letras, dígitos, _ y -)"
 
 msgid "Blocks"
 msgstr "Bloques"
-
-msgid "Bl~a~me"
-msgstr "Au~t~oría (blame)"
 
 msgid "Books"
 msgstr "Libros"
@@ -714,12 +682,6 @@ msgid "Changed by the lines before"
 msgstr "Cambiado por las líneas anteriores"
 
 #, python-brace-format
-msgid "Changed on disk, not read again (they have unsaved changes): {files}"
-msgstr ""
-"Cambiados en disco, no se leen de nuevo (tienen cambios sin guardar): "
-"{files}"
-
-#, python-brace-format
 msgid ""
 "Changed since this simulation started: {what}. Resume simulates the "
 "snapshot it started with, as the board shows it, not the changes "
@@ -735,16 +697,6 @@ msgstr "Ha cambiado: {what}. El tablero es el Flow tal como se simuló."
 
 msgid "Changed: Preview again (Enter)"
 msgstr "Cambiado: previsualiza de nuevo (Enter)"
-
-msgid "Changes"
-msgstr "Cambios"
-
-#, python-brace-format
-msgid "Changes back from {ref}"
-msgstr "Cambios recuperados de {ref}"
-
-msgid "Changes put aside: Git > Branches > Stashes brings them back"
-msgstr "Cambios guardados aparte: Git > Ramas > Stashes los recupera"
 
 msgid "Checking"
 msgstr "Verificando"
@@ -796,28 +748,6 @@ msgstr "Inicio de comentario"
 msgid "Comment end"
 msgstr "Fin de comentario"
 
-msgid "Commit"
-msgstr "Commit"
-
-#, python-brace-format
-msgid "Commit  {oid}"
-msgstr "Commit  {oid}"
-
-#, python-brace-format
-msgid "Commit by {who}"
-msgstr "Commit de {who}"
-
-msgid "Commit the merge"
-msgstr "Commit de la fusión"
-
-#, python-brace-format
-msgid "Commit {oid}"
-msgstr "Commit {oid}"
-
-#, python-brace-format
-msgid "Committed: {summary}"
-msgstr "Commit hecho: {summary}"
-
 msgid "Composer"
 msgstr "Composer"
 
@@ -859,9 +789,6 @@ msgstr "Condiciones"
 
 msgid "Confirm"
 msgstr "Confirmar"
-
-msgid "Conflicts"
-msgstr "Conflictos"
 
 msgid "Content begin prefix"
 msgstr "Prefijo de inicio de contenido"
@@ -939,10 +866,6 @@ msgstr ""
 "compartas)"
 
 #, python-brace-format
-msgid "Copied: {oid}"
-msgstr "Copiado: {oid}"
-
-#, python-brace-format
 msgid "Copied: {url}"
 msgstr "Copiado: {url}"
 
@@ -971,17 +894,11 @@ msgstr "Ctrl+F9 la reanuda, simulada, en un proceso nuevo."
 msgid "Ctrl+F9, Resume: continues the Flow from the saved context."
 msgstr "Ctrl+F9, Reanudar: continúa el Flow desde el contexto guardado."
 
-msgid "Ctrl+K"
-msgstr "Ctrl+K"
-
 msgid "Ctrl+Left/Right moves a Block; Ctrl+Up/Down moves a Step"
 msgstr "Ctrl+Izq/Der mueve un Block; Ctrl+Arriba/Abajo mueve un Step"
 
 msgid "Ctrl+T: fix it in the code"
 msgstr "Ctrl+T: corrígelo en el código"
-
-msgid "Current"
-msgstr "Actual"
 
 msgid "Custom PHP code"
 msgstr "Código PHP propio"
@@ -994,12 +911,6 @@ msgstr "~C~ascada"
 
 msgid "C~h~eck out its branch"
 msgstr "~T~raer su rama (checkout)"
-
-msgid "C~o~mmit"
-msgstr "C~o~mmit"
-
-msgid "C~o~mmit..."
-msgstr "C~o~mmit..."
 
 msgid "C~o~ndition (a function: the Step runs only when it returns true)"
 msgstr "C~o~ndición (una función: el Step se ejecuta solo si devuelve true)"
@@ -1026,13 +937,6 @@ msgstr "Archivo de datos"
 #, python-brace-format
 msgid "Data for {name}"
 msgstr "Datos de {name}"
-
-msgid "Date"
-msgstr "Fecha"
-
-#, python-brace-format
-msgid "Date  {when}"
-msgstr "Fecha  {when}"
 
 msgid "Date prefix"
 msgstr "Prefijo de fecha"
@@ -1084,17 +988,6 @@ msgstr "Borrar Step"
 msgid "Delete Step {name}?"
 msgstr "¿Borrar el Step {name}?"
 
-msgid "Delete branch"
-msgstr "Borrar rama"
-
-#, python-brace-format
-msgid "Delete the branch {branch}?"
-msgstr "¿Borrar la rama {branch}?"
-
-#, python-brace-format
-msgid "Delete {file}? It is not in git: it cannot be brought back."
-msgstr "¿Borrar {file}? No está en git: no se podrá recuperar."
-
 #, python-brace-format
 msgid "Delete {name}?"
 msgstr "¿Borrar {name}?"
@@ -1120,13 +1013,6 @@ msgstr "Ahora los dialectos se completan con el dialecto por defecto de Div"
 
 msgid "Dialects are now completed with the project's dialect"
 msgstr "Ahora los dialectos se completan con el dialecto del proyecto"
-
-#, python-brace-format
-msgid "Diff: {file}"
-msgstr "Diff: {file}"
-
-msgid "Discard"
-msgstr "Descartar"
 
 msgid "Div"
 msgstr "Div"
@@ -1311,13 +1197,6 @@ msgstr "Dobles de {flow}: edita lo que devuelve cada función"
 msgid "Draft"
 msgstr "Borrador"
 
-msgid "Drop the stash"
-msgstr "Borrar el stash"
-
-#, python-brace-format
-msgid "Drop {ref} ({message})? Its changes are lost."
-msgstr "¿Borrar {ref} ({message})? Sus cambios se pierden."
-
 msgid "D~a~ta tree"
 msgstr "Árbol de dat~o~s"
 
@@ -1362,9 +1241,6 @@ msgstr "Motor y rutas"
 
 msgid "Enter"
 msgstr "Enter"
-
-msgid "Enter brings its changes back (and drops it); Del drops it."
-msgstr "Enter recupera sus cambios (y lo borra); Supr lo borra."
 
 msgid ""
 "Enter edit section · Del Div's defaults · F2 save · Alt+F10 menu: "
@@ -1414,9 +1290,6 @@ msgstr "Enter ir a la etiqueta · Espacio plegar · bajo un bloque, lo que conti
 msgid "Enter goes there, Tab the next one, Esc back to the card"
 msgstr "Enter va allí, Tab al siguiente, Esc vuelve a la tarjeta"
 
-msgid "Enter its diff · Ctrl+R reload · Alt+F10 new branch here, copy the hash"
-msgstr "Enter su diff · Ctrl+R recargar · Alt+F10 rama nueva aquí, copiar el hash"
-
 msgid "Enter makes it, from a template, and opens it."
 msgstr "Enter la crea desde una plantilla y la abre."
 
@@ -1426,13 +1299,6 @@ msgid ""
 msgstr ""
 "Enter abrir en el navegador · Ins nueva pull request (en las issues: "
 "nueva issue) · Alt+F10 más"
-
-msgid ""
-"Enter open the file there · N/P next/previous change · S side by side or "
-"unified · Alt+F3 close"
-msgstr ""
-"Enter abrir el archivo ahí · N/P cambio siguiente/anterior · S lado a "
-"lado o unificado · Alt+F3 cerrar"
 
 msgid "Enter open · Del forget a recent one · type to filter"
 msgstr "Enter abrir · Supr olvidar un reciente · escribe para filtrar"
@@ -1451,17 +1317,6 @@ msgstr ""
 
 msgid "Enter sets it · Del removes it · Esc cancels"
 msgstr "Intro lo pone · Supr lo quita · Esc cancela"
-
-msgid "Enter switch to it · Ins new branch · Del delete · Alt+F10 more"
-msgstr "Enter cambiar a ella · Ins rama nueva · Supr borrar · Alt+F10 más"
-
-msgid ""
-"Enter switches to the branch under the bar; a remote one gets its local "
-"branch."
-msgstr "Enter cambia a la rama bajo la barra; una remota obtiene su rama local."
-
-msgid "Enter the commit of the line · Ctrl+F find · Alt+F3 close"
-msgstr "Enter el commit de la línea · Ctrl+F buscar · Alt+F3 cerrar"
 
 msgid "Entry Block"
 msgstr "Block de entrada"
@@ -1593,36 +1448,15 @@ msgstr "Error fatal"
 msgid "Fatal error: {message}"
 msgstr "Error fatal: {message}"
 
-msgid "Fetching from the remotes"
-msgstr "Fetch de los remotos"
-
 msgid "File"
 msgstr "Archivo"
 
 msgid "File extensions"
 msgstr "Extensiones de archivo"
 
-msgid "File h~i~story"
-msgstr "Historial del ~a~rchivo"
-
 #, python-brace-format
 msgid "File: {path}"
 msgstr "Archivo: {path}"
-
-msgid "Files changed since the last commit, not staged yet: Space stages them."
-msgstr ""
-"Archivos cambiados desde el último commit, aún sin preparar: Espacio los "
-"prepara."
-
-msgid ""
-"Files git could not merge by itself: edit them, then Space marks them "
-"solved."
-msgstr ""
-"Archivos que git no pudo fusionar solo: edítalos y luego Espacio los "
-"marca resueltos."
-
-msgid "Files git does not follow yet: Space stages them, Del deletes them."
-msgstr "Archivos que git aún no sigue: Espacio los prepara, Supr los borra."
 
 msgid "Fin~d~ in files..."
 msgstr "Buscar en arc~h~ivos..."
@@ -1706,16 +1540,9 @@ msgstr "Inicio de etiqueta amigable"
 msgid "Friendly tag end"
 msgstr "Fin de etiqueta amigable"
 
-msgid "From the current commit; it becomes the current branch"
-msgstr "Desde el commit actual; pasa a ser la rama actual"
-
 #, python-brace-format
 msgid "From the scan, answering null until you say: {names}"
 msgstr "Del análisis, responden null hasta que digas otra cosa: {names}"
-
-#, python-brace-format
-msgid "From {start}"
-msgstr "Desde {start}"
 
 msgid "Function"
 msgstr "Function"
@@ -1746,22 +1573,6 @@ msgstr "Functions: {flow}"
 
 msgid "F~l~ow designer"
 msgstr "D~i~señador del Flow"
-
-msgid "Git"
-msgstr "Git"
-
-msgid "Git: branches"
-msgstr "Git: ramas"
-
-msgid "Git: changes"
-msgstr "Git: cambios"
-
-msgid "Git: history"
-msgstr "Git: historial"
-
-#, python-brace-format
-msgid "Git: history of {file}"
-msgstr "Git: historial de {file}"
 
 msgid ""
 "Give the doubles file (Edit doubles writes one with a double for each "
@@ -1949,9 +1760,6 @@ msgstr "Servidores de lenguaje"
 msgid "Lan~g~uage..."
 msgstr "~I~dioma..."
 
-msgid "Last commit"
-msgstr "Último commit"
-
 #, python-brace-format
 msgid "Last refresh failed: {message}"
 msgstr "La última actualización falló: {message}"
@@ -1989,10 +1797,6 @@ msgstr "Líneas"
 
 msgid "Li~c~ense"
 msgstr "Li~c~encia"
-
-#, python-brace-format
-msgid "Local  {n}"
-msgstr "Locales  {n}"
 
 msgid "Locals"
 msgstr "Variables locales"
@@ -2086,31 +1890,12 @@ msgstr "Máximo"
 msgid "Member delimiter"
 msgstr "Delimitador de miembro"
 
-msgid "Merge"
-msgstr "Fusionar"
-
 #, python-brace-format
 msgid "Merge #{n} ({title}) into {base} on {forge}, {how}?"
 msgstr "¿Fusionar #{n} ({title}) en {base} en {forge}, {how}?"
 
-#, python-brace-format
-msgid "Merge of {parents}"
-msgstr "Fusión de {parents}"
-
 msgid "Merge the pull request"
 msgstr "Fusionar la pull request"
-
-#, python-brace-format
-msgid "Merge {branch} into {current}?"
-msgstr "¿Fusionar {branch} en {current}?"
-
-msgid "Merging: no conflicts left, Ctrl+K commits the merge"
-msgstr "Fusionando: no quedan conflictos, Ctrl+K hace el commit de la fusión"
-
-msgid "Merging: solve the conflicts (Space marks one solved), then Ctrl+K"
-msgstr ""
-"Fusionando: resuelve los conflictos (Espacio marca uno resuelto) y luego "
-"Ctrl+K"
 
 msgid "Messages"
 msgstr "Mensajes"
@@ -2197,9 +1982,6 @@ msgstr "Nuevo Module"
 msgid "New Step in {block}"
 msgstr "Nuevo Step en {block}"
 
-msgid "New branch"
-msgstr "Rama nueva"
-
 msgid "New composer.json"
 msgstr "Nuevo composer.json"
 
@@ -2247,9 +2029,6 @@ msgstr "No hay ninguna rama activa (HEAD separado): cambia antes a una rama."
 msgid "No call or jump leads from or to it"
 msgstr "Ningún call ni jump sale de él ni llega a él"
 
-msgid "No commits yet"
-msgstr "Aún no hay commits"
-
 msgid "No composer.json: Alt+F10 > New composer.json"
 msgstr "Sin composer.json: Alt+F10 > Nuevo composer.json"
 
@@ -2292,9 +2071,6 @@ msgstr "Sin forja"
 
 msgid "No line of the Function ran."
 msgstr "No se ejecutó ninguna línea de la Function."
-
-msgid "No merge is halfway"
-msgstr "No hay ninguna fusión a medias"
 
 msgid "No problems found."
 msgstr "Sin problemas."
@@ -2343,9 +2119,6 @@ msgstr "No es una traza de Runner (protocolo {protocol!r}; divide lee {expected}
 msgid "Not a sandbox, not a Flow simulation: files, network, databases are real."
 msgstr "Ni sandbox ni simulación de Flow: archivos, red y BD son reales."
 
-msgid "Not committed yet · "
-msgstr "Aún sin commit · "
-
 msgid "Not drawn"
 msgstr "Sin dibujar"
 
@@ -2372,27 +2145,11 @@ msgstr "No se guarda: una ejecución pausada no podrá reanudarse."
 msgid "Not {protocol} version {version}"
 msgstr "No es {protocol} versión {version}"
 
-msgid "Nothing changed since the last commit"
-msgstr "Nada ha cambiado desde el último commit"
-
-msgid "Nothing changed: the working tree is the last commit."
-msgstr "Nada ha cambiado: los archivos son los del último commit."
-
 msgid "Nothing found: fewer or other words"
 msgstr "No se encontró nada: prueba con menos palabras o con otras"
 
-msgid ""
-"Nothing is staged: stage files (Space in Git > Changes) or tick Stage "
-"every change first."
-msgstr ""
-"No hay nada preparado: prepara archivos (Espacio en Git > Cambios) o "
-"marca Preparar todos los cambios antes."
-
 msgid "Nothing saved yet: Run saves the context there."
 msgstr "Nada guardado todavía: Ejecutar guarda allí el contexto."
-
-msgid "Nothing to put aside: nothing changed"
-msgstr "No hay nada que guardar aparte: nada ha cambiado"
 
 msgid "Nothing to resume: "
 msgstr "Nada que reanudar: "
@@ -2424,10 +2181,6 @@ msgstr "Aceptar escribe el Step y crea {path} (y lo abre); Cancelar no crea nada
 #, python-brace-format
 msgid "On the branch of #{n} now"
 msgstr "Ahora en la rama de #{n}"
-
-#, python-brace-format
-msgid "On {branch} now"
-msgstr "Ahora en {branch}"
 
 #, python-brace-format
 msgid "One-character transformations: {^name}, {_name}, {%name}, {html:name}..."
@@ -2470,9 +2223,6 @@ msgstr "Abre primero un Flow de Runner: un archivo YAML cuya raíz tiene blocks"
 
 msgid "Open a file"
 msgstr "Abrir un archivo"
-
-msgid "Open a file of the repository first"
-msgstr "Abre antes un archivo del repositorio"
 
 msgid "Open a file..."
 msgstr "Abrir un archivo..."
@@ -2681,14 +2431,6 @@ msgstr "Pull requests e issues"
 msgid "Pull ~r~equests and issues"
 msgstr "Pull requests e ~i~ssues"
 
-#, python-brace-format
-msgid "Pulling {branch}"
-msgstr "Pull de {branch}"
-
-#, python-brace-format
-msgid "Pushing {branch}"
-msgstr "Push de {branch}"
-
 msgid "Put every tag back to Div's default?"
 msgstr "¿Devolver todas las etiquetas a las de Div por defecto?"
 
@@ -2712,9 +2454,6 @@ msgstr "¿Devolver {section} a los valores por defecto de Div en este archivo?"
 
 msgid "P~H~P version"
 msgstr "Versión de P~H~P"
-
-msgid "P~u~sh"
-msgstr "Pu~s~h"
 
 msgid "READ-ONLY"
 msgstr "SOLO LECTURA"
@@ -2792,19 +2531,12 @@ msgstr "Actualizando los datos de la plantilla"
 msgid "Refres~h~ template data"
 msgstr "Actuali~z~ar datos de la plantilla"
 
-#, python-brace-format
-msgid "Refs    {refs}"
-msgstr "Refs    {refs}"
-
 msgid "Relative to the project; an existing file is opened"
 msgstr "Relativo al proyecto; si el archivo existe, se abre"
 
 #, python-brace-format
 msgid "Relative to {name}/"
 msgstr "Relativo a {name}/"
-
-msgid "Remote branches are deleted on the remote (git push --delete)"
-msgstr "Las ramas remotas se borran en el remoto (git push --delete)"
 
 msgid "Remove"
 msgstr "Quitar"
@@ -2852,9 +2584,6 @@ msgstr "Reemplazos"
 
 msgid "Repla~y~"
 msgstr "Re~p~roducir"
-
-msgid "Repository"
-msgstr "Repositorio"
 
 #, python-brace-format
 msgid "Requests: {count} ({active} running) · clients: {clients}"
@@ -3207,9 +2936,6 @@ msgstr "Snapshot: ninguno"
 msgid "Snapshot: {state}, from {when}"
 msgstr "Snapshot: {state}, de {when}"
 
-msgid "Some files are in conflict: solve them first."
-msgstr "Hay archivos en conflicto: resuélvelos antes."
-
 msgid "Something else is written on its line: edit it in the code (Ctrl+T)"
 msgstr "Hay algo más escrito en su línea: edítalo en el código (Ctrl+T)"
 
@@ -3223,21 +2949,8 @@ msgstr "Fuente"
 msgid "Space"
 msgstr "Espacio"
 
-msgid ""
-"Space stage/unstage · Enter open · Del discard · Ctrl+K commit · Tab the "
-"diff · Alt+F10 more"
-msgstr ""
-"Espacio preparar/quitar · Enter abrir · Supr descartar · Ctrl+K commit · "
-"Tab el diff · Alt+F10 más"
-
 msgid "Special characters"
 msgstr "Caracteres especiales"
-
-msgid "Stage ~e~verything"
-msgstr "Preparar ~t~odo"
-
-msgid "Staged (the next commit)"
-msgstr "Preparados (el próximo commit)"
 
 msgid "Stale: the file changed"
 msgstr "Desactualizado: el archivo cambió"
@@ -3265,13 +2978,6 @@ msgstr "Iniciando php -S {address}..."
 #, python-brace-format
 msgid "Starting {name} in the debugger..."
 msgstr "Iniciando {name} en el depurador..."
-
-msgid "Stash"
-msgstr "Stash"
-
-#, python-brace-format
-msgid "Stashes  {n}"
-msgstr "Stashes  {n}"
 
 #, python-brace-format
 msgid "State: {state}"
@@ -3378,9 +3084,6 @@ msgstr "Suma"
 
 msgid "S~E~SSION"
 msgstr "S~E~SSION"
-
-msgid "S~t~ash the changes..."
-msgstr "~G~uardar los cambios aparte (stash)..."
 
 msgid "Tab next link · Enter go · Alt+F1 back · Shift+F1 index · Esc close"
 msgstr ""
@@ -3517,9 +3220,6 @@ msgid ""
 msgstr ""
 "El callable recibe el contexto por valor: lo que cambie en él no se "
 "conserva."
-
-msgid "The changes go aside, the files go back to the last commit"
-msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
 
 msgid "The context"
 msgstr "El contexto"
@@ -3739,9 +3439,6 @@ msgstr "El archivo que hay allí {problem}: Reanudar no puede usarlo."
 msgid "The first Block is where the Flow starts: it will be {block}. Move it?"
 msgstr "El primer Block es donde empieza el Flow: será {block}. ¿Moverlo?"
 
-msgid "The first line is the summary; a blank line, then the details."
-msgstr "La primera línea es el resumen; una línea en blanco y luego los detalles."
-
 #, python-brace-format
 msgid "The function root is not a folder: {path}"
 msgstr "La raíz de funciones no es una carpeta: {path}"
@@ -3804,13 +3501,6 @@ msgstr "El puerto es un número de 1 a 65535 (8765 por defecto)."
 msgid "The project has a composer.json already."
 msgstr "El proyecto ya tiene un composer.json."
 
-msgid ""
-"The project is not in a git repository (no .git in its folder or above "
-"it). In a terminal, git init makes one."
-msgstr ""
-"El proyecto no está en un repositorio git (no hay .git en su carpeta ni "
-"más arriba). En una terminal, git init crea uno."
-
 msgid "The project's PHP settings wait for your trust (Alt+F10)"
 msgstr "Los ajustes PHP del proyecto esperan tu confianza (Alt+F10)"
 
@@ -3824,9 +3514,6 @@ msgstr ""
 #, python-brace-format
 msgid "The remote {name} ({url}) is not on a forge divide knows."
 msgstr "El remoto {name} ({url}) no está en una forja que divide conozca."
-
-msgid "The repository has no commits yet: Git > Commit makes the first one."
-msgstr "El repositorio aún no tiene commits: Git > Commit hace el primero."
 
 msgid ""
 "The repository has no remote: add one in a terminal (git remote add "
@@ -3954,15 +3641,6 @@ msgstr ""
 "Este cambio quitaría un comentario escrito ahí: hazlo en el código "
 "(Ctrl+T)"
 
-msgid "This is the current branch: merge another one into it"
-msgstr "Es la rama actual: fusiona otra en ella"
-
-msgid "This is the current branch: switch to another one first"
-msgstr "Es la rama actual: cambia antes a otra"
-
-msgid "This line is not committed yet"
-msgstr "Esta línea aún no tiene commit"
-
 msgid "This run has no scenario to save"
 msgstr "Esta ejecución no tiene escenario que guardar"
 
@@ -3973,10 +3651,6 @@ msgstr "Esta simulación terminó en {state}: no hay nada que reanudar."
 #, python-brace-format
 msgid "This terminal cannot be handed over: {exc}"
 msgstr "No se puede ceder este terminal: {exc}"
-
-#, python-brace-format
-msgid "Throw away the changes to {file}? They cannot be brought back."
-msgstr "¿Descartar los cambios de {file}? No se podrán recuperar."
 
 msgid "Time limit"
 msgstr "Límite de tiempo"
@@ -3998,9 +3672,6 @@ msgstr ""
 
 msgid "Tracing"
 msgstr "Trazando"
-
-msgid "Tracking"
-msgstr "Seguimiento"
 
 msgid "Transform all tags"
 msgstr "Transformar todas las etiquetas"
@@ -4087,14 +3758,6 @@ msgstr "Claves desconocidas: {keys}"
 msgid "Unsaved: F2 saves (Div sees the saved file)"
 msgstr "Sin guardar: F2 guarda (Div ve el archivo guardado)"
 
-msgid "Unstage it first (Space): Del throws away what is not staged"
-msgstr ""
-"Quítalo antes de lo preparado (Espacio): Supr descarta lo que no está "
-"preparado"
-
-msgid "Untracked"
-msgstr "Sin seguimiento"
-
 msgid "Update ~e~very package"
 msgstr "Actualizar ~t~odos los paquetes"
 
@@ -4110,12 +3773,6 @@ msgstr "Actualizando {name}"
 
 msgid "Upper case"
 msgstr "Mayúsculas"
-
-msgid "Upstream"
-msgstr "Upstream"
-
-msgid "U~n~stage everything"
-msgstr "Q~u~itar todo lo preparado"
 
 msgid "Validating composer.json"
 msgstr "Validando composer.json"
@@ -4169,11 +3826,6 @@ msgstr ""
 msgid "What now?"
 msgstr "¿Qué hacer?"
 
-msgid "What the next commit takes (Ctrl+K commits it). Space takes a file out."
-msgstr ""
-"Lo que llevará el próximo commit (Ctrl+K lo hace). Espacio quita un "
-"archivo."
-
 msgid ""
 "What the project needs only while it is developed (require-dev), and what"
 " came with it."
@@ -4207,9 +3859,6 @@ msgstr "Ajuste de líneas"
 
 msgid "Working..."
 msgstr "Trabajando..."
-
-msgid "Write a message: what this commit does, in a line."
-msgstr "Escribe un mensaje: qué hace este commit, en una línea."
 
 msgid "Write a title."
 msgstr "Escribe un título."
@@ -4548,10 +4197,6 @@ msgstr "profundidad {n}"
 msgid "description is text"
 msgstr "description es texto"
 
-#, python-brace-format
-msgid "detached at {oid}"
-msgstr "separado en {oid}"
-
 msgid "dev"
 msgstr "dev"
 
@@ -4731,17 +4376,6 @@ msgstr "function: {module}:{name} no es una referencia de Runner ({why})"
 msgid "functions"
 msgstr "functions"
 
-msgid "git commit failed"
-msgstr "git commit falló"
-
-msgid "git merge failed"
-msgstr "git merge falló"
-
-msgid "git was not found: install it (https://git-scm.com) and start divide again"
-msgstr ""
-"no se encontró git: instálalo (https://git-scm.com) y vuelve a abrir "
-"divide"
-
 msgid "goes on from there, does not return"
 msgstr "sigue desde allí, no vuelve"
 
@@ -4855,9 +4489,6 @@ msgstr "línea {line} · evento {n}/{total}"
 msgid "line {n}/{total}"
 msgstr "línea {n}/{total}"
 
-msgid "local"
-msgstr "local"
-
 msgid "looked at"
 msgstr "buscada en"
 
@@ -4932,9 +4563,6 @@ msgstr "ninguno (Alt+F10 crea uno)"
 
 msgid "none yet"
 msgstr "ninguno todavía"
-
-msgid "not committed"
-msgstr "sin commit"
 
 msgid "not connected"
 msgstr "sin conexión"
@@ -5061,9 +4689,6 @@ msgstr "con rebase"
 
 msgid "refreshed"
 msgstr "actualizado"
-
-msgid "remote"
-msgstr "remota"
 
 msgid "require"
 msgstr "require"
@@ -5509,28 +5134,12 @@ msgid "{branch} goes to {forge} as it is in its last commit"
 msgstr "{branch} va a {forge} como está en su último commit"
 
 #, python-brace-format
-msgid "{branch} has commits that are in no other branch: delete it and lose them?"
-msgstr ""
-"{branch} tiene commits que no están en ninguna otra rama: ¿borrarla y "
-"perderlos?"
-
-#, python-brace-format
-msgid "{branch} has no upstream to pull from: push it first (it is set then)."
-msgstr ""
-"{branch} no tiene upstream del que hacer pull: haz push antes (así se "
-"establece)."
-
-#, python-brace-format
 msgid ""
 "{branch} is the branch pull requests go into: make a branch for the "
 "change (Git > Branches, Ins) and propose that one."
 msgstr ""
 "{branch} es la rama en la que entran las pull requests: crea una rama "
 "para el cambio (Git > Ramas, Ins) y propón esa."
-
-#, python-brace-format
-msgid "{branch} merged into {current}"
-msgstr "{branch} fusionada en {current}"
 
 #, python-brace-format
 msgid "{budget}: {used} of {limit}"
@@ -5591,14 +5200,6 @@ msgid "{file} is not JSON: {why}"
 msgstr "{file} no es JSON: {why}"
 
 #, python-brace-format
-msgid "{file} is not in the repository"
-msgstr "{file} no está en el repositorio"
-
-#, python-brace-format
-msgid "{file} is not there (deleted)"
-msgstr "{file} no está (borrado)"
-
-#, python-brace-format
 msgid ""
 "{file} lets this project's templates call PHP:\n"
 "\n"
@@ -5631,10 +5232,6 @@ msgid "{file}: expected {{\"templates\": {{\"template\": \"data file\"}}}}"
 msgstr ""
 "{file}: se esperaba {{\"templates\": {{\"plantilla\": \"archivo de "
 "datos\"}}}}"
-
-#, python-brace-format
-msgid "{file}: no changes since the last commit"
-msgstr "{file}: sin cambios desde el último commit"
 
 #, python-brace-format
 msgid "{file}: not valid JSON ({error})"
@@ -5815,14 +5412,6 @@ msgid "{module}:{name}: no file {tried}"
 msgstr "{module}:{name}: no hay archivo {tried}"
 
 #, python-brace-format
-msgid ""
-"{name} cannot be a branch name: no spaces or symbols such as .. : ? * [ "
-"^, and not starting with - or ."
-msgstr ""
-"{name} no puede ser nombre de rama: sin espacios ni símbolos como .. : ? "
-"* [ ^, y sin empezar por - ni ."
-
-#, python-brace-format
 msgid "{name} cannot be read: {error}"
 msgstr "No se puede leer {name}: {error}"
 
@@ -5975,56 +5564,10 @@ msgid "{n} Step(s)"
 msgstr "{n} Step(s)"
 
 #, python-brace-format
-msgid "{n} branch"
-msgid_plural "{n} branches"
-msgstr[0] "{n} rama"
-msgstr[1] "{n} ramas"
-
-#, python-brace-format
-msgid "{n} changed"
-msgid_plural "{n} changed"
-msgstr[0] "{n} cambiado"
-msgstr[1] "{n} cambiados"
-
-#, python-brace-format
-msgid "{n} commit"
-msgid_plural "{n} commits"
-msgstr[0] "{n} commit"
-msgstr[1] "{n} commits"
-
-#, python-brace-format
 msgid "{n} error"
 msgid_plural "{n} errors"
 msgstr[0] "{n} error"
 msgstr[1] "{n} errores"
-
-#, python-brace-format
-msgid "{n} file"
-msgid_plural "{n} files"
-msgstr[0] "{n} archivo"
-msgstr[1] "{n} archivos"
-
-#, python-brace-format
-msgid "{n} file changed:"
-msgid_plural "{n} files changed:"
-msgstr[0] "{n} archivo cambiado:"
-msgstr[1] "{n} archivos cambiados:"
-
-#, python-brace-format
-msgid "{n} file in conflict: solve it, Space marks it solved, then commit"
-msgid_plural "{n} files in conflict: solve them, Space marks each solved, then commit"
-msgstr[0] ""
-"{n} archivo en conflicto: resuélvelo, Espacio lo marca resuelto y luego "
-"haz commit"
-msgstr[1] ""
-"{n} archivos en conflicto: resuélvelos, Espacio marca cada uno resuelto y"
-" luego haz commit"
-
-#, python-brace-format
-msgid "{n} file staged"
-msgid_plural "{n} files staged"
-msgstr[0] "{n} archivo preparado"
-msgstr[1] "{n} archivos preparados"
 
 #, python-brace-format
 msgid "{n} function(s) of the Flow need a double."
@@ -6059,18 +5602,6 @@ msgid "{n} open pull request"
 msgid_plural "{n} open pull requests"
 msgstr[0] "{n} pull request abierta"
 msgstr[1] "{n} pull requests abiertas"
-
-#, python-brace-format
-msgid "{n} other change"
-msgid_plural "{n} other changes"
-msgstr[0] "{n} cambio más"
-msgstr[1] "{n} cambios más"
-
-#, python-brace-format
-msgid "{n} remote"
-msgid_plural "{n} remotes"
-msgstr[0] "{n} remoto"
-msgstr[1] "{n} remotos"
 
 #, python-brace-format
 msgid "{n} tag change:"
@@ -6349,12 +5880,6 @@ msgstr "~P~ermitir en este proyecto"
 msgid "~A~llowed functions (separated by ,)"
 msgstr "Funciones ~p~ermitidas (separadas por ,)"
 
-msgid "~A~mend the last commit (replace it)"
-msgstr "~E~nmendar el último commit (reemplazarlo)"
-
-msgid "~A~mend the last commit..."
-msgstr "~E~nmendar el último commit..."
-
 msgid "~A~rray"
 msgstr "~A~rray"
 
@@ -6377,12 +5902,6 @@ msgstr "~B~ase: el dialecto del proyecto ({name})"
 msgid "~B~ooks"
 msgstr "~L~ibros"
 
-msgid "~B~ranches"
-msgstr "~R~amas"
-
-msgid "~B~ring it back (and drop it)"
-msgstr "~R~ecuperarlo (y borrarlo)"
-
 msgid "~B~rowse..."
 msgstr "~E~xaminar..."
 
@@ -6397,9 +5916,6 @@ msgstr "~P~ila de llamadas"
 
 msgid "~C~ancel"
 msgstr "~C~ancelar"
-
-msgid "~C~hanges"
-msgstr "~C~ambios"
 
 msgid "~C~heck"
 msgstr "~V~erificar"
@@ -6419,9 +5935,6 @@ msgstr "~C~omando del servidor elegido (vacío: el del proyecto o el del PATH)"
 msgid "~C~ommand palette..."
 msgstr "Paleta de ~c~omandos..."
 
-msgid "~C~ommit..."
-msgstr "~C~ommit..."
-
 msgid "~C~omposer packages..."
 msgstr "Paquetes ~C~omposer..."
 
@@ -6436,9 +5949,6 @@ msgstr "~C~opiar para el cliente"
 
 msgid "~C~opy the address"
 msgstr "~C~opiar la dirección"
-
-msgid "~C~opy the hash"
-msgstr "~C~opiar el hash"
 
 msgid "~D~ata (DIV_DEFAULT_DATA_FILE_EXT)"
 msgstr "~D~atos (DIV_DEFAULT_DATA_FILE_EXT)"
@@ -6459,9 +5969,6 @@ msgstr "~P~or defecto"
 msgid "~D~efaults: [{\"search\": ..., \"replace\": ...}]"
 msgstr "Valores por ~d~efecto: [{\"search\": ..., \"replace\": ...}]"
 
-msgid "~D~elete"
-msgstr "~B~orrar"
-
 msgid "~D~escription (optional)"
 msgstr "~D~escripción (opcional)"
 
@@ -6477,15 +5984,6 @@ msgstr "~D~ialecto en el Dialector"
 msgid "~D~ialector..."
 msgstr "~D~ialector..."
 
-msgid "~D~iff of the commit"
-msgstr "~D~iff del commit"
-
-msgid "~D~iff of the file"
-msgstr "~D~iff del archivo"
-
-msgid "~D~iscard the changes"
-msgstr "~D~escartar los cambios"
-
 msgid "~D~iv engine..."
 msgstr "Motor ~D~iv..."
 
@@ -6500,9 +5998,6 @@ msgstr "~D~obles: importer, services (resultados de --simulate); el resto falla"
 
 msgid "~D~raft (not ready for review yet)"
 msgstr "~B~orrador (aún no lista para revisar)"
-
-msgid "~D~rop it"
-msgstr "~B~orrarlo"
 
 msgid "~D~ump the autoloader"
 msgstr "~R~egenerar el autoloader"
@@ -6561,9 +6056,6 @@ msgstr "~F6~ Siguiente"
 msgid "~F~alse"
 msgstr "~F~also"
 
-msgid "~F~etch"
-msgstr "~F~etch"
-
 msgid "~F~ile"
 msgstr "~A~rchivo"
 
@@ -6612,9 +6104,6 @@ msgstr "Ir a ~l~ínea..."
 
 msgid "~H~elp"
 msgstr "A~y~uda"
-
-msgid "~H~istory"
-msgstr "~H~istorial"
 
 msgid "~H~ost"
 msgstr "~H~ost"
@@ -6673,14 +6162,8 @@ msgstr "Servidor MC~P~..."
 msgid "~M~ax parse cycles (DIV_MAX_PARSE_CYCLES)"
 msgstr "Ciclos ~m~áximos del parser (DIV_MAX_PARSE_CYCLES)"
 
-msgid "~M~erge into the current branch"
-msgstr "Fusionar en la ~r~ama actual"
-
 msgid "~M~erge it"
 msgstr "~F~usionarla"
-
-msgid "~M~essage"
-msgstr "~M~ensaje"
 
 msgid "~M~essages"
 msgstr "~M~ensajes"
@@ -6698,9 +6181,6 @@ msgstr "~M~odule (carpeta de la actividad y la condición; opcional)"
 msgid "~M~odule..."
 msgstr "~M~odule..."
 
-msgid "~N~ame"
-msgstr "~N~ombre"
-
 msgid "~N~ame (.div/function-simulations/, for the team in Git)"
 msgstr "~N~ombre (.div/function-simulations/, para el equipo en Git)"
 
@@ -6715,12 +6195,6 @@ msgstr "~N~ombre (vendor/proyecto)"
 
 msgid "~N~ew"
 msgstr "~N~uevo"
-
-msgid "~N~ew branch here..."
-msgstr "~N~ueva rama aquí..."
-
-msgid "~N~ew branch..."
-msgstr "~N~ueva rama..."
 
 msgid "~N~ew pull request..."
 msgstr "~N~ueva pull request..."
@@ -6760,9 +6234,6 @@ msgstr "~A~brir en el navegador"
 
 msgid "~O~pen in the browser"
 msgstr "Abrir en el ~n~avegador"
-
-msgid "~O~pen the file"
-msgstr "~A~brir el archivo"
 
 msgid "~O~ptions"
 msgstr "~O~pciones"
@@ -6821,9 +6292,6 @@ msgstr "~P~royecto (una aplicación)"
 
 msgid "~P~roject's setup"
 msgstr "Configuración del ~p~royecto"
-
-msgid "~P~ull"
-msgstr "Pu~l~l"
 
 msgid "~R~e-pin"
 msgstr "Refi~j~ar"
@@ -6918,12 +6386,6 @@ msgstr "~S~imular"
 msgid "~S~quash and merge it"
 msgstr "Fusionarla en ~u~n commit (squash)"
 
-msgid "~S~tage / unstage"
-msgstr "~P~reparar / quitar"
-
-msgid "~S~tage every change first"
-msgstr "~P~reparar todos los cambios antes"
-
 msgid "~S~tart"
 msgstr "~I~niciar"
 
@@ -6935,9 +6397,6 @@ msgstr "~D~etener el servidor"
 
 msgid "~S~tring"
 msgstr "Te~x~to"
-
-msgid "~S~witch to it"
-msgstr "~C~ambiar a ella"
 
 msgid "~S~ystem variables (div.now, div.get... are always on)"
 msgstr "Variables de ~s~istema (div.now, div.get... siempre están activas)"
@@ -7019,9 +6478,6 @@ msgstr "Servidor ~w~eb..."
 
 msgid "~W~elcome"
 msgstr "Bien~v~enida"
-
-msgid "~W~hat it is (optional)"
-msgstr "~Q~ué es (opcional)"
 
 msgid "~W~indow"
 msgstr "~V~entana"
@@ -7637,4 +7093,544 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "~T~o folder"
 #~ msgstr "~A~ la carpeta"
+
+#~ msgid " (the newest)"
+#~ msgstr " (los más recientes)"
+
+#~ msgid " · no upstream"
+#~ msgstr " · sin upstream"
+
+#~ msgid "(no differences in the text)"
+#~ msgstr "(sin diferencias en el texto)"
+
+#~ msgid "Abort the merge"
+#~ msgstr "Cancelar la fusión"
+
+#~ msgid "Abort the merge and go back to how the files were before it?"
+#~ msgstr "¿Cancelar la fusión y volver a como estaban los archivos antes?"
+
+#~ msgid "Abort the ~m~erge"
+#~ msgstr "Ca~n~celar la fusión"
+
+#~ msgid "Apply it, ~k~eeping it"
+#~ msgstr "Aplicarlo ~m~anteniéndolo"
+
+#~ msgid "Author  {who} <{email}>"
+#~ msgstr "Autor   {who} <{email}>"
+
+#~ msgid "Blame: {file}"
+#~ msgstr "Autoría: {file}"
+
+#~ msgid "Bl~a~me"
+#~ msgstr "Au~t~oría (blame)"
+
+#~ msgid "Changed on disk, not read again (they have unsaved changes): {files}"
+#~ msgstr ""
+#~ "Cambiados en disco, no se leen de"
+#~ " nuevo (tienen cambios sin guardar): "
+#~ "{files}"
+
+#~ msgid "Changes"
+#~ msgstr "Cambios"
+
+#~ msgid "Changes back from {ref}"
+#~ msgstr "Cambios recuperados de {ref}"
+
+#~ msgid "Changes put aside: Git > Branches > Stashes brings them back"
+#~ msgstr "Cambios guardados aparte: Git > Ramas > Stashes los recupera"
+
+#~ msgid "Commit"
+#~ msgstr "Commit"
+
+#~ msgid "Commit  {oid}"
+#~ msgstr "Commit  {oid}"
+
+#~ msgid "Commit by {who}"
+#~ msgstr "Commit de {who}"
+
+#~ msgid "Commit the merge"
+#~ msgstr "Commit de la fusión"
+
+#~ msgid "Commit {oid}"
+#~ msgstr "Commit {oid}"
+
+#~ msgid "Committed: {summary}"
+#~ msgstr "Commit hecho: {summary}"
+
+#~ msgid "Conflicts"
+#~ msgstr "Conflictos"
+
+#~ msgid "Copied: {oid}"
+#~ msgstr "Copiado: {oid}"
+
+#~ msgid "Ctrl+K"
+#~ msgstr "Ctrl+K"
+
+#~ msgid "Current"
+#~ msgstr "Actual"
+
+#~ msgid "C~o~mmit"
+#~ msgstr "C~o~mmit"
+
+#~ msgid "C~o~mmit..."
+#~ msgstr "C~o~mmit..."
+
+#~ msgid "Date"
+#~ msgstr "Fecha"
+
+#~ msgid "Date  {when}"
+#~ msgstr "Fecha  {when}"
+
+#~ msgid "Delete branch"
+#~ msgstr "Borrar rama"
+
+#~ msgid "Delete the branch {branch}?"
+#~ msgstr "¿Borrar la rama {branch}?"
+
+#~ msgid "Delete {file}? It is not in git: it cannot be brought back."
+#~ msgstr "¿Borrar {file}? No está en git: no se podrá recuperar."
+
+#~ msgid "Diff: {file}"
+#~ msgstr "Diff: {file}"
+
+#~ msgid "Discard"
+#~ msgstr "Descartar"
+
+#~ msgid "Drop the stash"
+#~ msgstr "Borrar el stash"
+
+#~ msgid "Drop {ref} ({message})? Its changes are lost."
+#~ msgstr "¿Borrar {ref} ({message})? Sus cambios se pierden."
+
+#~ msgid "Enter brings its changes back (and drops it); Del drops it."
+#~ msgstr "Enter recupera sus cambios (y lo borra); Supr lo borra."
+
+#~ msgid "Enter its diff · Ctrl+R reload · Alt+F10 new branch here, copy the hash"
+#~ msgstr ""
+#~ "Enter su diff · Ctrl+R recargar ·"
+#~ " Alt+F10 rama nueva aquí, copiar el"
+#~ " hash"
+
+#~ msgid ""
+#~ "Enter open the file there · N/P"
+#~ " next/previous change · S side by "
+#~ "side or unified · Alt+F3 close"
+#~ msgstr ""
+#~ "Enter abrir el archivo ahí · N/P"
+#~ " cambio siguiente/anterior · S lado a"
+#~ " lado o unificado · Alt+F3 cerrar"
+
+#~ msgid "Enter switch to it · Ins new branch · Del delete · Alt+F10 more"
+#~ msgstr "Enter cambiar a ella · Ins rama nueva · Supr borrar · Alt+F10 más"
+
+#~ msgid ""
+#~ "Enter switches to the branch under "
+#~ "the bar; a remote one gets its "
+#~ "local branch."
+#~ msgstr "Enter cambia a la rama bajo la barra; una remota obtiene su rama local."
+
+#~ msgid "Enter the commit of the line · Ctrl+F find · Alt+F3 close"
+#~ msgstr "Enter el commit de la línea · Ctrl+F buscar · Alt+F3 cerrar"
+
+#~ msgid "Fetching from the remotes"
+#~ msgstr "Fetch de los remotos"
+
+#~ msgid "File h~i~story"
+#~ msgstr "Historial del ~a~rchivo"
+
+#~ msgid "Files changed since the last commit, not staged yet: Space stages them."
+#~ msgstr ""
+#~ "Archivos cambiados desde el último "
+#~ "commit, aún sin preparar: Espacio los"
+#~ " prepara."
+
+#~ msgid ""
+#~ "Files git could not merge by "
+#~ "itself: edit them, then Space marks "
+#~ "them solved."
+#~ msgstr ""
+#~ "Archivos que git no pudo fusionar "
+#~ "solo: edítalos y luego Espacio los "
+#~ "marca resueltos."
+
+#~ msgid "Files git does not follow yet: Space stages them, Del deletes them."
+#~ msgstr "Archivos que git aún no sigue: Espacio los prepara, Supr los borra."
+
+#~ msgid "From the current commit; it becomes the current branch"
+#~ msgstr "Desde el commit actual; pasa a ser la rama actual"
+
+#~ msgid "From {start}"
+#~ msgstr "Desde {start}"
+
+#~ msgid "Git"
+#~ msgstr "Git"
+
+#~ msgid "Git: branches"
+#~ msgstr "Git: ramas"
+
+#~ msgid "Git: changes"
+#~ msgstr "Git: cambios"
+
+#~ msgid "Git: history"
+#~ msgstr "Git: historial"
+
+#~ msgid "Git: history of {file}"
+#~ msgstr "Git: historial de {file}"
+
+#~ msgid "Last commit"
+#~ msgstr "Último commit"
+
+#~ msgid "Local  {n}"
+#~ msgstr "Locales  {n}"
+
+#~ msgid "Merge"
+#~ msgstr "Fusionar"
+
+#~ msgid "Merge of {parents}"
+#~ msgstr "Fusión de {parents}"
+
+#~ msgid "Merge {branch} into {current}?"
+#~ msgstr "¿Fusionar {branch} en {current}?"
+
+#~ msgid "Merging: no conflicts left, Ctrl+K commits the merge"
+#~ msgstr "Fusionando: no quedan conflictos, Ctrl+K hace el commit de la fusión"
+
+#~ msgid "Merging: solve the conflicts (Space marks one solved), then Ctrl+K"
+#~ msgstr ""
+#~ "Fusionando: resuelve los conflictos (Espacio"
+#~ " marca uno resuelto) y luego Ctrl+K"
+
+#~ msgid "New branch"
+#~ msgstr "Rama nueva"
+
+#~ msgid "No commits yet"
+#~ msgstr "Aún no hay commits"
+
+#~ msgid "No merge is halfway"
+#~ msgstr "No hay ninguna fusión a medias"
+
+#~ msgid "Not committed yet · "
+#~ msgstr "Aún sin commit · "
+
+#~ msgid "Nothing changed since the last commit"
+#~ msgstr "Nada ha cambiado desde el último commit"
+
+#~ msgid "Nothing changed: the working tree is the last commit."
+#~ msgstr "Nada ha cambiado: los archivos son los del último commit."
+
+#~ msgid ""
+#~ "Nothing is staged: stage files (Space"
+#~ " in Git > Changes) or tick "
+#~ "Stage every change first."
+#~ msgstr ""
+#~ "No hay nada preparado: prepara archivos"
+#~ " (Espacio en Git > Cambios) o "
+#~ "marca Preparar todos los cambios antes."
+
+#~ msgid "Nothing to put aside: nothing changed"
+#~ msgstr "No hay nada que guardar aparte: nada ha cambiado"
+
+#~ msgid "On {branch} now"
+#~ msgstr "Ahora en {branch}"
+
+#~ msgid "Open a file of the repository first"
+#~ msgstr "Abre antes un archivo del repositorio"
+
+#~ msgid "Pulling {branch}"
+#~ msgstr "Pull de {branch}"
+
+#~ msgid "Pushing {branch}"
+#~ msgstr "Push de {branch}"
+
+#~ msgid "P~u~sh"
+#~ msgstr "Pu~s~h"
+
+#~ msgid "Refs    {refs}"
+#~ msgstr "Refs    {refs}"
+
+#~ msgid "Remote branches are deleted on the remote (git push --delete)"
+#~ msgstr "Las ramas remotas se borran en el remoto (git push --delete)"
+
+#~ msgid "Repository"
+#~ msgstr "Repositorio"
+
+#~ msgid "Some files are in conflict: solve them first."
+#~ msgstr "Hay archivos en conflicto: resuélvelos antes."
+
+#~ msgid ""
+#~ "Space stage/unstage · Enter open · "
+#~ "Del discard · Ctrl+K commit · Tab"
+#~ " the diff · Alt+F10 more"
+#~ msgstr ""
+#~ "Espacio preparar/quitar · Enter abrir ·"
+#~ " Supr descartar · Ctrl+K commit · "
+#~ "Tab el diff · Alt+F10 más"
+
+#~ msgid "Stage ~e~verything"
+#~ msgstr "Preparar ~t~odo"
+
+#~ msgid "Staged (the next commit)"
+#~ msgstr "Preparados (el próximo commit)"
+
+#~ msgid "Stash"
+#~ msgstr "Stash"
+
+#~ msgid "Stashes  {n}"
+#~ msgstr "Stashes  {n}"
+
+#~ msgid "S~t~ash the changes..."
+#~ msgstr "~G~uardar los cambios aparte (stash)..."
+
+#~ msgid "The changes go aside, the files go back to the last commit"
+#~ msgstr "Los cambios se guardan aparte y los archivos vuelven al último commit"
+
+#~ msgid "The first line is the summary; a blank line, then the details."
+#~ msgstr ""
+#~ "La primera línea es el resumen; "
+#~ "una línea en blanco y luego los"
+#~ " detalles."
+
+#~ msgid ""
+#~ "The project is not in a git "
+#~ "repository (no .git in its folder "
+#~ "or above it). In a terminal, git"
+#~ " init makes one."
+#~ msgstr ""
+#~ "El proyecto no está en un "
+#~ "repositorio git (no hay .git en su"
+#~ " carpeta ni más arriba). En una "
+#~ "terminal, git init crea uno."
+
+#~ msgid "The repository has no commits yet: Git > Commit makes the first one."
+#~ msgstr "El repositorio aún no tiene commits: Git > Commit hace el primero."
+
+#~ msgid "This is the current branch: merge another one into it"
+#~ msgstr "Es la rama actual: fusiona otra en ella"
+
+#~ msgid "This is the current branch: switch to another one first"
+#~ msgstr "Es la rama actual: cambia antes a otra"
+
+#~ msgid "This line is not committed yet"
+#~ msgstr "Esta línea aún no tiene commit"
+
+#~ msgid "Throw away the changes to {file}? They cannot be brought back."
+#~ msgstr "¿Descartar los cambios de {file}? No se podrán recuperar."
+
+#~ msgid "Tracking"
+#~ msgstr "Seguimiento"
+
+#~ msgid "Unstage it first (Space): Del throws away what is not staged"
+#~ msgstr ""
+#~ "Quítalo antes de lo preparado (Espacio):"
+#~ " Supr descarta lo que no está "
+#~ "preparado"
+
+#~ msgid "Untracked"
+#~ msgstr "Sin seguimiento"
+
+#~ msgid "Upstream"
+#~ msgstr "Upstream"
+
+#~ msgid "U~n~stage everything"
+#~ msgstr "Q~u~itar todo lo preparado"
+
+#~ msgid "What the next commit takes (Ctrl+K commits it). Space takes a file out."
+#~ msgstr ""
+#~ "Lo que llevará el próximo commit "
+#~ "(Ctrl+K lo hace). Espacio quita un "
+#~ "archivo."
+
+#~ msgid "Write a message: what this commit does, in a line."
+#~ msgstr "Escribe un mensaje: qué hace este commit, en una línea."
+
+#~ msgid "detached at {oid}"
+#~ msgstr "separado en {oid}"
+
+#~ msgid "git commit failed"
+#~ msgstr "git commit falló"
+
+#~ msgid "git merge failed"
+#~ msgstr "git merge falló"
+
+#~ msgid ""
+#~ "git was not found: install it "
+#~ "(https://git-scm.com) and start divide "
+#~ "again"
+#~ msgstr ""
+#~ "no se encontró git: instálalo (https"
+#~ "://git-scm.com) y vuelve a abrir "
+#~ "divide"
+
+#~ msgid "local"
+#~ msgstr "local"
+
+#~ msgid "not committed"
+#~ msgstr "sin commit"
+
+#~ msgid "remote"
+#~ msgstr "remota"
+
+#~ msgid ""
+#~ "{branch} has commits that are in "
+#~ "no other branch: delete it and "
+#~ "lose them?"
+#~ msgstr ""
+#~ "{branch} tiene commits que no están "
+#~ "en ninguna otra rama: ¿borrarla y "
+#~ "perderlos?"
+
+#~ msgid "{branch} has no upstream to pull from: push it first (it is set then)."
+#~ msgstr ""
+#~ "{branch} no tiene upstream del que "
+#~ "hacer pull: haz push antes (así se"
+#~ " establece)."
+
+#~ msgid "{branch} merged into {current}"
+#~ msgstr "{branch} fusionada en {current}"
+
+#~ msgid "{file} is not in the repository"
+#~ msgstr "{file} no está en el repositorio"
+
+#~ msgid "{file} is not there (deleted)"
+#~ msgstr "{file} no está (borrado)"
+
+#~ msgid "{file}: no changes since the last commit"
+#~ msgstr "{file}: sin cambios desde el último commit"
+
+#~ msgid ""
+#~ "{name} cannot be a branch name: no"
+#~ " spaces or symbols such as .. :"
+#~ " ? * [ ^, and not starting "
+#~ "with - or ."
+#~ msgstr ""
+#~ "{name} no puede ser nombre de "
+#~ "rama: sin espacios ni símbolos como "
+#~ ".. : ? * [ ^, y sin "
+#~ "empezar por - ni ."
+
+#~ msgid "{n} branch"
+#~ msgid_plural "{n} branches"
+#~ msgstr[0] "{n} rama"
+#~ msgstr[1] "{n} ramas"
+
+#~ msgid "{n} changed"
+#~ msgid_plural "{n} changed"
+#~ msgstr[0] "{n} cambiado"
+#~ msgstr[1] "{n} cambiados"
+
+#~ msgid "{n} commit"
+#~ msgid_plural "{n} commits"
+#~ msgstr[0] "{n} commit"
+#~ msgstr[1] "{n} commits"
+
+#~ msgid "{n} file"
+#~ msgid_plural "{n} files"
+#~ msgstr[0] "{n} archivo"
+#~ msgstr[1] "{n} archivos"
+
+#~ msgid "{n} file changed:"
+#~ msgid_plural "{n} files changed:"
+#~ msgstr[0] "{n} archivo cambiado:"
+#~ msgstr[1] "{n} archivos cambiados:"
+
+#~ msgid "{n} file in conflict: solve it, Space marks it solved, then commit"
+#~ msgid_plural "{n} files in conflict: solve them, Space marks each solved, then commit"
+#~ msgstr[0] ""
+#~ "{n} archivo en conflicto: resuélvelo, "
+#~ "Espacio lo marca resuelto y luego "
+#~ "haz commit"
+#~ msgstr[1] ""
+#~ "{n} archivos en conflicto: resuélvelos, "
+#~ "Espacio marca cada uno resuelto y "
+#~ "luego haz commit"
+
+#~ msgid "{n} file staged"
+#~ msgid_plural "{n} files staged"
+#~ msgstr[0] "{n} archivo preparado"
+#~ msgstr[1] "{n} archivos preparados"
+
+#~ msgid "{n} other change"
+#~ msgid_plural "{n} other changes"
+#~ msgstr[0] "{n} cambio más"
+#~ msgstr[1] "{n} cambios más"
+
+#~ msgid "{n} remote"
+#~ msgid_plural "{n} remotes"
+#~ msgstr[0] "{n} remoto"
+#~ msgstr[1] "{n} remotos"
+
+#~ msgid "~A~mend the last commit (replace it)"
+#~ msgstr "~E~nmendar el último commit (reemplazarlo)"
+
+#~ msgid "~A~mend the last commit..."
+#~ msgstr "~E~nmendar el último commit..."
+
+#~ msgid "~B~ranches"
+#~ msgstr "~R~amas"
+
+#~ msgid "~B~ring it back (and drop it)"
+#~ msgstr "~R~ecuperarlo (y borrarlo)"
+
+#~ msgid "~C~hanges"
+#~ msgstr "~C~ambios"
+
+#~ msgid "~C~ommit..."
+#~ msgstr "~C~ommit..."
+
+#~ msgid "~C~opy the hash"
+#~ msgstr "~C~opiar el hash"
+
+#~ msgid "~D~elete"
+#~ msgstr "~B~orrar"
+
+#~ msgid "~D~iff of the commit"
+#~ msgstr "~D~iff del commit"
+
+#~ msgid "~D~iff of the file"
+#~ msgstr "~D~iff del archivo"
+
+#~ msgid "~D~iscard the changes"
+#~ msgstr "~D~escartar los cambios"
+
+#~ msgid "~D~rop it"
+#~ msgstr "~B~orrarlo"
+
+#~ msgid "~F~etch"
+#~ msgstr "~F~etch"
+
+#~ msgid "~H~istory"
+#~ msgstr "~H~istorial"
+
+#~ msgid "~M~erge into the current branch"
+#~ msgstr "Fusionar en la ~r~ama actual"
+
+#~ msgid "~M~essage"
+#~ msgstr "~M~ensaje"
+
+#~ msgid "~N~ame"
+#~ msgstr "~N~ombre"
+
+#~ msgid "~N~ew branch here..."
+#~ msgstr "~N~ueva rama aquí..."
+
+#~ msgid "~N~ew branch..."
+#~ msgstr "~N~ueva rama..."
+
+#~ msgid "~O~pen the file"
+#~ msgstr "~A~brir el archivo"
+
+#~ msgid "~P~ull"
+#~ msgstr "Pu~l~l"
+
+#~ msgid "~S~tage / unstage"
+#~ msgstr "~P~reparar / quitar"
+
+#~ msgid "~S~tage every change first"
+#~ msgstr "~P~reparar todos los cambios antes"
+
+#~ msgid "~S~witch to it"
+#~ msgstr "~C~ambiar a ella"
+
+#~ msgid "~W~hat it is (optional)"
+#~ msgstr "~Q~ué es (opcional)"
 

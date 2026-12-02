@@ -304,6 +304,7 @@ async def test_blame_and_the_commit_of_a_line(tmp_path):
         assert "Test" in lines[0] and lines[0].endswith("│ <h1>{$title}</h1>")
         assert "not committed" in lines[1] and lines[1].endswith("│ new line")
         assert lines[2].endswith("│ <p>more</p>")
+        assert blame.view._mark_spans  # the blame's marks drawn at once, without a key (TurboFrame's CodeEditor)
         await until(pilot, lambda: blame.view.cursor_location[0] == 2)  # where the editor was
         blame.view.move_cursor((2, 0))
         await until(pilot, lambda: "More on the page" in blame.hint(), message=blame.hint)

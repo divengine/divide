@@ -39,12 +39,12 @@ from textual_vision.label import Label
 from textual_vision.list_box import ListBox
 
 from divide import config, themes
-from divide.editor.theme import OUTPUT
 from divide.run import composer as cmp
 from divide.ui.dialogs import _Dialog, information, confirm
 from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import EditorView, HRule, OUTPUT_CSS, VRule, WheelList, _TVWindow
+from turboframe.ui.editor import LogWindow
 
 LOG_LINES = 2000
 
@@ -430,30 +430,14 @@ class ComposerWindow(_TVWindow):
         self.app.composer_action(self, "menu")  # type: ignore[attr-defined]
 
 
-class ComposerLogWindow(_TVWindow):
-    """What composer said (read only; white on black, like Output)."""
+class ComposerLogWindow(LogWindow):
+    """What composer said (TurboFrame's log window: read only, white on black, like Output)."""
 
     DEFAULT_CSS = OUTPUT_CSS.replace("{name}", "ComposerLogWindow")
+    LIMIT = LOG_LINES
 
     def __init__(self, number: int = 0) -> None:
         super().__init__(_('Composer'), number=number)
-        self.view = EditorView("", read_only=True, kind=OUTPUT)
-        self.lines: list[str] = []
-
-    def compose_content(self) -> ComposeResult:
-        yield self.view
-
-    def add(self, line: str) -> None:
-        self.lines.append(line)
-        del self.lines[:-LOG_LINES]
-        self.call_after_refresh(self._show)
-
-    def _show(self) -> None:
-        text = "\n".join(self.lines)
-        if text != self.view.text:
-            self.view.load_text(text)
-            last = len(self.lines) - 1
-            self.view.move_cursor((max(0, last), len(self.lines[last]) if self.lines else 0))
 
 
 # ------------------------------------------------------------------ add a package

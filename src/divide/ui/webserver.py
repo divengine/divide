@@ -29,8 +29,8 @@ from divide.run.dbgp import DebugError, xdebug_ini
 from divide.run.server import DEFAULT_ADDRESS, ServerError, WebServer, check_address
 from divide.ui.dialogs import MessageBox, _Dialog, browse_into, information, shown_path
 from divide.ui.runner import message_items
-from divide.editor.theme import OUTPUT
-from divide.ui.windows import OUTPUT_CSS, EditorView, MessageItem, _TVWindow
+from divide.ui.windows import OUTPUT_CSS, MessageItem
+from turboframe.ui.editor import LogWindow
 
 CM_BROWSE_ROOT = Command.USER + 102
 CM_BROWSE_ROUTER = Command.USER + 103
@@ -124,26 +124,20 @@ class WebServerDialog(_Dialog):
         return True
 
 
-class ServerLogWindow(_TVWindow):
-    """What ``php -S`` logs: the requests and PHP's errors (read only; white on black, like Output)."""
+class ServerLogWindow(LogWindow):
+    """What ``php -S`` logs: the requests and PHP's errors (TurboFrame's log window: read only, white on black,
+    like Output)."""
 
     DEFAULT_CSS = OUTPUT_CSS.replace("{name}", "ServerLogWindow")
+    LIMIT = LOG_LINES
 
     def __init__(self, number: int = 0) -> None:
         super().__init__(_('Web server'), number=number)
-        self.view = EditorView("", read_only=True, kind=OUTPUT)
 
-    def compose_content(self) -> ComposeResult:
-        yield self.view
-
-    def show(self, server: WebServer) -> None:
+    def show(self, server: WebServer) -> None:  # type: ignore[override]
         state = "serving" if server.running else "stopped"
         self.title = _('Web server: {url} ({state})').format(url=server.url, state=state)
-        lines = server.log.rstrip("\n").split("\n")[-LOG_LINES:]
-        text = "\n".join(lines)
-        if text != self.view.text:
-            self.view.load_text(text)
-            self.view.move_cursor((len(lines) - 1, len(lines[-1])))  # the end: no bracket to match
+        self.set_lines(server.log.rstrip("\n").split("\n"))
 
 
 class WebMixin:

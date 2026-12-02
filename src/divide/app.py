@@ -105,10 +105,7 @@ from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProvid
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
-from divide.ui.git import (
-    CM_GIT_BLAME, CM_GIT_BRANCHES, CM_GIT_CHANGES, CM_GIT_COMMIT, CM_GIT_DIFF_FILE, CM_GIT_FETCH, CM_GIT_FILE_HISTORY,
-    CM_GIT_HISTORY, CM_GIT_PULL, CM_GIT_PUSH, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow,
-)
+from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
 from divide.run.script import size_text
 from turboframe import process as children
 from divide.run import datafiles
@@ -150,8 +147,6 @@ CM_DS_DIALECT = Command.USER + 39
 CM_DS_TRUST = Command.USER + 46
 CM_DS_CHECK = Command.USER + 47
 CM_COMPOSER = Command.USER + 48
-GIT_COMMANDS = (CM_GIT_CHANGES, CM_GIT_HISTORY, CM_GIT_BRANCHES, CM_GIT_COMMIT, CM_GIT_PULL, CM_GIT_PUSH,
-                CM_GIT_FETCH, CM_GIT_DIFF_FILE, CM_GIT_FILE_HISTORY, CM_GIT_BLAME)
 CM_DATA_TREE = Command.USER + 14
 CM_FLOW_MODEL = Command.USER + 206  # Run > Flow structure: the Flow window (Ctrl+T on a Flow)
 CM_FLOW_DESIGN = Command.USER + 207  # Run > Flow designer: the board (Ctrl+D in a Flow view)
@@ -414,18 +409,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 ),
                 SubMenu(
                     _('~G~it'),
-                    MenuItem(_('~C~hanges'), CM_GIT_CHANGES),
-                    MenuItem(_('~H~istory'), CM_GIT_HISTORY),
-                    MenuItem(_('~B~ranches'), CM_GIT_BRANCHES),
-                    Separator(),
-                    MenuItem(_('C~o~mmit...'), CM_GIT_COMMIT),
-                    MenuItem(_('~P~ull'), CM_GIT_PULL),
-                    MenuItem(_('P~u~sh'), CM_GIT_PUSH),
-                    MenuItem(_('~F~etch'), CM_GIT_FETCH),
-                    Separator(),
-                    MenuItem(_('~D~iff of the file'), CM_GIT_DIFF_FILE),
-                    MenuItem(_('File h~i~story'), CM_GIT_FILE_HISTORY),
-                    MenuItem(_('Bl~a~me'), CM_GIT_BLAME),
+                    *self.git_menu_items(),  # TurboFrame's Git menu
                     Separator(),
                     MenuItem(_('Pull ~r~equests and issues'), CM_FORGE),
                 ),
@@ -930,7 +914,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 await self.translate_wizard()
             case _ if command == CM_COMPOSER:
                 await self.open_composer()
-            case _ if command in GIT_COMMANDS:
+            case _ if command in GIT_COMMANDS:  # (TurboFrame's)
                 await self.git_command(command)
             case _ if command == CM_FORGE:
                 await self.open_forge()
@@ -2333,7 +2317,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             for view in self.tree_windows() + self.dialector_windows() + self.setup_windows() + self.flow_windows():
                 if view.source.editor is event.text_area:
                     view.reload()
-            self.git_editor_changed(event.text_area)
         self.update_status()
 
     @on(DivEditor.DialectChanged)
