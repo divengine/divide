@@ -45,7 +45,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_helpsearch.py` | help full-text search: sections, ranking, stems and prefixes, stale index rebuilt, the shipped index current, the dialog and Ctrl+F1 |
 | `test_books_languages.py` | books in the interface's language on an example book (`tests/books`): the translation chosen, pages not translated from the original, links, contents, a search index per language, `tools/sync_book.py --language` |
 | `test_php.py` | PHP highlighting, `php -l` (one out of time is killed and reaped), outline |
-| `test_lsp.py` (+ `fake_lsp_server.py`) | LSP client and UI |
+| `test_lsp.py` (+ `fake_lsp_server.py`) | a language server in divide's editor: diagnostics, completion, hover box, definition, signature; the PHP open tags a hover drops; the `.phar` command (the session itself: TurboFrame's tests) |
 | `test_run.py`, `test_progress.py` | running scripts, the debugger's windows (the call stack before a session says so), the progress box |
 | `test_trace.py` | the render trace |
 | `test_web.py` | the web server and per-request debugging |

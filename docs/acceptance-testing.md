@@ -201,6 +201,7 @@ With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, the folder of a failed test is copied to
 | AT-022 | `nothing-ran` |
 | AT-023 | `stale`, `changes-shown`, `valid-again` |
 | RT-005 | `refreshing`, `stopped` |
+| RT-006 | `serving` |
 
 `test_support_checks.py` runs a scenario in a pytest of its own to prove this. The scenario passes but leaves a process running. The test checks three things:
 - the run fails in the teardown;

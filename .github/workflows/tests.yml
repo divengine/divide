@@ -175,10 +175,11 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - uses: shivammathur/setup-php@v2  # php -S, served from divide
+      - uses: shivammathur/setup-php@v2  # php -S, served from divide; phpactor, a real language server (RT-006)
         with:
           php-version: "8.3"
           coverage: none
+          tools: phpactor
 
       - name: divide (its divide command) and the acceptance tests' tools
         run: python -m pip install -e ".[dev]" -r acceptance/requirements.txt

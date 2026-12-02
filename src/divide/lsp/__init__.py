@@ -1,45 +1,28 @@
 """Language servers: completion, hover, definitions and diagnostics from tools
-written for each language (phpactor, intelephense…), through the Language
+written for each language (phpactor, intelephense...), through the Language
 Server Protocol.
 
-divide is the client (``divide.lsp.client``, on pygls); this module knows the
-servers (``SERVERS``), finds their commands and converts between the
-protocol's positions and the editor's text offsets.
+The client is TurboFrame's (``turboframe.lsp.session``, on pygls; divide's
+session is ``divide.lsp.client``); this module knows divide's servers
+(``SERVERS``) and finds their commands, a ``.phar`` given as the program
+running with php.
 """
 
 from __future__ import annotations
 
-from turboframe.lsp import from_snippet, line_starts, plain_markup, to_offset, to_position  # noqa: F401  (the protocol's helpers)
-
 import shutil
-from dataclasses import dataclass, field
 from pathlib import Path
 
-AUTO = "auto"
-OFF = "off"
-
-
-@dataclass(frozen=True)
-class ServerSpec:
-    name: str
-    language: str  # divide.lang name
-    command: tuple[str, ...]  # program and arguments; the program is looked for
-    project_bins: tuple[str, ...] = ()  # where a project may carry it
-    url: str = ""
-    init_options: dict = field(default_factory=dict)
-
+from turboframe.lsp import from_snippet, line_starts, plain_markup, to_offset, to_position  # noqa: F401  (the protocol's helpers)
+from turboframe.lsp.session import ServerSpec
+from turboframe.lsp.session import find_command as _find_command
+from turboframe.ui.lsp import AUTO, OFF  # noqa: F401  (the settings' choices)
 
 SERVERS: tuple[ServerSpec, ...] = (
-    ServerSpec(
-        "phpactor", "php", ("phpactor", "language-server"),
-        project_bins=("vendor/bin/phpactor",),
-        url="https://phpactor.readthedocs.io",
-    ),
-    ServerSpec(
-        "intelephense", "php", ("intelephense", "--stdio"),
-        project_bins=("node_modules/.bin/intelephense",),
-        url="https://intelephense.com",
-    ),
+    ServerSpec("phpactor", ("phpactor", "language-server"), language="php",
+               project_bins=("vendor/bin/phpactor",), url="https://phpactor.readthedocs.io"),
+    ServerSpec("intelephense", ("intelephense", "--stdio"), language="php",
+               project_bins=("node_modules/.bin/intelephense",), url="https://intelephense.com"),
 )
 
 
@@ -51,20 +34,16 @@ def spec(name: str) -> ServerSpec | None:
     return next((s for s in SERVERS if s.name == name), None)
 
 
-def find_command(server: ServerSpec, root: Path, override: list[str] | None = None) -> list[str] | None:
-    """The command line of ``server``: the user's, else the project's copy, else the PATH's.
+def phar_command(server: ServerSpec, override: list[str]) -> list[str] | None:
+    """The user's command when its program is a ``.phar``: php runs it (None: no php, or no such file)."""
+    program, rest = override[0], list(override[1:]) or list(server.command[1:])
+    php = shutil.which("php")
+    return [php, program, *rest] if php and Path(program).is_file() else None
 
-    A ``.phar`` given as the program runs with php."""
-    if override:
-        program, rest = override[0], list(override[1:]) or list(server.command[1:])
-        if program.endswith(".phar"):
-            php = shutil.which("php")
-            return [php, program, *rest] if php and Path(program).is_file() else None
-        found = program if Path(program).is_file() else shutil.which(program)
-        return [found, *rest] if found else None
-    for rel in server.project_bins:
-        candidate = root / rel
-        if candidate.is_file():
-            return [str(candidate), *server.command[1:]]
-    found = shutil.which(server.command[0])
-    return [found, *server.command[1:]] if found else None
+
+def find_command(server: ServerSpec, root: Path, override: list[str] | None = None) -> list[str] | None:
+    """The command line of ``server``: the user's, else the project's copy, else the PATH's (TurboFrame's
+    ``find_command``). A ``.phar`` given as the program runs with php."""
+    if override and override[0].endswith(".phar"):
+        return phar_command(server, override)
+    return _find_command(server, root, override)

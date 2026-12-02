@@ -191,8 +191,6 @@ class DivEditor(CodeEditor):
         self.server_diagnostics = list(diagnostics)
         self._merge_outside_diagnostics()
 
-    set_server_diagnostics = set_diagnostics
-
     def _merge_outside_diagnostics(self) -> None:
         # The language's own checker first; the server adds what is not on the same line.
         merged = list(self.lint_diagnostics)

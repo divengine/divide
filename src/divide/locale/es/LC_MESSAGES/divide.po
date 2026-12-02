@@ -1750,10 +1750,6 @@ msgstr "Etiquetas"
 msgid "Language"
 msgstr "Lenguaje"
 
-#, python-brace-format
-msgid "Language server: {name}"
-msgstr "Servidor de lenguaje: {name}"
-
 msgid "Language servers"
 msgstr "Servidores de lenguaje"
 
@@ -4102,10 +4098,6 @@ msgstr "no se puede leer: {error}"
 msgid "cannot read it: {exc}"
 msgstr "no se puede leer: {exc}"
 
-#, python-brace-format
-msgid "cannot start {command}: {exc}"
-msgstr "no se puede iniciar {command}: {exc}"
-
 msgid "close loop"
 msgstr "cerrar el bucle"
 
@@ -4409,9 +4401,6 @@ msgstr "no es un objeto JSON"
 
 msgid "it asked to pause: a pause follows"
 msgstr "pidió pausar: sigue una pausa"
-
-msgid "it did not start"
-msgstr "no se inició"
 
 msgid "it has not been refreshed yet"
 msgstr "todavía no se ha actualizado"
@@ -5426,14 +5415,6 @@ msgstr ""
 "está y simularlo?"
 
 #, python-brace-format
-msgid "{name} did not answer"
-msgstr "{name} no respondió"
-
-#, python-brace-format
-msgid "{name} does not know where this is defined"
-msgstr "{name} no sabe dónde está definido"
-
-#, python-brace-format
 msgid "{name} exists. Replace it?"
 msgstr "{name} ya existe. ¿Reemplazarlo?"
 
@@ -5508,16 +5489,8 @@ msgstr ""
 "esta sesión"
 
 #, python-brace-format
-msgid "{name} is ready"
-msgstr "{name} está listo"
-
-#, python-brace-format
 msgid "{name} is still there"
 msgstr "{name} sigue ahí"
-
-#, python-brace-format
-msgid "{name} knows nothing about {this}"
-msgstr "{name} no sabe nada de {this}"
 
 #, python-brace-format
 msgid "{name} must be text"
@@ -7633,4 +7606,25 @@ msgstr "── servidor web {address} ──"
 
 #~ msgid "~W~hat it is (optional)"
 #~ msgstr "~Q~ué es (opcional)"
+
+#~ msgid "Language server: {name}"
+#~ msgstr "Servidor de lenguaje: {name}"
+
+#~ msgid "cannot start {command}: {exc}"
+#~ msgstr "no se puede iniciar {command}: {exc}"
+
+#~ msgid "it did not start"
+#~ msgstr "no se inició"
+
+#~ msgid "{name} did not answer"
+#~ msgstr "{name} no respondió"
+
+#~ msgid "{name} does not know where this is defined"
+#~ msgstr "{name} no sabe dónde está definido"
+
+#~ msgid "{name} is ready"
+#~ msgstr "{name} está listo"
+
+#~ msgid "{name} knows nothing about {this}"
+#~ msgstr "{name} no sabe nada de {this}"
 

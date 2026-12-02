@@ -6,9 +6,7 @@ import pytest
 
 from divide import lsp
 from divide.app import Divide
-from divide.lang.div.complete import CARET
-from divide.ui.lsp import completion_result, clean_hover
-from lsprotocol import types
+from divide.ui.lsp import clean_hover
 
 FAKE = Path(__file__).with_name("fake_lsp_server.py")
 
@@ -34,28 +32,8 @@ async def until(pilot, pred, tries=200):
     return False
 
 
-def test_positions_count_utf16():
-    text = "añ😀b\nx"
-    assert lsp.to_position(text, text.index("b")) == (0, 4)  # the emoji is two units
-    assert lsp.to_offset(text, 0, 4) == text.index("b")
-    assert lsp.to_offset(text, 1, 0) == text.index("x") and lsp.to_offset(text, 9, 0) == len(text)
-
-
-def test_snippets_become_text():
-    assert lsp.from_snippet("total($0)", CARET) == f"total({CARET})"
-    assert lsp.from_snippet("f(${1:a}, ${2:b})$0", CARET) == f"f(a, b){CARET}"
-    assert lsp.from_snippet("x(\\$y)", CARET) == "x($y)"
-
-
-def test_completion_filtered_by_what_is_typed():
-    items = [types.CompletionItem(label="total", sort_text="2"), types.CompletionItem(label="taxes", sort_text="1"),
-             types.CompletionItem(label="name")]
-    result = completion_result("$a->t", 5, "t", items)
-    assert [c.label for c in result.items] == ["taxes", "total"] and result.start == 4
+def test_a_hover_loses_php_open_tags():
     assert clean_hover("```php\n<?php class A\n```\n\n\n\nDoc") == "class A\n\nDoc"
-    # after a namespace only the name is replaced
-    result = completion_result("\\divengine\\d", 12, "d", [types.CompletionItem(label="div"), types.CompletionItem(label="is_url")])
-    assert [c.label for c in result.items] == ["div"] and result.start == 11
 
 
 def test_find_command(tmp_path):
@@ -87,8 +65,8 @@ async def test_language_server_in_the_editor(tmp_path, fake_server):
         await settle(pilot)
         win = app.active_editor()
         ed = win.editor
-        assert await until(pilot, lambda: app.lsp_session("php") is not None), app.lsp_status("php")
-        assert app.lsp_status("php") == "phpactor"
+        assert await until(pilot, lambda: app.lsp_session(ed) is not None), app.lsp_status(ed)
+        assert app.lsp_status(ed) == "phpactor"
 
         # the server's diagnostics join PHP's in the editor
         ed.move_cursor((4, 0))
@@ -107,12 +85,13 @@ async def test_language_server_in_the_editor(tmp_path, fake_server):
         await settle(pilot)
         assert ed.document.get_line(6) == "echo $shop->total()" and ed.cursor_location == (6, len("echo $shop->total("))
 
-        # Ctrl+F1: the server's hover, in a dialog
+        # Ctrl+F1: the server's hover, in a box under the cursor (any key closes it)
         ed.move_cursor((5, 14))
         await pilot.press("ctrl+f1")
-        assert await until(pilot, lambda: type(app.screen).__name__ == "DialogScreen")
-        await pilot.press("enter")
+        assert await until(pilot, lambda: ed.hover_shown)
+        await pilot.press("escape")
         await settle(pilot)
+        assert not ed.hover_shown
 
         # Ctrl+Enter on a symbol: its definition
         ed.move_cursor((5, 14))
@@ -125,7 +104,7 @@ async def test_language_server_in_the_editor(tmp_path, fake_server):
         ed.insert(";\n$shop->")
         await pilot.press("t", "o")
         assert await until(pilot, lambda: ed.completing and ed._doc is not None and ed._doc.display)
-        assert ed._doc.lines == ["Shop::total", "", "Adds it all up."]
+        assert ed._doc.lines == ["float", "", "Shop::total", "", "Adds it all up."]  # its detail, then its documentation
         await pilot.press("escape")
         await settle(pilot)
         assert not ed._doc.display
@@ -152,7 +131,7 @@ async def test_language_server_in_the_editor(tmp_path, fake_server):
         assert ed.text.startswith("<?php\n\nuse Engine\\Tpl;\nclass Shop {")  # the edits in the server's order
         assert ed.document.get_line(ed.cursor_location[0]) == "$t = new Tpl" and ed.cursor_location[1] == len("$t = new Tpl")
 
-        await app.lsp_stop_all()
+        await app.lsp_shutdown()
 
 
 async def test_without_a_server_the_status_says_so(tmp_path, monkeypatch):
@@ -164,25 +143,6 @@ async def test_without_a_server_the_status_says_so(tmp_path, monkeypatch):
     app = Divide(project, [project / "a.php"])
     async with app.run_test(size=(120, 36)) as pilot:
         await settle(pilot)
-        assert app.lsp_session("php") is None
-        assert "install phpactor or intelephense" in app.lsp_status("php")
-
-
-def test_servers_get_a_temp_dir_of_their_own(tmp_path, monkeypatch):
-    """A PHAR server's unpacked copy goes there, not to /tmp; dirs of gone divides are swept."""
-    import os
-    import subprocess
-
-    from divide.lsp.client import server_temp_dir, temp_root
-
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-    gone = subprocess.Popen([sys.executable, "-c", "pass"])
-    gone.wait()
-    stale = temp_root() / f"{gone.pid}-old"
-    stale.mkdir(parents=True)
-    (stale / "php123").write_text("x", encoding="utf-8")
-    mine = temp_root() / f"{os.getpid()}-other"
-    mine.mkdir()
-    made = server_temp_dir()
-    assert made.parent == temp_root() and made.name.startswith(f"{os.getpid()}-")
-    assert not stale.exists() and mine.exists()
+        ed = app.active_editor().editor
+        assert app.lsp_session(ed) is None
+        assert "install phpactor or intelephense" in app.lsp_status(ed)

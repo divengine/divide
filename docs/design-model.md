@@ -215,14 +215,19 @@ scenario and trace formats are in [function-simulation.md](function-simulation.m
 
 ## 6. Language servers (`divide.lsp`)
 
-- **`lsp.ServerSpec`** / `SERVERS`: the known servers (phpactor,
-  intelephense) and how to find their commands.
-- **`lsp.client.LspSession`**: one server for one project, on pygls. It
-  sends initialize, open/change/save/close (the whole text), completion,
-  hover and definition. Diagnostics arrive through a callback.
-- **`ui.lsp.LspMixin`**: starts servers on demand, syncs documents
-  (debounced), merges server diagnostics with divide's own, and fills the
-  completion list.
+- **`lsp.SERVERS`**: the known servers (phpactor, intelephense), TurboFrame
+  `ServerSpec`s, and how to find their commands (a `.phar` runs with php).
+- **`lsp.client.DivideSession`**: TurboFrame's `LspSession`, named divide: one
+  server for one project, on pygls, in a process group of its own that ends
+  with divide (its children too). It sends initialize, open/change/save/close
+  (the whole text), completion, hover, signature and definition. Diagnostics
+  arrive through a callback.
+- **`ui.lsp.LspMixin`**: TurboFrame's: starts servers on demand, syncs
+  documents (debounced), fills the completion list, shows hovers in a box.
+  divide's hooks give the servers, the project as their folder, the PHP call a
+  signature is about and what is said without a server; `DivEditor` merges the
+  server's diagnostics with PHP's own. Options > Language servers
+  (`ServersDialog`) is divide's.
 
 ## 7. Help (`divide.manual`)
 

@@ -44,6 +44,7 @@ the [use-case model](use-case-model.md).
 | RT-003 | UC1 | T | A project. | Start divide; resize the terminal to 80x24 and back; Alt+X. | The screen is redrawn at each size (status line visible); exit code 0. | proposed |
 | RT-004 | UC15 | T | A project; the interface in Spanish (`LANG=es_ES.UTF-8`). | Start divide; F10; Esc; Alt+X. | The menu bar and status line are in Spanish; only ASCII/CP437 glyphs are drawn; exit code 0. | proposed |
 | RT-005 | UC6, UC1 | T | A project with `templates/page.tpl` whose provider sleeps 60 s (its limit 60 s); PHP. | `divide PROJECT templates/page.tpl`; Alt+R, H; T; once the progress box shows, Esc; Alt+X. | The provider's PHP (a child of divide) is gone after Esc, long before its 60 s; the box says Stopped; divide exits with 0; no process of the test is left. | **automated** |
+| RT-006 | UC3, UC12 | T | A project with `a.php`; PHP and phpactor; no settings. | `divide PROJECT PROJECT/a.php`; wait until the language server runs; Alt+X. | The server is a real child of divide; divide exits with 0 within 15 s; no process of the test is left, the server and what it started included. | **automated** |
 
 ## Generators
 

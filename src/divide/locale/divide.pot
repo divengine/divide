@@ -1623,10 +1623,6 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#, python-brace-format
-msgid "Language server: {name}"
-msgstr ""
-
 msgid "Language servers"
 msgstr ""
 
@@ -3795,10 +3791,6 @@ msgstr ""
 msgid "cannot read it: {exc}"
 msgstr ""
 
-#, python-brace-format
-msgid "cannot start {command}: {exc}"
-msgstr ""
-
 msgid "close loop"
 msgstr ""
 
@@ -4086,9 +4078,6 @@ msgid "is not a JSON object"
 msgstr ""
 
 msgid "it asked to pause: a pause follows"
-msgstr ""
-
-msgid "it did not start"
 msgstr ""
 
 msgid "it has not been refreshed yet"
@@ -5047,14 +5036,6 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
-msgid "{name} did not answer"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} does not know where this is defined"
-msgstr ""
-
-#, python-brace-format
 msgid "{name} exists. Replace it?"
 msgstr ""
 
@@ -5125,15 +5106,7 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
-msgid "{name} is ready"
-msgstr ""
-
-#, python-brace-format
 msgid "{name} is still there"
-msgstr ""
-
-#, python-brace-format
-msgid "{name} knows nothing about {this}"
 msgstr ""
 
 #, python-brace-format

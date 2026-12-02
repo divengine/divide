@@ -111,7 +111,6 @@ from turboframe import process as children
 from divide.run import datafiles
 from divide.run import setup as div_setup
 from divide.run import workbench
-from divide import lsp
 from divide.lang import php
 from divide.lang.div.diagnostics import include_at, line_col
 from divide.run.render import RenderMessage
@@ -301,7 +300,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def __init__(self, root: Path | None, files: list[Path], *, palette: str | None = None, colors: str | None = None) -> None:
         super().__init__(palette=palette, colors=colors)  # DesktopApp: the palette and depth, or config's
-        self._lsp_init()
         self._run_init()
         self._web_init()
         self._mcp_init()
@@ -687,7 +685,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         for win in self.editor_windows():
             if not await self.confirm_close(win):
                 return False
-        await self.lsp_stop_all()
+        await self.lsp_shutdown()
         if self.session is not None:
             await self.session.stop()
         await self.web_stop()
@@ -758,7 +756,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             view.check_now()
         self.recheck_includes()  # a template may now exist
         self._rerender_after_save(win.path)
-        self.lsp_saved(win.path, win.editor.lang)
         project = self.project_window()
         if project is not None:
             project.project_tree.refresh_members(win.path)  # an unfolded file shows its members as saved
@@ -788,7 +785,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     def after_close(self, window: EditorWindow) -> None:
         super().after_close(window)
-        self.lsp_closed(window.path, window.editor.lang)
         self._remove_window(window)  # with the views of it (data tree, dialector, Flow)
 
     async def close_window(self, window: Window) -> bool:
@@ -845,7 +841,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 for w in self.editor_windows():
                     if not await self.confirm_close(w):
                         return
-                await self.lsp_stop_all()
+                await self.lsp_shutdown()
                 if self.session is not None:
                     await self.session.stop()
                 await self.web_stop()
@@ -948,9 +944,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case _ if command == CM_HELP_FULLTEXT:
                 await self.help_fulltext()
             case _ if command == CM_HELP_SEARCH:
-                if editor is not None and lsp.servers_for(editor.editor.lang or "") and editor.path is not None:
-                    if await self.lsp_hover(editor.editor):  # what the language server knows
-                        return
+                if editor is not None and self.lsp_has_server(editor.editor):
+                    await self.lsp_hover(editor)  # what the language server knows
+                    return
                 await self.help_search()
             case _ if command == CM_HELP_BACK:
                 help_win = self.help_window()
@@ -1311,7 +1307,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 timer.stop()  # type: ignore[attr-defined]
             self._include_timers[("flow", id(ed))] = self.set_timer(0.6, lambda: self.check_flow(ed))
             return
-        self.lsp_changed(ed)
         timer = self._include_timers.pop(("lint", id(ed)), None)
         if timer is not None:
             timer.stop()  # type: ignore[attr-defined]
@@ -1437,7 +1432,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 name = m.group(1) if m.group(1) is not None else m.group(2)
                 break
         if not name:
-            if not await self.lsp_definition(win):
+            if self.lsp_has_server(ed):
+                await self.lsp_definition(win)
+            else:
                 self.notify(_('Put the cursor on a symbol or on a string with a file name (no language server: Options > Language servers)'), timeout=3)
             return
         bases = ([win.path.parent] if win.path is not None else []) + [self.root]
@@ -2448,7 +2445,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 hint = f"PHP · {ed.diagnostics[0].message} (Alt+F8)"
             else:
                 hint = _('PHP · no errors')
-            status.set_hint(f"{hint} · {self.lsp_status('php')}")
+            status.set_hint(f"{hint} · {self.lsp_status(ed)}")
             return
         if ed.div_enabled:
             here = min(ed.selection.start, ed.selection.end)
