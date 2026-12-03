@@ -27,7 +27,6 @@ from pathlib import Path
 
 from textual import events, on, work
 from textual.binding import Binding
-from textual.geometry import Region
 from textual_vision.constants import Command
 from textual_vision.events import CommandMessage
 from textual_vision.menus import Menu, MenuItem, Separator, SubMenu
@@ -577,18 +576,6 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         else:
             window.editor.set_base_dialect(self.div_setup().dialect)
 
-    def _show_editor(self, window: EditorWindow) -> None:
-        """On top, its editor focused once it is mounted, unless a window opened over it meanwhile (a view of
-        the file: the Dialector, the JSON tree, a Flow window). TurboFrame's focuses it anyway:
-        divengine/turboframe#60."""
-        self.raise_window(window)
-
-        def focus() -> None:
-            if self.active_window() is window:
-                window.editor.focus()
-
-        self.call_after_refresh(focus)
-
     async def open_file(self, path: Path) -> EditorWindow | None:
         """``path`` in its editor, on top. A file not there yet opens empty: saving creates it (an include
         followed to a template still to write)."""
@@ -879,14 +866,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             case Command.PREV:
                 self.cycle_windows(forward=False)
             case Command.TILE if self.desktop:
-                # the editors beside the project window, which stays (TurboFrame's Tile covers it:
-                # divengine/turboframe#59)
-                project = self.project_window()
-                if project is not None and not project.zoomed and project.region.right < self.desktop.size.width:
-                    left = project.region.right - self.desktop.region.x
-                    self.desktop.tile(Region(left, 0, self.desktop.size.width - left, self.desktop.size.height))
-                else:
-                    self.desktop.tile()
+                self.desktop.tile()  # the project window is not tiled: it keeps its place
             case Command.CASCADE if self.desktop:
                 self.desktop.cascade()
             case Command.MENU if isinstance(self.menu_bar, DropMenuBar):

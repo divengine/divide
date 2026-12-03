@@ -6,7 +6,7 @@ Tres formas de llegar a algún sitio sin los menús ni el árbol del proyecto: *
 
 ## Ir a archivo
 
-**Ctrl+P** (o **Buscar > Ir a archivo**) abre una línea donde escribir, con los archivos del proyecto debajo. Escribe unas pocas letras del nombre y la lista se queda con los archivos que las tienen, en ese orden, los mejores primero. Las letras que escribiste aparecen resaltadas, y las carpetas se atenúan para que destaquen los nombres de los archivos.
+**Ctrl+P** (o **Buscar > Ir a archivo**) abre una línea donde escribir, con los archivos del proyecto debajo. Escribe unas pocas letras del nombre y la lista se queda con los archivos que las tienen, en ese orden, los mejores primero. Las letras que escribiste aparecen resaltadas, y las carpetas se atenúan para que destaquen los nombres de los archivos. En un proyecto grande la línea se abre enseguida y dice *Leyendo los archivos de la carpeta...* hasta que la lista está; lo que escribas mientras tanto se conserva, y **Enter** abre la mejor coincidencia en cuanto la hay.
 
 ![Ir a archivo](images/go-to-file.png)
 

@@ -6,7 +6,7 @@ Three ways to get somewhere without the menus or the project tree: **Go to file*
 
 ## Go to file
 
-**Ctrl+P** (or **Search > Go to file**) opens a line to type in, with the project's files below it. Type a few letters of the name and the list keeps the files that have them, in that order, best first. The letters you typed show up highlighted, and the folders are dimmed so the file names stand out.
+**Ctrl+P** (or **Search > Go to file**) opens a line to type in, with the project's files below it. Type a few letters of the name and the list keeps the files that have them, in that order, best first. The letters you typed show up highlighted, and the folders are dimmed so the file names stand out. On a large project the line opens at once and says *Reading the folder's files...* until the list is there; what you type meanwhile is kept, and **Enter** opens the best match once it is.
 
 ![Go to file](images/go-to-file.png)
 

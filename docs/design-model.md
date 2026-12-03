@@ -127,8 +127,10 @@ classDiagram
   theme change; the editor themes are TurboFrame's (`turboframe.ui.editor`).
 - **Files** are read and saved by TurboFrame's `EditorMixin` (`turboframe.files`):
   a save is atomic, and asks before overwriting a file another program
-  changed since it was read. divide's steps go in its hooks (`after_open`,
-  `after_save`, `after_close`).
+  changed since it was read. divide's `EditorWindow` sets `LF`: the editor
+  holds `\n` text, as divide's lexers, outlines and offsets count it, and a
+  save writes each file's own newlines back (`\r\n` stays `\r\n`). divide's
+  steps go in its hooks (`after_open`, `after_save`, `after_close`).
 - **Find, Replace, Search again, Go to line and Find in files** are TurboFrame's
   (`turboframe.ui.searching.SearchMixin`, `EditorMixin.goto_line`,
   `turboframe.ui.findfiles.FindInFilesMixin`, over `turboframe.search`): Find

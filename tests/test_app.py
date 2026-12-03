@@ -74,29 +74,58 @@ async def test_a_file_changed_on_disk_is_not_overwritten_without_asking(tmp_path
         assert page.read_text(encoding="utf-8") == "xmine\n" and not win.dirty
 
 
-async def test_a_file_with_crlf_newlines_is_edited_as_divide_counts_them(tmp_path):
-    """A file written on Windows (\\r\\n): divide's offsets count \\n newlines, so the editor holds them; the
-    colours fall on their words, Find in files' results select their match, and a save writes \\n."""
+async def open_editor(pilot, app):
+    for _ in range(40):
+        await pilot.pause(0.02)
+        if app.active_editor() is not None:
+            break
+    return app.active_editor()
+
+
+async def test_a_file_with_crlf_newlines_keeps_them_and_is_edited_as_divide_counts_them(tmp_path):
+    """A file written on Windows (\\r\\n): the editor holds \\n text, as divide's offsets count it (TurboFrame's
+    EditorWindow.LF), so the colours fall on their words and Find in files' results select their match; a save
+    writes the file's own \\r\\n back, every line of it, the new ones too."""
     page = tmp_path / "page.tpl"
     page.write_bytes(b"<h1>{$title}</h1>\r\n<p>{$body}</p>\r\n")
     app = Divide(tmp_path, [page])
     async with app.run_test(size=(100, 30)) as pilot:
-        for _ in range(40):
-            await pilot.pause(0.02)
-            if app.active_editor() is not None:
-                break
-        win = app.active_editor()
-        assert "\r" not in win.editor.text and not win.dirty
+        win = await open_editor(pilot, app)
+        assert "\r" not in win.editor.text and not win.dirty and win.newline == "\r\n"
         assert (5, 9, "div.var") in win.editor._highlights[1]  # "body" of {$body}, where it is on its line
         text = win.editor.text
         start = text.index("{$body}")
         app.goto_location(page, start, start + len("{$body}"))
         await settle(pilot, 4)
         assert win.editor.selected_text == "{$body}"
-        win.editor.insert("x")
+        win.editor.move_cursor((2, 0))
+        win.editor.insert("<p>new</p>\n")
         await pilot.press("f2")
         await settle(pilot, 6)
-        assert b"\r" not in page.read_bytes() and not win.dirty
+        assert page.read_bytes() == b"<h1>{$title}</h1>\r\n<p>{$body}</p>\r\n<p>new</p>\r\n" and not win.dirty
+        await pilot.press("x", "f2")  # saved again: still its own newlines, and nothing asked (its stamp followed)
+        await settle(pilot, 6)
+        assert page.read_bytes().count(b"\r\n") == 3 and page.read_bytes().count(b"\n") == 3 and not win.dirty
+
+
+async def test_a_file_with_lf_newlines_keeps_them_and_a_new_file_gets_lf(tmp_path):
+    """A file with \\n newlines stays so; an untitled one saved with Save as gets \\n."""
+    page = tmp_path / "page.tpl"
+    page.write_bytes(b"<h1>{$title}</h1>\n")
+    app = Divide(tmp_path, [page])
+    async with app.run_test(size=(100, 30)) as pilot:
+        win = await open_editor(pilot, app)
+        win.editor.move_cursor((1, 0))
+        win.editor.insert("<p>more</p>\n")
+        await pilot.press("f2")
+        await settle(pilot, 6)
+        assert page.read_bytes() == b"<h1>{$title}</h1>\n<p>more</p>\n"
+        made = tmp_path / "made.tpl"
+        new = await app.open_file(made)  # not on disk yet: an empty buffer, F2 creates it
+        new.editor.insert("one\ntwo\n")
+        await pilot.press("f2")
+        await settle(pilot, 6)
+        assert made.read_bytes() == b"one\ntwo\n"
 
 
 async def test_dialect_detected(tmp_path):
@@ -369,7 +398,7 @@ def test_run_data_files_default_is_no_other_command_of_divide():
 
 async def test_a_window_opened_over_a_file_keeps_the_focus(tmp_path):
     """A file shown (its editor focused once the screen refreshes), then at once a window over it, as Tools >
-    Dialector does: the editor does not take the focus back from it (divengine/turboframe#60)."""
+    Dialector does: the editor does not take the focus back from it (divengine/turboframe#60, fixed in v0.2.1)."""
     from divide.ui.windows import OutputWindow
 
     page = tmp_path / "page.tpl"

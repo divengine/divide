@@ -216,10 +216,6 @@ class DivEditor(CodeEditor):
     def div_enabled(self) -> bool:
         return self.lang == "div"
 
-    def load_text(self, text: str) -> None:
-        """``text`` with ``\\n`` newlines (a file git rewrote, read as it is on disk): divide counts them so."""
-        super().load_text(text.replace("\r\n", "\n").replace("\r", "\n"))
-
     def set_path(self, path: Path | None) -> None:
         """The file changed name (Save as): pick the language again and re-highlight."""
         self.path = path

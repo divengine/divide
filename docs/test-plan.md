@@ -61,7 +61,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_glyphs.py` | only ASCII and CP437 in divide's own strings |
 | `test_filetypes.py` | the other file types: detection by name and extension, every grammar loads, every capture has a colour, INI and CSV tokens, each sample file coloured in the editor |
 | `test_i18n.py` | catalogues complete and current, placeholders and hotkey marks kept, translations single-width (TurboFrame's catalogue check), menu and dialog hotkeys unique in each language (the dialogs in a process started in Spanish), language choice, no local `_` hiding gettext |
-| `test_app.py` | the application shell, commands, layout |
+| `test_app.py` | the application shell, commands, layout; saving (a file changed on disk asks; `\r\n` and `\n` files keep their newlines while the editor holds `\n` text) |
 | `test_welcome.py` | the command line (a folder only when given), the Welcome window and its recent lists, File > Open folder and Close folder, unsaved changes asked about, a file with no folder |
 | `test_wheel.py` | the mouse wheel on the Turbo Vision lists |
 | `test_alt_keys.py` | Alt+letter opens its menu in every language |

@@ -56,7 +56,7 @@ Every window has a number on its top border (**Alt+1…9** goes to it) and, for 
 - **F5**: zoom the window to the whole desktop and back.
 - **Alt+F3** or **Ctrl+W**: close it (divide asks about unsaved changes).
 - Drag a window by its title, resize it from a bottom corner, click `[■]` to close, `[▲]` to zoom.
-- **Window > Tile** arranges the windows in a grid beside the project window, which keeps its place; **Cascade** stacks them.
+- **Window > Tile** arranges the windows in a grid beside the project window, which keeps its place at the left edge; **Cascade** stacks them.
 
 The scroll bars are on the border of the active window, as in Turbo Pascal: the vertical one on the right border (`▲ ▒ ■ ▼`), the horizontal one on the bottom border after the `line:col` (`◄ ▒ ■ ►`), so the text keeps the column and the row a bar inside the window would take. An arrow moves a line, a click on the track a page, and the `■` can be dragged; the focus stays in the text. Windows in the background show a plain border, and a bar only shows when there is something to scroll.
 
@@ -106,7 +106,7 @@ Input lines remember what you accepted in them, as in Turbo Pascal: the `▐↓�
 - If another program changed the file since divide read it (a git checkout, another editor), **F2** asks first: **Overwrite** writes divide's text, **Cancel** leaves the file on disk as it is and keeps your changes in the editor.
 - **Save as** asks before replacing a file that already exists, and refuses a file that is open in another window.
 - A file that cannot be edited as text is not opened, and a message says why: not a regular file, larger than 5 MB, binary, or not UTF-8 (saving could not write it back as it was).
-- divide edits with `\n` newlines, as its templates, data and Flows count them. A file written with `\r\n` newlines (Windows') opens as usual, and when it is saved its newlines become `\n`. Git and editors read both; if a repository must keep `\r\n`, let git convert them (`core.autocrlf`).
+- A file keeps its own newlines: one written with `\r\n` (Windows') is saved with `\r\n`, one with `\n` with `\n`, lines you added included. A new file gets `\n`.
 - A setting that cannot be kept (a read-only home folder) applies for the session, without an error.
 
 ## Colours
