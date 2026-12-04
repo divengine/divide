@@ -38,6 +38,7 @@
 * [[Keyboard Reference]]
 * [[Help]]
 * [[MCP Server]]
+* [[Web Mode]]
 * [[Troubleshooting]]
 
 **Links**

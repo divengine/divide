@@ -38,6 +38,7 @@
 * [[Referencia de teclado|Keyboard Reference]]
 * [[Ayuda|Help]]
 * [[Servidor MCP|MCP Server]]
+* [[Modo web|Web Mode]]
 * [[Solución de problemas|Troubleshooting]]
 
 **Enlaces**

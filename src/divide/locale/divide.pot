@@ -225,6 +225,11 @@ msgstr ""
 msgid ", {n} cut"
 msgstr ""
 
+msgid ""
+"--mcp serves the MCP server without the interface: it does not go with "
+"--web"
+msgstr ""
+
 msgid "--mcp takes one project folder: divide --mcp /path/to/project"
 msgstr ""
 
@@ -4398,6 +4403,12 @@ msgid "scope"
 msgstr ""
 
 msgid ""
+"serve divide to a web browser on this address of this machine "
+"(127.0.0.1:8000 by default); open the address it prints. Each tab is its "
+"own divide"
+msgstr ""
+
+msgid ""
 "serve divide's MCP server for the project folder over stdio, without the "
 "interface (in divide, Options > MCP server serves it over HTTP)"
 msgstr ""
@@ -4701,6 +4712,11 @@ msgid "waiting for its call"
 msgstr ""
 
 msgid "where"
+msgstr ""
+
+msgid ""
+"with --web: the size of the screen in the browser, in characters "
+"(120x40), or auto to follow the window (the default)"
 msgstr ""
 
 msgid "written in the setup"

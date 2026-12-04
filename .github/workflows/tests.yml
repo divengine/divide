@@ -224,6 +224,91 @@ jobs:
           path: ${{ runner.temp }}/terminal-evidence
           if-no-files-found: ignore
 
+  web:
+    # divide served to a browser (TurboFrame's web mode, acceptance/web: Playwright + Chromium), started by the
+    # installed launcher: on Windows divide.exe, which starts Python as its child, and every session is divide
+    # started again by the server.
+    name: Web mode (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: divide (its installed launcher) and the acceptance tests' tools
+        run: python -m pip install . -r acceptance/requirements.txt
+
+      - name: Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: divide in a browser (acceptance/web)
+        env:
+          DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/web-evidence
+          DIVIDE_ACCEPTANCE_STRICT: "1"
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web
+
+      - name: Evidence of the failures (screens, processes)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/web-evidence
+          if-no-files-found: ignore
+
+  binary:
+    # divide's one-file executable (packaging/divide.spec, as the release builds it) served to a browser with the
+    # same scenarios: the page from the executable's data, and every session the executable itself.
+    name: Binary in a browser (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: divide, PyInstaller and the acceptance tests' tools
+        run: python -m pip install . pyinstaller -r acceptance/requirements.txt
+
+      - name: The executable (packaging/divide.spec)
+        run: pyinstaller --noconfirm --clean --distpath "${{ runner.temp }}/dist" --workpath "${{ runner.temp }}/build" packaging/divide.spec
+
+      - name: Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: The executable in a browser (acceptance/web)
+        env:
+          DIVIDE_ACCEPTANCE_COMMAND: ${{ runner.temp }}/dist/divide${{ runner.os == 'Windows' && '.exe' || '' }}
+          DIVIDE_ACCEPTANCE_ARTIFACTS: ${{ runner.temp }}/binary-evidence
+          DIVIDE_ACCEPTANCE_STRICT: "1"
+        run: python -m pytest -v -p no:cacheprovider -rs acceptance/web
+
+      - name: Evidence of the failures (screens, processes)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: binary-evidence-${{ matrix.os }}
+          path: ${{ runner.temp }}/binary-evidence
+          if-no-files-found: ignore
+
   release-note:
     name: A new version has its note
     if: github.event_name == 'pull_request'
@@ -249,7 +334,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, docs, tests, acceptance, terminal, release-note]
+    needs: [changes, docs, tests, acceptance, terminal, web, binary, release-note]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

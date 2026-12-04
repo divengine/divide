@@ -1,3 +1,4 @@
 # The acceptance tests' own tools, besides divide's ".[dev]" (pytest, pytest-asyncio).
 # Proof of concept: pinned exactly until the design is reviewed.
 turboframe[terminal] @ git+https://github.com/divengine/turboframe@v0.3.0  # the plugin, tui-test 0.1.1 (Microsoft, MIT) and psutil
+playwright==1.65.3  # the browser scenarios (acceptance/web): Chromium driven by Playwright (Microsoft, Apache-2.0)

@@ -121,7 +121,10 @@ in the shop example. Each test is named (`-v`), and a test running past
 Two more jobs, on Linux only and under the same rule, run the
 [acceptance tests](acceptance-testing.md): `acceptance` (the user journeys,
 `acceptance/journeys`) and `terminal` (divide in a real terminal,
-`acceptance/terminal`). Neither folder is in `testpaths`, so no test runs twice.
+`acceptance/terminal`). Two more, on Linux and Windows, run divide in a browser
+(`acceptance/web`, Playwright and Chromium): `web` starts it with the installed
+`divide` command (`divide.exe` on Windows), and `binary` with the packaged
+executable. None of these folders is in `testpaths`, so no test runs twice.
 `ci-ok` always runs and passes only on the explicit success of every job that
 applies, on a head that contains its base. It is the check `main` requires. A
 release is built only from a commit whose tests passed.

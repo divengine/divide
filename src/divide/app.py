@@ -19,6 +19,7 @@ from turboframe.ui.desktop import SPINNER, DropMenuBar, HintStatusLine  # noqa: 
 fix_alt_keys()
 
 import argparse
+import sys
 import os
 import re
 import json
@@ -106,6 +107,7 @@ from divide.ui.forge import CM_FORGE, ForgeMixin
 from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
 from divide.run.script import size_text
 from turboframe import process as children
+from turboframe import web  # the web mode (#67): divide --web; it imports aiohttp only when it serves
 from divide.run import datafiles
 from divide.run import setup as div_setup
 from divide.run import workbench
@@ -2453,6 +2455,18 @@ def main(argv: list[str] | None = None) -> None:
                         help=_("serve divide's MCP server for the project folder over stdio, without the interface "
                                "(in divide, Options > MCP server serves it over HTTP)"))
     parser.add_argument("--version", action="version", version=f"divide {__version__}")
+    # TurboFrame's web mode: served to a browser, each tab its own divide (turboframe.web takes these two first)
+    parser.add_argument("--web", metavar="[HOST:]PORT", default=argparse.SUPPRESS,
+                        help=_("serve divide to a web browser on this address of this machine (127.0.0.1:8000 by "
+                               "default); open the address it prints. Each tab is its own divide"))
+    parser.add_argument("--res", metavar="COLSxROWS|auto", default=argparse.SUPPRESS,
+                        help=_("with --web: the size of the screen in the browser, in characters (120x40), or auto "
+                               "to follow the window (the default)"))
+    given = list(sys.argv[1:] if argv is None else argv)
+    if "--mcp" in given and any(a == "--web" or a.startswith("--web=") for a in given):
+        parser.error(_("--mcp serves the MCP server without the interface: it does not go with --web"))
+    if web.launch(None if argv is None else ["divide", *argv], title="divide"):
+        return  # served until Ctrl+C
     args = parser.parse_args(argv)
     if args.mcp:
         if len(args.paths) != 1 or not Path(args.paths[0]).expanduser().is_dir():

@@ -59,7 +59,10 @@ classDiagram
   session and web server, closes its windows and opens the project window;
   `close_folder()` does the same and shows the Welcome window. Every folder
   and file opened goes to `divide.recent`. `main()` passes a folder only when
-  the command line names one.
+  the command line names one. With `--web`, `main()` first hands the command
+  line to TurboFrame's `web.launch`, which serves divide to a browser: each tab
+  is divide started again (the same command, without `--web` and `--res`), so
+  the interface is the same in a terminal and in a browser.
 - **`DropMenuBar`** makes F10 open the first menu with the focus in it.
 - **`HintStatusLine`** adds a context hint and a spinner for background work
   (`busy(label)` context manager).

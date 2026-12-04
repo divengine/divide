@@ -100,9 +100,11 @@ def same_tree(a: str, b: str, cwd: str | None = None) -> bool:
 # The jobs that test the code: each runs on every change but a documentation-only pull request.
 # tests: the unit and integration matrix on the supported platforms (Linux with Python 3.11 and
 # 3.12, Windows); acceptance: the user journeys (acceptance/journeys) and terminal: divide in a real
-# terminal (acceptance/terminal), both on Linux. macOS is not supported for now: its workflow
-# (macos.yml) runs only by hand and is not a job of ci-ok, so it never decides a pull request or a release.
-TESTED_JOBS = ("tests", "acceptance", "terminal")
+# terminal (acceptance/terminal), both on Linux; web: divide served to a browser (acceptance/web) by its
+# installed launcher, and binary: the packaged executable served the same way, both on Linux and Windows.
+# macOS is not supported for now: its workflow (macos.yml) runs only by hand and is not a job of ci-ok,
+# so it never decides a pull request or a release.
+TESTED_JOBS = ("tests", "acceptance", "terminal", "web", "binary")
 
 
 def gate(event: str, needs: dict) -> list[str]:

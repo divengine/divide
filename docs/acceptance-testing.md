@@ -127,6 +127,8 @@ After the usual setup (`pip install -e ".[dev]"`, and `composer install --workin
 pip install -r acceptance/requirements.txt
 python -m pytest acceptance/journeys        # layer J
 python -m pytest acceptance/terminal        # layer T (the installed divide)
+python -m playwright install chromium       # once, for the browser scenarios
+python -m pytest acceptance/web             # divide served to a browser (the installed divide)
 python -m pytest acceptance/journeys/test_at_010_run_the_generator.py   # one scenario
 ```
 
@@ -213,12 +215,14 @@ With `DIVIDE_ACCEPTANCE_ARTIFACTS` set, the folder of a failed test is copied to
 In this pull request, for review: `.github/workflows/tests.yml`, `.github/scripts/ci_policy.py` and
 `tests/test_ci_policy.py`.
 
-Two jobs beside `tests`, on Linux only:
+The jobs beside `tests`:
 
 | Job | Runs on | Runs |
 |---|---|---|
 | `acceptance` | ubuntu-latest, Python 3.12, PHP 8.3 and Composer (the generator's `vendor/`) | `pytest acceptance/journeys` |
 | `terminal` | ubuntu-latest, Python 3.12, PHP 8.3 | `pytest acceptance/terminal` |
+| `web` | ubuntu-latest and windows-latest, Python 3.12, Chromium | `pytest acceptance/web` with the installed `divide` (`divide.exe` on Windows) |
+| `binary` | ubuntu-latest and windows-latest, Python 3.12, Chromium | the executable built from `packaging/divide.spec`, then `pytest acceptance/web` with `DIVIDE_ACCEPTANCE_COMMAND` naming it |
 
 - **The unit and integration matrix** (`tests`: Linux 3.11 and 3.12, Windows) is unchanged; macOS, not supported for now, has it in `macos.yml`, run only by hand and required by nothing ([deployment](deployment.md#supported-platforms)).
 - **Documentation-only policy.** Both jobs have `needs: changes` and `if: needs.changes.outputs.docs_only != 'true'`, as `tests` has, so the policy is unchanged.

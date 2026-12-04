@@ -120,7 +120,7 @@ def test_a_code_change_needs_every_job():
 
 
 def test_the_tested_jobs_are_the_matrix_and_the_acceptance_jobs():
-    assert policy.TESTED_JOBS == ("tests", "acceptance", "terminal")
+    assert policy.TESTED_JOBS == ("tests", "acceptance", "terminal", "web", "binary")
 
 
 @pytest.mark.parametrize("job", ["tests", "acceptance", "terminal"])
@@ -244,12 +244,12 @@ def test_the_workflow_triggers_on_every_pull_request():
 def test_ci_ok_always_runs_and_needs_every_job():
     gate = job("ci-ok")
     assert re.search(r"^    if: always\(\)\s*$", gate, re.M)
-    assert re.search(r"^    needs: \[changes, docs, tests, acceptance, terminal, release-note\]\s*$", gate, re.M)
+    assert re.search(r"^    needs: \[changes, docs, tests, acceptance, terminal, web, binary, release-note\]\s*$", gate, re.M)
     assert "ci_policy.py gate" in gate and "toJSON(needs)" in gate
     assert "continue-on-error" not in WORKFLOW
 
 
-@pytest.mark.parametrize("name", ["tests", "acceptance", "terminal"])
+@pytest.mark.parametrize("name", ["tests", "acceptance", "terminal", "web", "binary"])
 def test_only_documentation_skips_a_tested_job(name):
     tested = job(name)
     assert re.search(r"^    needs: changes\s*$", tested, re.M)
