@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import sys
+import sysconfig
 from pathlib import Path
 
 
@@ -18,12 +19,15 @@ def divide_command() -> str:
     given = os.environ.get("DIVIDE_ACCEPTANCE_COMMAND")
     if given:
         return given
-    folder = Path(sys.executable).parent
     name = "divide.exe" if os.name == "nt" else "divide"
-    path = folder / name
-    if not path.exists():
-        raise RuntimeError(f"{path} not found: install divide in this environment (pip install -e .)")
-    return str(path)
+    # where pip puts the launcher: this Python's scripts folder (Scripts\ on Windows, bin/ elsewhere), or next to
+    # the interpreter (a virtual environment's bin/)
+    folders = [Path(sysconfig.get_path("scripts")), Path(sys.executable).parent]
+    for folder in folders:
+        if (folder / name).exists():
+            return str(folder / name)
+    raise RuntimeError(f"{name} not found in {', '.join(map(str, folders))}: install divide in this environment "
+                       "(pip install -e .)")
 
 
 async def eventually(condition, timeout: float, what: str) -> None:
