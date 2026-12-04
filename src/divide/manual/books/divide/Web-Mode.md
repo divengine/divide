@@ -2,6 +2,8 @@
 
 divide can also run in a web browser on your own computer. It is the same divide, with the same menus, keys and windows: the browser shows a terminal, and each tab runs its own divide.
 
+![divide in Chromium, served with --res 120x40](images/web-fixed.png)
+
 ## Start it
 
 ```bash
@@ -23,6 +25,8 @@ Open that address in your browser. The token leaves the address bar at once, and
 - `--res 120x40` keeps the screen at 120 columns and 40 rows whatever the window's size; the page changes the font size to fit. `--res auto` (the default) makes the screen follow the window.
 - `--mcp` does not go with `--web`.
 
+![--res auto: the screen fills the window](images/web-auto.png)
+
 ## Tabs and ending
 
 - Each tab is a separate divide, up to 4 at a time. A second tab of the same browser opens with the address without its token.
@@ -31,6 +35,8 @@ Open that address in your browser. The token leaves the address bar at once, and
 - **Ctrl+C** where you started `divide --web` ends every tab's divide, then the server. Programs a tab started (a PHP script, the debugger, a language server) end with it.
 
 ## Keys, mouse and clipboard
+
+![The Search menu, opened with a click on the menu bar](images/web-menu.png)
 
 - The F-keys, Alt+letters, Ctrl+P and the mouse work as in a terminal. **F5** zooms the window: the browser does not reload the page.
 - The browser keeps some keys for itself. In divide, use instead:

@@ -2,6 +2,8 @@
 
 divide también puede funcionar en un navegador web de tu propio ordenador. Es el mismo divide, con los mismos menús, teclas y ventanas: el navegador muestra un terminal, y cada pestaña ejecuta su propio divide.
 
+![divide en Chromium, servido con --res 120x40](images/web-fixed.png)
+
 ## Iniciarlo
 
 ```bash
@@ -23,6 +25,8 @@ Abre esa dirección en tu navegador. El token desaparece enseguida de la barra d
 - `--res 120x40` mantiene la pantalla en 120 columnas y 40 filas sea cual sea el tamaño de la ventana; la página ajusta el tamaño de la letra. `--res auto` (por defecto) hace que la pantalla siga a la ventana.
 - `--mcp` no va con `--web`.
 
+![--res auto: la pantalla llena la ventana](images/web-auto.png)
+
 ## Pestañas y cierre
 
 - Cada pestaña es un divide aparte, hasta 4 a la vez. Una segunda pestaña del mismo navegador se abre con la dirección sin su token.
@@ -31,6 +35,8 @@ Abre esa dirección en tu navegador. El token desaparece enseguida de la barra d
 - **Ctrl+C** donde iniciaste `divide --web` termina el divide de cada pestaña y después el servidor. Los programas que inició una pestaña (un script PHP, el depurador, un servidor de lenguaje) terminan con ella.
 
 ## Teclas, ratón y portapapeles
+
+![El menú Buscar, abierto con un clic en la barra de menús](images/web-menu.png)
 
 - Las teclas F, Alt+letra, Ctrl+P y el ratón funcionan como en un terminal. **F5** amplía la ventana: el navegador no recarga la página.
 - El navegador se queda con algunas teclas. En divide, usa en su lugar:
