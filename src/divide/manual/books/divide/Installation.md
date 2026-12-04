@@ -8,6 +8,7 @@
 | **Div** (`divengine/div`) | rendering, and checking includes |
 | **Xdebug** (optional) | the PHP [[debugger\|Debugging PHP]] |
 | **Python 3.11+** | only to install divide from its source code |
+| **A web browser** (optional) | only for the [[web mode\|Web Mode]] (`divide --web`) |
 
 Editing, highlighting, completion and most checks work without PHP. Everything that needs to know what Div would do (rendering, resolving `{% includes %}`) asks the real engine, so it needs PHP and Div.
 
@@ -135,6 +136,7 @@ divide ~/sites/shop index.tpl
 divide --palette turbo-c  # start with a colour theme: turbo-pascal, turbo-c, free-pascal, modern-dark, phosphor-white, phosphor-green, phosphor-green-black, phosphor-amber, phosphor-amber-black
 divide --colors truecolor # colour depth when the terminal says less than it can: auto, truecolor, 256, 16
 divide --language es      # the interface in Spanish for this run: en, es
+divide --web ~/sites/shop # in a web browser on this computer: open the address it prints (see [[Web Mode]])
 ```
 
 The first two are also in **Options > Colors**, which remembers them (see [[The Desktop#colours]]); the language is in **Options > Language** (see [[The Desktop#language]]).
