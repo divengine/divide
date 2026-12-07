@@ -11,6 +11,7 @@ from divide.ui.dialogs import DialogScreen
 from divide.ui.divsetup import (
     SECTIONS, DivSetupWindow, SetupSectionDialog, parse_field, set_value, value_text,
 )
+import waiting
 
 
 async def settle(pilot, n=10):
@@ -19,11 +20,7 @@ async def settle(pilot, n=10):
 
 
 async def until(pilot, check, tries=100):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("timed out")
+    await waiting.until(pilot, check, tries)
 
 
 def field(key):

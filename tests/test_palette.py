@@ -9,11 +9,6 @@ from divide.ui.dialogs import MessageBox
 from divide.ui.palette import COMMANDS_TITLE, FILES_TITLE, PaletteDialog, menu_items
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 async def settle(pilot, times: int = 6) -> None:
     for _ in range(times):
         await pilot.pause()

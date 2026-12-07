@@ -260,13 +260,29 @@ def test_the_acceptance_jobs_run_on_linux_each_its_own_folder_and_nothing_twice(
     """acceptance/ is outside the tests job's testpaths, and each acceptance job names one folder."""
     pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert re.search(r'^testpaths = \["tests"\]\s*$', pyproject, re.M)
-    assert re.search(r"python -m pytest [^\n]*-o faulthandler_timeout=300\s*$", job("tests"), re.M)  # no folder named
+    assert re.search(r"python -m pytest [^\n]*-o faulthandler_timeout=60\s*$", job("tests"), re.M)  # no folder named
     for name, folder in (("acceptance", "acceptance/journeys"), ("terminal", "acceptance/terminal")):
         body = job(name)
         assert re.search(r"^    runs-on: ubuntu-latest\s*$", body, re.M) and "matrix" not in body
         runs = re.findall(r"python -m pytest .*$", body, re.M)
         assert len(runs) == 1 and runs[0].rstrip().endswith(folder), runs
         assert 'DIVIDE_ACCEPTANCE_STRICT: "1"' in body  # a scenario that cannot run fails, never skips
+
+
+def test_a_hanging_test_is_named_shown_and_stopped():
+    """#30: a test that hangs fails with its tracebacks (pytest-timeout, tests/conftest.py) instead of silencing the
+    job until timeout-minutes; faulthandler dumps the threads before that; the slowest tests are listed; the screens
+    of the waits that ran out are kept when the job fails (#47)."""
+    tests = job("tests")
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    conftest = (ROOT / "tests" / "conftest.py").read_text(encoding="utf-8")
+    assert '"pytest-timeout>=' in pyproject.split("dev = [")[1].split("]")[0]
+    timeout = int(re.search(r"^TEST_TIMEOUT = (\d+)", conftest, re.M).group(1))
+    dump = int(re.search(r"-o faulthandler_timeout=(\d+)", tests).group(1))
+    assert 0 < dump < timeout < int(re.search(r"^    timeout-minutes: (\d+)", tests, re.M).group(1)) * 60
+    assert "--durations=" in tests and "DIVIDE_TEST_EVIDENCE:" in tests
+    upload = tests.split("Evidence of the waits that ran out")[1]
+    assert "if: failure()" in upload and "upload-artifact" in upload and "test-evidence" in upload
 
 
 def test_only_documentation_skips_the_matrix():

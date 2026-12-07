@@ -106,11 +106,22 @@ jobs:
         shell: bash
         env:
           DIVIDE_DIV_PHP: ${{ github.workspace }}/examples/shop/vendor/autoload.php
-        # A job that hangs until timeout-minutes names where it hung (#30):
-        # -v prints each test's name before it runs, and faulthandler_timeout makes a test
-        # still running after 5 minutes dump every thread's traceback to the log and go on
-        # (it neither fails nor stops the test)
-        run: MCP_TS_SDK="$RUNNER_TEMP/mcp-ts" python -m pytest -v -p no:cacheprovider -rs -o faulthandler_timeout=300
+          DIVIDE_TEST_EVIDENCE: ${{ runner.temp }}/test-evidence  # a wait that runs out saves the screen there (#47)
+        # A test that hangs is named, shown and stopped instead of silencing the job until
+        # timeout-minutes (#30). -v prints each test's name before it runs. faulthandler_timeout
+        # dumps every thread's traceback once a test has run 60 s (it neither fails nor stops it).
+        # pytest-timeout fails a test at 120 s (tests/conftest.py, TEST_TIMEOUT), with the
+        # tracebacks again: on Linux the test fails and the run goes on; on Windows the whole
+        # run stops there. --durations lists the slowest tests, the evidence for that bound.
+        run: MCP_TS_SDK="$RUNNER_TEMP/mcp-ts" python -m pytest -v -p no:cacheprovider -rs --durations=25 -o faulthandler_timeout=60
+
+      - name: Evidence of the waits that ran out (#47)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence-${{ matrix.os }}-py${{ matrix.python }}
+          path: ${{ runner.temp }}/test-evidence
+          if-no-files-found: ignore
 
   acceptance:
     name: Acceptance journeys (Linux)

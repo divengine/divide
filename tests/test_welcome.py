@@ -11,14 +11,11 @@ from divide.ui.dialogs import DialogScreen
 from divide.ui.welcome import WelcomeWindow
 from divide.ui.windows import ProjectWindow
 from textual_vision.constants import Command
+import waiting
 
 
 async def until(pilot, pred, tries=200):
-    for _ in range(tries):
-        if pred():
-            return
-        await pilot.pause(0.02)
-    raise AssertionError("timed out")
+    await waiting.until(pilot, pred, tries, step=0.02)
 
 
 def rows(win: WelcomeWindow) -> list[str]:

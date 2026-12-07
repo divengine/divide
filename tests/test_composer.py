@@ -19,6 +19,7 @@ from divide.run import composer as cmp
 from divide.ui.composer import AddPackageDialog, ComposerLogWindow, ComposerWindow, NewComposerDialog, tree_of
 from divide.ui.dialogs import DialogScreen
 from divide.ui.progress import ProgressScreen
+from waiting import until
 
 FAKE = r'''#!PYTHON
 import json, sys, time
@@ -84,14 +85,6 @@ SHOP = Path(__file__).resolve().parent.parent / "examples" / "shop"
 async def settle(pilot, n=10):
     for _ in range(n):
         await pilot.pause()
-
-
-async def until(pilot, check, tries=200):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("timed out")
 
 
 async def close_progress(pilot, app):

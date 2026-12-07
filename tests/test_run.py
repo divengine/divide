@@ -20,6 +20,7 @@ from divide.run.script import php_messages, run_script, size_text, split_args
 from divide.ui.progress import ProgressScreen
 from divide.ui.runner import CallStackWindow, WatchesWindow
 from divide.ui.windows import MessagesWindow
+from waiting import until
 
 PHP = shutil.which("php")
 needs_php = pytest.mark.skipif(PHP is None, reason="php not in PATH")
@@ -52,27 +53,18 @@ echo "total $t\\n";
 
 
 @pytest.fixture(autouse=True)
-def isolated_config(tmp_path, monkeypatch):
-    home = tmp_path / "config"
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(home))
+def run_settings(isolated_config):
+    """The tests' own settings (conftest's isolated folder): no language server, and Xdebug's where it is set."""
     settings = {"lsp": {"php": "off"}}
     if XDEBUG:
         settings["xdebug"] = XDEBUG
-    (home / "divide").mkdir(parents=True)
-    (home / "divide" / "config.json").write_text(json.dumps(settings), encoding="utf-8")
+    (isolated_config / "divide").mkdir(exist_ok=True)
+    (isolated_config / "divide" / "config.json").write_text(json.dumps(settings), encoding="utf-8")
 
 
 async def settle(pilot, n=6):
     for _ in range(n):
         await pilot.pause()
-
-
-async def until(pilot, pred, tries=200):
-    for _ in range(tries):
-        if pred():
-            return True
-        await pilot.pause(0.05)
-    return False
 
 
 def test_php_errors_become_messages():

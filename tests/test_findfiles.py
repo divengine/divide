@@ -6,11 +6,6 @@ from divide.app import Divide
 from divide.ui.findfiles import FindInFilesDialog, FindResultsWindow
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 async def settle(pilot, times: int = 8) -> None:
     for _ in range(times):
         await pilot.pause()

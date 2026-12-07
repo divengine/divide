@@ -16,6 +16,7 @@ import pytest
 
 from divide.run import flowmodel as fm
 from divide.run.flow import find_runner
+from waiting import wait
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "runner"
 BOOTSTRAP = EXAMPLE / "vendor" / "divengine" / "runner" / "bin" / "run.php"
@@ -325,14 +326,6 @@ def test_checking_runs_no_activity(project):
 
 
 # ------------------------------------------------------------------ the window
-async def wait(pilot, condition, what: str, tries: int = 200) -> None:
-    for _ in range(tries):
-        await pilot.pause(0.05)
-        if condition():
-            return
-    pytest.fail(what)
-
-
 def dialog_of(app, kind):
     return getattr(app.screen, "dialog", None) if isinstance(getattr(app.screen, "dialog", None), kind) else None
 

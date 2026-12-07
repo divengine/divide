@@ -13,7 +13,6 @@ from pathlib import Path
 from divide.app import Divide
 from divide.ui.windows import ProjectTree
 from test_members import labels, project, settle, until  # noqa: F401  (its config fixture too)
-from test_members import isolated_config  # noqa: F401
 
 UNFOLDED = ["cart.php", "  Cart", "    - $items: array", "    + add(string $name): self", "  total(): float"]
 LIMIT = 10  # seconds: a step not reached by then has not happened

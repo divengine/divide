@@ -7,6 +7,7 @@ from textual_vision.events import CommandMessage
 from divide.app import Divide
 from divide.ui.dialogs import DialogScreen, InputDialog, MessageBox
 from divide.ui.explorer import LocalMenu
+import waiting
 
 
 async def settle(pilot, n=12):
@@ -15,11 +16,7 @@ async def settle(pilot, n=12):
 
 
 async def until(pilot, check, tries=100, message=None):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError(f"timed out: {message()}" if message else "timed out")
+    await waiting.until(pilot, check, tries, message)
 
 
 def project(tmp_path: Path) -> Path:

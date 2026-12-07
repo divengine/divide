@@ -19,6 +19,7 @@ from divide.run.datafiles import Provider
 from divide.run.render import ENV_ENGINE
 from divide.ui.dialogs import MessageBox
 from divide.ui.progress import ProgressScreen
+from waiting import until
 
 pytestmark = pytest.mark.skipif(shutil.which("php") is None, reason="php not in PATH")
 ENGINE = os.environ.get(ENV_ENGINE)
@@ -50,14 +51,6 @@ async def refreshed(root: Path) -> None:
     dp.trust(root, PROVIDER)
     assert (await dp.refresh(root, PROVIDER, reviewed=dp.review(root, PROVIDER).sha256)).ok
     (root / WITNESS).unlink()
-
-
-async def until(pilot, condition, tries: int = 200) -> None:
-    for _ in range(tries):
-        if condition():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("never happened")
 
 
 def box(app) -> MessageBox | None:

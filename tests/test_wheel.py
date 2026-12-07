@@ -5,14 +5,11 @@ from textual_vision.constants import Command
 
 from divide.app import Divide
 from divide.ui.dialogs import DialogScreen, FileDialog
+import waiting
 
 
 async def until(pilot, pred, tries=200):
-    for _ in range(tries):
-        if pred():
-            return
-        await pilot.pause(0.02)
-    raise AssertionError("timed out")
+    await waiting.until(pilot, pred, tries, step=0.02)
 
 
 def wheel(app, widget, down: bool = True) -> None:

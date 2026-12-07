@@ -15,6 +15,7 @@ import pytest
 
 from divide.run import simulate as sim
 from divide.run.flow import find_runner
+import waiting
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "runner"
 VENDOR = EXAMPLE / "vendor"
@@ -62,11 +63,7 @@ def write_doubles(project: Path, data=None) -> Path:
 
 
 async def wait(pilot, condition, what: str, tries: int = 300) -> None:
-    for _ in range(tries):
-        await pilot.pause(0.05)
-        if condition():
-            return
-    pytest.fail(what)
+    await waiting.wait(pilot, condition, what, tries)
 
 
 def dialog_of(app, kind):

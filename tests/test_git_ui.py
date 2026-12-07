@@ -9,6 +9,7 @@ from textual_vision.constants import Command
 from divide.app import Divide
 from divide.run import git
 from divide.ui import git as gitui
+from waiting import until
 
 pytestmark = pytest.mark.skipif(git.program() is None, reason="git is not installed")
 
@@ -27,14 +28,6 @@ def repo(root: Path) -> Path:
     sh(root, "add", ".")
     sh(root, "commit", "-q", "-m", "The home page")
     return root.resolve()
-
-
-async def until(pilot, check, tries=200, message=None):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError(f"timed out: {message()}" if message else "timed out")
 
 
 def text_of(path: Path) -> str | None:

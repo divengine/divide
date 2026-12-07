@@ -15,11 +15,6 @@ from divide.ui.tracer import TraceWindow, row_text
 from test_render import ENGINE, needs_div
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 def test_changed_span():
     assert changed_span("a{$x}b", "a7b") == ((1, 5), (1, 2))
     assert changed_span("same", "same") == ((4, 4), (4, 4))
