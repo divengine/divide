@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from turboframe.watch import Batch
+import waiting
 
 WAIT = 5.0  # seconds a notification may take on a loaded CI machine
 
@@ -30,11 +31,7 @@ def tree(tmp_path):
 # ------------------------------------------------------------------ the project window
 async def until(pilot, condition, what, tries: int = 250) -> None:
     """``what``: the failure's message, or a function that gives it (the state at the failure)."""
-    for _ in range(tries):
-        await pilot.pause(0.02)
-        if condition():
-            return
-    pytest.fail(what() if callable(what) else what)
+    await waiting.wait(pilot, condition, what, tries, step=0.02)
 
 
 def watch_state(tree, folder: Path | None = None, expanded=None) -> str:

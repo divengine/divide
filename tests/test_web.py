@@ -6,6 +6,7 @@ As in test_run.py, the debugger tests need Xdebug (php.ini or DIVIDE_XDEBUG).
 import asyncio
 import json
 import socket
+import os
 from pathlib import Path
 
 import pytest
@@ -27,14 +28,13 @@ echo "bye\\n";
 
 
 @pytest.fixture(autouse=True)
-def isolated_config(tmp_path, monkeypatch):
-    home = tmp_path / "config"
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(home))
+def run_settings(isolated_config):
+    """The tests' own settings (conftest's isolated folder): no language server, and Xdebug's where it is set."""
     settings = {"lsp": {"php": "off"}}
     if XDEBUG:
         settings["xdebug"] = XDEBUG
-    (home / "divide").mkdir(parents=True)
-    (home / "divide" / "config.json").write_text(json.dumps(settings), encoding="utf-8")
+    (isolated_config / "divide").mkdir(exist_ok=True)
+    (isolated_config / "divide" / "config.json").write_text(json.dumps(settings), encoding="utf-8")
 
 
 def free_address() -> str:
@@ -158,7 +158,7 @@ async def test_debug_web_requests(tmp_path, monkeypatch):
         assert app.web.root == root.resolve() and app.web.debugging
         assert opened == [f"http://{address}/"]  # "Open in the browser" was on
         assert isinstance(app.server_log_window(), ServerLogWindow)
-        saved = json.loads((tmp_path / "config" / "divide" / "config.json").read_text(encoding="utf-8"))["web"][str(tmp_path)]
+        saved = json.loads((Path(os.environ["XDG_CONFIG_HOME"]) / "divide" / "config.json").read_text(encoding="utf-8"))["web"][str(tmp_path)]
         assert saved["address"] == address and saved["root"] == str(root.resolve())
 
         # no breakpoint: a request runs through

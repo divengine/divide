@@ -23,11 +23,6 @@ needs_div = pytest.mark.skipif(
 )
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 def make_project(tmp_path: Path) -> Path:
     (tmp_path / "parts").mkdir()
     (tmp_path / "parts" / "greet.tpl").write_text("Hi {$name}!", encoding="utf-8")

@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 from divide.run import funcsim as fs
+import waiting
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "examples" / "runner"
@@ -84,11 +85,7 @@ def project(tmp_path, monkeypatch) -> Path:
 
 
 async def wait(pilot, condition, what: str, tries: int = 400) -> None:
-    for _ in range(tries):
-        await pilot.pause(0.05)
-        if condition():
-            return
-    pytest.fail(what)
+    await waiting.wait(pilot, condition, what, tries)
 
 
 def settings(project: Path) -> dict:

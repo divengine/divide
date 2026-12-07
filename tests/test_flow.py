@@ -20,6 +20,7 @@ from turboframe import process as children
 from divide.run.flow import (Runner, check_context_file, check_context_text, find_runner, is_flow, read_saved, run_flow,
                              version_tuple)
 from divide.run.script import ScriptError
+from waiting import wait
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "runner"
 BOOTSTRAP = EXAMPLE / "vendor" / "divengine" / "runner" / "bin" / "run.php"
@@ -232,14 +233,6 @@ async def test_a_stopped_run_keeps_the_checkpoint_and_leaves_no_php(project):
 
 
 # ------------------------------------------------------------------ the IDE
-async def wait(pilot, condition, what: str, tries: int = 200) -> None:
-    for _ in range(tries):
-        await pilot.pause(0.05)
-        if condition():
-            return
-    pytest.fail(what)
-
-
 def test_checkpoints_are_one_per_flow_under_div_runner(tmp_path):
     from divide.run.flow import default_checkpoint, is_managed, prepare_checkpoint
 

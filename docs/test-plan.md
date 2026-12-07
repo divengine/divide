@@ -88,6 +88,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_funcsim_ui.py`, `test_funcsim_playback_text.py` | the Mock Simulation dialog and playback window from the keyboard; the playback's text written from the trace when the window is made, before its first refresh (#33) |
 | `test_generator_example.py` | `examples/generator`, a generator developed in divide, run through the real Runner and Div |
 | `test_packaging.py` | the release's manifests |
+| `test_waiting.py` | the shared waits of the UI tests (`tests/waiting.py`): their bounds, what a wait that runs out says, the evidence it keeps |
 | `test_ci_policy.py` | the CI policy (`.github/scripts/ci_policy.py`): a pull request's whole diff classified (documentation only, or code at any doubt, renames by both paths, git's file modes), the `ci-ok` gate, the documentation checks, and the workflow's own invariants (#44) |
 
 ## 4. Environment and execution
@@ -104,11 +105,32 @@ Some UI tests wait for screens. Under heavy memory pressure they may time out
 (`WaitForScreenTimeout`) and pass when run alone. Treat such a failure as
 environmental only after it passes on a rerun with free memory.
 
-The tests isolate the configuration (`XDG_CONFIG_HOME` in a temporary
-folder, `tmp_path_factory.mktemp("config")`), so they never touch the user's
-settings, histories or recent lists. That folder must not be inside a project
-made by the test: divide writes the recent folders at start, and searches
-would find them. Likewise the user's Div setup (`DIV_HOME`) is kept out.
+The tests isolate the configuration and the caches with TurboFrame's public
+test helpers (`pytest_plugins = ["turboframe.testing"]` in `tests/conftest.py`):
+its `isolated_config` points `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` and, on
+Windows, `APPDATA` and `LOCALAPPDATA` at temporary folders, and divide's
+`own_config` writes there a configuration with no language server. So the tests
+never touch the user's settings, histories or recent lists. That folder must not
+be inside a project made by the test: divide writes the recent folders at start,
+and searches would find them. Likewise the user's Div setup (`DIV_HOME`) is kept
+out. A test file that needs other settings writes them in that folder
+(`test_run.py`, `test_web.py`) or points `XDG_CONFIG_HOME` elsewhere itself.
+
+**Waits.** A UI test waits for what the app does with `tests/waiting.py`, on
+TurboFrame's `wait_for` and `dialog_ready`: `until` looks first, `wait` gives the
+app one turn before its first look. A wait is a bound, not a pause. The old
+loops counted pauses of 0.05 s ("tries"), which last longer than that on a busy
+machine, so the deadline in wall-clock seconds is `tries * 0.05 * SLACK`
+(`SLACK = 2`): no wait is shorter than it used to be. A wait that runs out says
+what it waited for and the app's state (screens, dialog, focus, windows,
+workers, divide's child processes). With `DIVIDE_TEST_EVIDENCE` set, the screen
+is saved there as SVG and text.
+
+**Time limit.** Every test under `tests/` has 120 seconds
+(`TEST_TIMEOUT` in `tests/conftest.py`, pytest-timeout): four times the
+slowest test seen on CI (about 30 s, Composer on Windows). A test that hangs
+fails with its tracebacks instead of holding the run. A test that needs longer
+says so with its own `@pytest.mark.timeout`.
 
 **Continuous integration.** `.github/workflows/tests.yml` runs on every push
 to `main` and every pull request (#44). A pull request whose whole diff is
@@ -116,8 +138,12 @@ ordinary files under `docs/` gets the documentation checks (links, anchors,
 UTF-8, code fences; offline) and not the test matrix. Every other change, and
 every push to `main`, runs the whole suite: Ubuntu with Python 3.11 and 3.12,
 macOS and Windows with 3.12, with PHP 8.3, Composer, Xdebug and Div installed
-in the shop example. Each test is named (`-v`), and a test running past
-5 minutes has every thread's traceback dumped (`faulthandler_timeout=300`).
+in the shop example. Each test is named (`-v`). A test running past 60 s has
+every thread's traceback dumped (`faulthandler_timeout=60`), and one that reaches
+120 s fails with them (pytest-timeout): on Linux the run goes on, on Windows it
+stops there (#30). The run lists the 25 slowest tests (`--durations=25`), the
+evidence for that bound. When the job fails, the screens of the waits that ran
+out are kept as the `test-evidence-*` artifact (#47).
 Two more jobs, on Linux only and under the same rule, run the
 [acceptance tests](acceptance-testing.md): `acceptance` (the user journeys,
 `acceptance/journeys`) and `terminal` (divide in a real terminal,

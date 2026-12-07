@@ -7,6 +7,7 @@ import pytest
 from divide import lsp
 from divide.app import Divide
 from divide.ui.lsp import clean_hover
+from waiting import until
 
 FAKE = Path(__file__).with_name("fake_lsp_server.py")
 
@@ -22,14 +23,6 @@ echo $shop->
 async def settle(pilot, n=8):
     for _ in range(n):
         await pilot.pause()
-
-
-async def until(pilot, pred, tries=200):
-    for _ in range(tries):
-        if pred():
-            return True
-        await pilot.pause(0.05)
-    return False
 
 
 def test_a_hover_loses_php_open_tags():

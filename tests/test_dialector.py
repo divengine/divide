@@ -14,6 +14,7 @@ from divide.run.render import ENV_ENGINE, check_dialect
 from divide.ui.dialector import DialectorWindow, SectionDialog, TransformDialog, TranslateDialog
 from divide.ui.dialogs import DialogScreen
 from divide.ui.explorer import LocalMenu
+import waiting
 
 ENGINE = os.environ.get(ENV_ENGINE)
 needs_div = pytest.mark.skipif(
@@ -27,11 +28,6 @@ ERB = {
     "DIV_TAG_MULTI_MODIFIERS_PREFIX": "<%$",
     "DIV_TAG_MULTI_MODIFIERS_SUFFIX": "|%>",
 }
-
-
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
 
 
 # ------------------------------------------------------------------ core
@@ -121,11 +117,7 @@ async def settle(pilot, n=8):
 
 
 async def until(pilot, check, tries=80):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("timed out")
+    await waiting.until(pilot, check, tries)
 
 
 @needs_div
