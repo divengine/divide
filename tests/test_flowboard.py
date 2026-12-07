@@ -5,7 +5,6 @@ examples/runner; those that check or run the Flow need php and the Runner instal
 Composer there (``composer install --working-dir examples/runner``) and skip without them.
 """
 
-import os
 import shutil
 from pathlib import Path
 
@@ -15,6 +14,7 @@ from rich.cells import cell_len
 from divide.glyphs import CP437
 from divide.run import flowmodel as fm
 from divide.ui.flowlayout import MARKS, Board, Overlay, glyph, step_lines
+from waiting import app_state, wait
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "runner"
 BOOTSTRAP = EXAMPLE / "vendor" / "divengine" / "runner" / "bin" / "run.php"
@@ -199,36 +199,6 @@ def project(tmp_path) -> Path:
     if BOOTSTRAP.is_file():
         (root / "vendor").symlink_to(EXAMPLE / "vendor", target_is_directory=True)
     return root
-
-
-def app_state(app, tag: str = "failed") -> str:
-    """What explains a wait that failed: the screens, the focus, the active window, the workers (#47)."""
-    desktop = getattr(app, "desktop", None)
-    active = app.active_window() if hasattr(app, "active_window") else None
-    lines = [
-        f"screen stack: {[type(s).__name__ for s in app.screen_stack]}",
-        f"dialog: {type(getattr(app.screen, 'dialog', None)).__name__}",
-        f"focused: {app.focused!r}",
-        f"desktop current: {getattr(desktop, 'current', None)!r}",
-        f"active window: {type(active).__name__} {getattr(active, 'title', '')!r}",
-        f"windows (bottom to top): {[type(w).__name__ for w in app.windows()] if hasattr(app, 'windows') else []}",
-        f"workers: {[(w.name, w.group, w.state.name) for w in app.workers]}",
-    ]
-    folder = os.environ.get("DIVIDE_TEST_EVIDENCE")
-    if folder:  # the screen as it was, for a failure on a runner
-        Path(folder).mkdir(parents=True, exist_ok=True)
-        name = os.environ.get("PYTEST_CURRENT_TEST", "test").split(" ")[0].replace("/", "_").replace(":", "_")
-        (Path(folder) / f"{name}-{tag}.svg").write_text(app.export_screenshot(), encoding="utf-8")
-        (Path(folder) / f"{name}-{tag}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    return "\n".join(lines)
-
-
-async def wait(pilot, condition, what: str, tries: int = 200) -> None:
-    for _ in range(tries):
-        await pilot.pause(0.05)
-        if condition():
-            return
-    pytest.fail(f"{what}\n{app_state(pilot.app)}")
 
 
 def dialog_of(app, kind):

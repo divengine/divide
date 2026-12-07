@@ -5,6 +5,7 @@ from divide.outline import outline, rich_label, walk
 from divide.ui.outline import NO_OUTLINE, OutlineWindow
 
 import pytest
+import waiting
 
 SOURCE = """<?php
 namespace App\\Shop;
@@ -42,11 +43,6 @@ TEMPLATE = """@_DIALECT = default
 {{side <aside/> side}}
 (( side ))
 """
-
-
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
 
 
 def tree(nodes) -> list[str]:
@@ -118,11 +114,7 @@ async def settle(pilot, times: int = 6) -> None:
 
 async def until(pilot, ready, seconds: float = 10.0) -> None:
     """Until ``ready()``: what the app does after a while (a slow machine takes longer)."""
-    for _ in range(int(seconds / 0.05)):
-        if ready():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("timed out")
+    await waiting.until(pilot, ready, seconds=seconds * waiting.SLACK)
 
 
 async def test_outline_window_folds_follows_and_jumps(tmp_path):

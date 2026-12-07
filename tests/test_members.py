@@ -8,6 +8,7 @@ import pytest
 
 from divide.app import Divide
 from divide.ui.windows import FileEntry, MemberEntry
+import waiting
 
 CART = """<?php
 class Cart
@@ -19,22 +20,13 @@ function total(): float { return 0; }
 """
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 async def settle(pilot, n=10):
     for _ in range(n):
         await pilot.pause()
 
 
 async def until(pilot, check, tries=100, state=None):
-    for _ in range(tries):
-        if check():
-            return
-        await pilot.pause(0.05)
-    raise AssertionError("timed out" + (f"\n{state()}" if state is not None else ""))
+    await waiting.until(pilot, check, tries, state=state)
 
 
 def trace_tree(monkeypatch) -> deque:

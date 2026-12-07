@@ -6,11 +6,6 @@ import pytest
 from divide.app import Divide
 
 
-@pytest.fixture(autouse=True)
-def isolated_config(tmp_path_factory, monkeypatch):
-    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))  # not in the project: divide writes there
-
-
 async def settle(pilot, n=10):
     for _ in range(n):
         await pilot.pause()
