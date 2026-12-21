@@ -159,7 +159,7 @@ their sources, and the index rebuilt, with:
 | Platform | Support | CI | Release |
 |---|---|---|---|
 | Linux (x86_64, arm64) | supported | required: Python 3.11 and 3.12, the acceptance journeys and the real terminal (`tests.yml`, through `ci-ok`) | binaries, archives, AppImage, `.deb`, `.rpm`, `.apk`, Arch |
-| Windows (x86_64) | supported | required: Python 3.12 (`tests.yml`, through `ci-ok`) | `.zip`, `.msi`, the Scoop manifest |
+| Windows (x86_64) | supported | required: Python 3.11 and 3.12 (`tests.yml`, through `ci-ok`) | `.zip`, `.msi`, the Scoop manifest |
 | macOS (arm64, x86_64) | not supported for now | none automatic: `macos.yml` keeps the whole suite, run only by hand, required by nothing | none from 0.11.0 on |
 
 This is a temporary policy, shared with TurboFrame and turbodoo: Linux and Windows are the only supported platforms, and nothing about macOS holds back a pull request or a release once Linux and Windows pass. No macOS job runs automatically (tests, acceptance, packaging or publishing). It was adopted for 0.11.0 because recurring macOS CI failures (#33, #40, #47) held back development and releases. Releases up to 0.10.0 keep their macOS assets. The Homebrew formula needs the macOS archives, so it is not written and the tap (`divengine/homebrew-tap`) is not updated: it stays at 0.10.0. Homebrew on Linux is to be reviewed separately.
@@ -179,8 +179,9 @@ Reactivating it means: macOS back in the `tests` matrix (and `macos.yml` removed
 The version is the one line of `VERSION`: `pyproject.toml`, `divide.__version__`,
 `divide --version` and the binaries read it. A release is a change of
 `VERSION` with its note, `releases/<version>.md`, merged into `main`. When
-the tests pass there (`.github/workflows/tests.yml`: Linux with Python 3.11
-and 3.12, Windows, the acceptance journeys and the real terminal; not macOS,
+the tests pass there (`.github/workflows/tests.yml`: Linux and Windows with
+Python 3.11 and 3.12, the wheel, the acceptance journeys, the real terminal,
+the browser and the binary; not macOS,
 which is experimental), `.github/workflows/release.yml` sees a version
 with no tag yet and its note, and:
 
@@ -189,10 +190,17 @@ with no tag yet and its note, and:
 2. packs it: archives, the binary alone, `.deb`, `.rpm`, `.apk` and Arch
    packages (`packaging/nfpm.yaml`), the AppImage (`packaging/appimage/`), the
    `.msi` (`packaging/divide.wxs`);
-3. writes `SHA256SUMS` and the Scoop manifest (`packaging/manifests.py`);
-4. tags the commit `v<version>` and publishes the release with the note and
+3. builds the wheel and the sdist, installs the wheel in a clean environment
+   and checks it (`.github/scripts/check_wheel.py`);
+4. writes `SHA256SUMS` and the Scoop manifest (`packaging/manifests.py`);
+5. tags the commit `v<version>` and publishes the release with the note and
    the files; a version with a letter (`0.3.0rc1`) is a pre-release;
-5. no Homebrew formula while macOS is experimental (see *Supported platforms*).
+6. no Homebrew formula while macOS is experimental (see *Supported platforms*).
+
+Started by hand (Actions > Release > Run workflow), or by a pull request that
+changes `packaging/` or `release.yml`, the workflow builds all of that and
+publishes nothing: the files stay in the run's artifacts. A pull request's
+build has its own concurrency group, so it never holds back a release.
 
 winget (`packaging/winget_submit.py`, with the `WINGET_TOKEN` secret) and the
 Microsoft Store (`packaging/msix/`, with the `MSSTORE_*` variables and

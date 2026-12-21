@@ -89,7 +89,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_generator_example.py` | `examples/generator`, a generator developed in divide, run through the real Runner and Div |
 | `test_packaging.py` | the release's manifests |
 | `test_waiting.py` | the shared waits of the UI tests (`tests/waiting.py`): their bounds, what a wait that runs out says, the evidence it keeps |
-| `test_ci_policy.py` | the CI policy (`.github/scripts/ci_policy.py`): a pull request's whole diff classified (documentation only, or code at any doubt, renames by both paths, git's file modes), the `ci-ok` gate, the documentation checks, and the workflow's own invariants (#44) |
+| `test_ci_policy.py` | the CI policy (`.github/scripts/ci_policy.py`): a pull request's whole diff classified (documentation only, or code at any doubt, renames by both paths, git's file modes), the `ci-ok` gate, the documentation checks, the workflows' own invariants (the matrix, the wheel job, the release's builds for pull requests; #44), and what `.github/scripts/check_wheel.py` requires of an installed wheel |
 
 ## 4. Environment and execution
 
@@ -136,9 +136,10 @@ says so with its own `@pytest.mark.timeout`.
 to `main` and every pull request (#44). A pull request whose whole diff is
 ordinary files under `docs/` gets the documentation checks (links, anchors,
 UTF-8, code fences; offline) and not the test matrix. Every other change, and
-every push to `main`, runs the whole suite: Ubuntu with Python 3.11 and 3.12,
-macOS and Windows with 3.12, with PHP 8.3, Composer, Xdebug and Div installed
-in the shop example. Each test is named (`-v`). A test running past 60 s has
+every push to `main`, runs the whole suite on Ubuntu and Windows, each with
+Python 3.11 and 3.12 (macOS only by hand, `macos.yml`), with PHP 8.3, Composer,
+Xdebug and Div installed in the shop example, after `divide --version` and
+`divide --help`. Each test is named (`-v`). A test running past 60 s has
 every thread's traceback dumped (`faulthandler_timeout=60`), and one that reaches
 120 s fails with them (pytest-timeout): on Linux the run goes on, on Windows it
 stops there (#30). The run lists the 25 slowest tests (`--durations=25`), the
@@ -151,6 +152,11 @@ Two more jobs, on Linux only and under the same rule, run the
 (`acceptance/web`, Playwright and Chromium): `web` starts it with the installed
 `divide` command (`divide.exe` on Windows), and `binary` with the packaged
 executable. None of these folders is in `testpaths`, so no test runs twice.
+`package` builds the sdist and the wheel, installs the wheel in a clean
+environment and runs it from outside the checkout; `.github/scripts/check_wheel.py`
+checks that every package-data file of `pyproject.toml` (the PHP helpers, the
+help books and their search indexes, the compiled catalogues) is installed and
+that the metadata is right (license expression, README, Python versions, links).
 `ci-ok` always runs and passes only on the explicit success of every job that
 applies, on a head that contains its base. It is the check `main` requires. A
 release is built only from a commit whose tests passed.

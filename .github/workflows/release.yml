@@ -1,17 +1,23 @@
 name: Release
 
 # When the tests pass on main and VERSION holds a version with no tag yet and with its note in
-# releases/<version>.md, this builds divide for every platform, tags the commit and publishes the release.
-# Started by hand (Actions > Release > Run workflow) it only builds: the files stay in the run's artifacts.
+# releases/<version>.md, this builds divide for every platform (and its wheel and sdist), tags the commit and
+# publishes the release. Started by hand (Actions > Release > Run workflow), or by a pull request that changes
+# the packaging, it only builds: the files stay in the run's artifacts.
 on:
   workflow_run:
     workflows: [tests]
     types: [completed]
     branches: [main]
   workflow_dispatch:
+  pull_request:  # a change to the packaging builds everything, and publishes nothing
+    paths:
+      - "packaging/**"
+      - ".github/workflows/release.yml"
 
 concurrency:
-  group: release
+  # a pull request's build has its own group: it never waits for, nor holds back, a release
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: false
 
 permissions:
@@ -19,7 +25,7 @@ permissions:
 
 jobs:
   plan:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.plan.outputs.version }}
@@ -38,8 +44,8 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           publish=false
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "Built by hand: divide $version is built, not published." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "Built by hand or for a pull request: divide $version is built, not published." >> "$GITHUB_STEP_SUMMARY"
           elif git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
             echo "v$version is already released: nothing to publish." >> "$GITHUB_STEP_SUMMARY"
           elif [ ! -f "releases/$version.md" ]; then
@@ -50,7 +56,7 @@ jobs:
             echo "divide $version is new and has its note: it is released." >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "publish=$publish" >> "$GITHUB_OUTPUT"
-          if [ "$publish" = true ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ "$publish" = true ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           else
             echo "build=false" >> "$GITHUB_OUTPUT"
@@ -179,8 +185,37 @@ jobs:
           path: out/*
           if-no-files-found: error
 
+  python:
+    name: The wheel and the sdist
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Built, then installed in a clean environment and checked (.github/scripts/check_wheel.py)
+        run: |
+          python -m pip install build
+          python -m build --outdir out
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install out/*.whl
+          (cd /tmp && /tmp/clean/bin/divide --version && /tmp/clean/bin/python "$GITHUB_WORKSPACE/.github/scripts/check_wheel.py")
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python
+          path: out/*
+          if-no-files-found: error
+
   release:
-    needs: [plan, build]
+    needs: [plan, build, python]
     if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:

@@ -120,7 +120,7 @@ def test_a_code_change_needs_every_job():
 
 
 def test_the_tested_jobs_are_the_matrix_and_the_acceptance_jobs():
-    assert policy.TESTED_JOBS == ("tests", "acceptance", "terminal", "web", "binary")
+    assert policy.TESTED_JOBS == ("tests", "package", "acceptance", "terminal", "web", "binary")
 
 
 @pytest.mark.parametrize("job", ["tests", "acceptance", "terminal"])
@@ -244,12 +244,12 @@ def test_the_workflow_triggers_on_every_pull_request():
 def test_ci_ok_always_runs_and_needs_every_job():
     gate = job("ci-ok")
     assert re.search(r"^    if: always\(\)\s*$", gate, re.M)
-    assert re.search(r"^    needs: \[changes, docs, tests, acceptance, terminal, web, binary, release-note\]\s*$", gate, re.M)
+    assert re.search(r"^    needs: \[changes, docs, tests, package, acceptance, terminal, web, binary, release-note\]\s*$", gate, re.M)
     assert "ci_policy.py gate" in gate and "toJSON(needs)" in gate
     assert "continue-on-error" not in WORKFLOW
 
 
-@pytest.mark.parametrize("name", ["tests", "acceptance", "terminal", "web", "binary"])
+@pytest.mark.parametrize("name", ["tests", "package", "acceptance", "terminal", "web", "binary"])
 def test_only_documentation_skips_a_tested_job(name):
     tested = job(name)
     assert re.search(r"^    needs: changes\s*$", tested, re.M)
@@ -298,12 +298,43 @@ MACOS = (ROOT / ".github" / "workflows" / "macos.yml").read_text(encoding="utf-8
 RELEASE = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
 
 
-def test_the_required_matrix_is_linux_3_11_and_3_12_and_windows():
+def test_the_required_matrix_is_linux_and_windows_each_with_3_11_and_3_12():
     tests = job("tests")
-    assert re.search(r"^        os: \[ubuntu-latest, windows-latest\]", tests, re.M)
-    assert re.search(r'^        python: \["3\.12"\]\s*$', tests, re.M)
-    assert re.search(r'^          - os: ubuntu-latest[^\n]*\n            python: "3\.11"', tests, re.M)
+    assert re.search(r"^        os: \[ubuntu-latest, windows-latest\]\s*$", tests, re.M)
+    assert re.search(r'^        python: \["3\.11", "3\.12"\]\s*$', tests, re.M)
+    assert "include:" not in tests and "exclude:" not in tests  # every pair, none added or left out
     assert "macos-latest" not in tests
+    pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'requires-python = ">=3.11"' in pyproject  # the oldest tested is the oldest supported
+    for version in ("3.11", "3.12"):
+        assert f'"Programming Language :: Python :: {version}"' in pyproject
+
+
+def test_the_command_line_runs_in_every_cell_of_the_matrix():
+    assert re.search(r"^          divide --version\n          divide --help\s*$", job("tests"), re.M)
+
+
+def test_the_wheel_is_built_installed_alone_and_checked():
+    """The package job: sdist and wheel built, the wheel installed in a clean environment and run from outside
+    the checkout, then .github/scripts/check_wheel.py (package data and metadata)."""
+    body = job("package")
+    assert "python -m build" in body and "python -m venv /tmp/clean" in body and "pip install dist/*.whl" in body
+    assert re.search(r"^          cd /tmp\s*$", body, re.M)
+    assert "/tmp/clean/bin/divide --version" in body and "/tmp/clean/bin/python" in body and "check_wheel.py" in body
+
+
+def test_the_release_builds_the_wheel_and_a_packaging_change_builds_without_publishing():
+    on = RELEASE.split("\non:\n")[1].split("\nconcurrency:")[0]
+    paths = on.split("pull_request:")[1]
+    assert '"packaging/**"' in paths and '".github/workflows/release.yml"' in paths
+    assert "github.event_name == 'pull_request' && github.ref" in RELEASE.split("concurrency:")[1].split("permissions:")[0]
+    plan = RELEASE.split("\n  plan:\n")[1].split("\n  build:\n")[0]
+    # a pull request builds; only the branch that finds a new version with its note sets publish=true
+    assert plan.count("publish=true") == 1
+    assert '[ "$GITHUB_EVENT_NAME" = pull_request ]; then\n            echo "Built by hand or for a pull request' in plan
+    assert re.search(r"^    needs: \[plan, build, python\]\n    if: needs\.plan\.outputs\.publish == 'true'", RELEASE, re.M)
+    python = RELEASE.split("\n  python:\n")[1].split("\n  release:\n")[0]
+    assert "python -m build --outdir out" in python and "check_wheel.py" in python and "name: python" in python
 
 
 def test_macos_runs_only_by_hand():
@@ -433,3 +464,48 @@ def test_a_named_pipe_in_docs_is_reported_not_read(tmp_path):
     (root / "docs").mkdir(parents=True)
     os.mkfifo(root / "docs" / "pipe.md")  # reading it would block
     assert policy.check_docs(root) == ["docs/pipe.md: not an ordinary file"]
+
+
+# ----------------------------------------- the wheel's contents (.github/scripts/check_wheel.py)
+wspec = importlib.util.spec_from_file_location("check_wheel", ROOT / ".github" / "scripts" / "check_wheel.py")
+check_wheel = importlib.util.module_from_spec(wspec)
+wspec.loader.exec_module(check_wheel)
+
+
+def test_the_wheel_must_hold_the_php_helpers_the_help_and_the_catalogues():
+    files = check_wheel.expected(ROOT)
+    assert any(f.startswith("run/") and f.endswith(".php") for f in files)
+    assert {"manual/books.json", "manual/search.sqlite", "locale/es/LC_MESSAGES/divide.mo"} <= files
+    assert any(f.startswith("manual/books/divide/") for f in files) and any(f.startswith("manual/books/divide.es/") for f in files)
+
+
+def wheel_meta(**over):
+    from email.message import Message
+    m = Message()
+    values = {"License-Expression": "GPL-3.0-or-later", "Requires-Python": ">=3.11",
+              "Description-Content-Type": "text/markdown", "Description": "# divide\n\nAn IDE",
+              "Project-URL": "Repository, https://github.com/divengine/divide", **over}
+    for key, value in values.items():
+        if value is not None:
+            m[key] = value
+    return m
+
+
+def installed_copy(tmp_path, leave_out=()):
+    target = tmp_path / "site-packages" / "divide"
+    for name in check_wheel.expected(ROOT) - set(leave_out):
+        (target / name).parent.mkdir(parents=True, exist_ok=True)
+        (target / name).write_bytes(b"")
+    return target
+
+
+def test_a_complete_wheel_passes(tmp_path):
+    assert check_wheel.problems(ROOT, installed_copy(tmp_path), wheel_meta()) == []
+
+
+def test_a_missing_file_a_wrong_license_and_the_checkout_are_reported(tmp_path):
+    found = check_wheel.problems(ROOT, installed_copy(tmp_path, ["manual/books.json"]),
+                                 wheel_meta(**{"License-Expression": "MIT", "Project-URL": None}))
+    assert "missing from the wheel: manual/books.json" in found
+    assert any("License-Expression" in f for f in found) and "metadata: no Repository link" in found
+    assert any("from the checkout" in f for f in check_wheel.problems(ROOT, ROOT / "src" / "divide", wheel_meta()))

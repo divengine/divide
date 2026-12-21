@@ -20,7 +20,8 @@ permissions:
 
 # The policy (.github/scripts/ci_policy.py, #44): a pull request that changes only docs/**
 # gets the documentation checks and not the test matrix; anything else gets the full
-# matrix, and the acceptance journeys and real-terminal tests (acceptance/, Linux only).
+# matrix, the wheel built and installed on its own, and the acceptance journeys and real-terminal
+# tests (acceptance/, Linux only).
 # ci-ok, which always runs, is the one check to require: it passes only on the explicit
 # results every job that applies gave. The matrix is the supported platforms, Linux and
 # Windows; macOS is not supported for now: its workflow (macos.yml) runs only by hand,
@@ -63,11 +64,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]  # supported; macOS: macos.yml, not required
-        python: ["3.12"]
-        include:
-          - os: ubuntu-latest  # the oldest Python divide supports
-            python: "3.11"
+        # The supported platforms, each with the oldest Python divide supports and the newest it is
+        # tested on; macOS: macos.yml, not required
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
     steps:
       - uses: actions/checkout@v4
 
@@ -93,6 +93,12 @@ jobs:
 
       - name: divide and the tests' tools (the official MCP SDK's client among them)
         run: python -m pip install -e ".[dev]"
+
+      - name: The command line
+        shell: bash
+        run: |
+          divide --version
+          divide --help
 
       - uses: actions/setup-node@v4  # the TypeScript MCP SDK's client, against divide's HTTP server
         with:
@@ -122,6 +128,35 @@ jobs:
           name: test-evidence-${{ matrix.os }}-py${{ matrix.python }}
           path: ${{ runner.temp }}/test-evidence
           if-no-files-found: ignore
+
+  package:
+    # What pip installs from a wheel, on its own: the package data (the PHP helpers, the help books and their
+    # search indexes, the compiled catalogues) and the metadata, with nothing from the checkout beside it.
+    name: Build and install the wheel
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install build
+          python -m build
+
+      - name: Install the wheel in a clean environment and run it
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          cd /tmp
+          /tmp/clean/bin/divide --version
+          /tmp/clean/bin/divide --help > /dev/null
+          /tmp/clean/bin/python "$GITHUB_WORKSPACE/.github/scripts/check_wheel.py"
 
   acceptance:
     name: Acceptance journeys (Linux)
@@ -345,7 +380,7 @@ jobs:
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [changes, docs, tests, acceptance, terminal, web, binary, release-note]
+    needs: [changes, docs, tests, package, acceptance, terminal, web, binary, release-note]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
