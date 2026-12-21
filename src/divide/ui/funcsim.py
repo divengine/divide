@@ -963,15 +963,20 @@ class FunctionSimulationMixin:
 
     async def _run_function_sim(self, request: fs.SimRequest, *, trace: bool, tripwire: bool) -> fs.Simulation | None:
         from divide.run.script import size_text
+        # While it runs, no row may pass for the Function's output (#51): untraced, the box counts what the PHP
+        # process has written so far (the Function's output, its errors and the harness's own lines), under
+        # that name; traced, nothing comes until the end, so the Output row says when it comes instead of a 0.
+        # When the run ends, Output is the Function's own output (verdict below, #39).
+        live = _('Process output')
         box = ProgressDialog(_('Mock Simulation'), [
             (_('Function'), request.qualified),
             (_('Line trace'), _('yes (Xdebug)') if trace else _('no')),
             (_('Time limit'), f"{fs.limit(request.scenario, 'seconds')} s"),
-            (_('Output'), size_text(b"")),
+            (_('Output'), _('when the run ends')) if trace else (live, size_text(b"")),
         ], width=60)
 
         def progress(out: bytes, err: bytes) -> None:
-            box.set(_('Output'), size_text(out + err))
+            box.set(live, size_text(out + err))
 
         def verdict(sim: fs.Simulation) -> tuple[str, bool, list[tuple[str, str]]]:
             # the Function's output, as the playback's Output section counts it: not the process's whole

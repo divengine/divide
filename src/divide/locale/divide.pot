@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: divide VERSION\n"
-"Report-Msgid-Bugs-To: https://github.com/divengine/divide/issues\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -2243,6 +2243,9 @@ msgid "Pre~v~ious"
 msgstr ""
 
 msgid "Printed"
+msgstr ""
+
+msgid "Process output"
 msgstr ""
 
 msgid "Program parameters"
@@ -4709,6 +4712,9 @@ msgid "visited"
 msgstr ""
 
 msgid "waiting for its call"
+msgstr ""
+
+msgid "when the run ends"
 msgstr ""
 
 msgid "where"
