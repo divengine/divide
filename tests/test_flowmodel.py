@@ -18,6 +18,13 @@ from divide.run import flowmodel as fm
 from divide.run.flow import find_runner
 from waiting import wait
 
+
+def checking(app) -> bool:
+    """A check of a Flow (Runner and the lookups) still running: it ends by rebuilding the Flow window's tree."""
+    from textual.worker import WorkerState
+    return any((w.group or "").startswith("flowcheck-") and w.state in (WorkerState.PENDING, WorkerState.RUNNING)
+               for w in app.workers)
+
 EXAMPLE = Path(__file__).resolve().parents[1] / "examples" / "runner"
 BOOTSTRAP = EXAMPLE / "vendor" / "divengine" / "runner" / "bin" / "run.php"
 needs_runner = pytest.mark.skipif(not (shutil.which("php") and BOOTSTRAP.is_file()),
@@ -351,9 +358,16 @@ async def test_edit_a_step_with_the_keyboard_and_save(project):
         await pilot.press("ctrl+t")  # the Flow window, in the code's place
         await wait(pilot, lambda: isinstance(app.active_window(), FlowWindow), "no Flow window")
         window = app.active_window()
-        await wait(pilot, lambda: "compiles" in str(window.verdict.render()), "Runner gave no verdict")
+        # Every check of the Flow ends by rebuilding the tree, and the rebuild puts the cursor back one refresh
+        # later: keys pressed before that are undone (#47; a Windows run once stopped on main, not main.total).
+        # So: Runner's verdict, no check still running, the tree focused, then one key at a time.
+        await wait(pilot, lambda: "compiles" in str(window.verdict.render()) and not checking(app), "Runner gave no verdict")
+        window.flow_tree.focus()
+        await wait(pilot, lambda: app.focused is window.flow_tree and window.selected() is None, "the tree not focused on the Flow")
         assert [n.data for n in window.flow_tree.root.children] == [("block", "main"), ("block", "review"), ("block", "approval")]
-        await pilot.press("down", "down")  # main, then its first Step
+        await pilot.press("down")  # main
+        await wait(pilot, lambda: getattr(window.selected(), "id", "") == "main", "not on main")
+        await pilot.press("down")  # its first Step
         await wait(pilot, lambda: window.selected() is not None and getattr(window.selected(), "id", "") == "total", "not on main.total")
         await pilot.press("left")  # up to its Block
         await wait(pilot, lambda: getattr(window.selected(), "id", "") == "main" and not hasattr(window.selected(), "block"), "left did not go up")
