@@ -43,10 +43,10 @@ from textual_vision.label import Label
 from divide import themes
 from divide.run import flowfunctions as ff
 from divide.run import flowmodel as fm
-from divide.ui.dialogs import _Dialog, confirm, information
+from divide.ui.dialogs import TVDialog, confirm, information
 from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.history import HistoryInput
-from divide.ui.windows import EditorWindow, HRule, VRule, _TVWindow
+from divide.ui.windows import EditorWindow, HRule, VRule, TVWindow
 
 CM_MENU_FUNCTION, CM_MENU_MODULE, CM_MENU_SETTINGS = Command.YES, Command.NO, Command.OK  # (a message box ends on these)
 CM_MENU_SIMULATE = Command.USER + 246  # the selected Function's Mock Simulation
@@ -77,7 +77,7 @@ class FunctionSpec:
     path: Path
 
 
-class FunctionDialog(_Dialog):
+class FunctionDialog(TVDialog):
     """A new Function: its Module (empty: the root), its name and what it is for; where it will be."""
 
     DEFAULT_CSS = """
@@ -167,7 +167,7 @@ class FunctionDialog(_Dialog):
         return True
 
 
-class ModuleDialog(_Dialog):
+class ModuleDialog(TVDialog):
     """A new Module: a folder under the function root."""
 
     DEFAULT_CSS = """
@@ -304,7 +304,7 @@ class FunctionTree(FilteredTree, Tree[Row], TVViewMixin):
         self.tv_select_self()
 
 
-class FunctionsWindow(_TVWindow):
+class FunctionsWindow(TVWindow):
     """Modules and Functions | what the selected one is (its file, the Steps that use it, its callable)."""
 
     HINT = _('Enter open · ^F9 test · Alt+F10 menu (Simulate...) · Ins Function · Shift+Ins Module · ^R reload')

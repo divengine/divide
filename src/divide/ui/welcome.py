@@ -23,7 +23,7 @@ from divide.i18n import _
 from divide.ui.dialogs import shown_path
 from turboframe.ui.filter import Filtered
 from divide.ui.git import HASH, PATH, WHEN, GitTree, Row
-from divide.ui.windows import EditorView, HRule, _TVWindow
+from divide.ui.windows import EditorView, HRule, TVWindow
 
 def _paint(window, *boxes) -> None:
     """The editor's colours (its ``palette_view``'s) on ``boxes``."""
@@ -46,7 +46,7 @@ START = (
 )
 
 
-class WelcomeWindow(_TVWindow):
+class WelcomeWindow(TVWindow):
     """Start, the recent folders and the recent files."""
 
     HINT = _('Enter open · Del forget a recent one · type to filter')

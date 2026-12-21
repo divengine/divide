@@ -48,7 +48,7 @@ from divide.run import flowmodel as fm
 from divide.run import simulate as sim
 from divide.run.flow import Runner, check_context_file, check_context_text, find_runner
 from divide.run.script import size_text
-from divide.ui.dialogs import _Dialog, confirm, information
+from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.flowboard import FlowBoard, FlowDesignWindow, card_width
 from divide.ui.flowlayout import MARKS, Board, Overlay
 from divide.ui.progress import ProgressDialog, run_with_progress
@@ -112,7 +112,7 @@ def _json(value, limit: int = 400) -> str:
 
 
 # ---------------------------------------------------------------- the dialog
-class SimulationDialog(_Dialog):
+class SimulationDialog(TVDialog):
     """The initial context and the doubles of a simulation, and what is missing; Simulate."""
 
     DEFAULT_CSS = """

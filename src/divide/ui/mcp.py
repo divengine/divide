@@ -32,7 +32,7 @@ from textual_vision.label import Label
 from divide import config
 from divide.mcpserver.http import (DEFAULT_HOST, DEFAULT_PORT, HttpServer, StartError, check_host, is_loopback,
                                    load_token, token_path, url_of)
-from divide.ui.dialogs import _Dialog, shown_path
+from divide.ui.dialogs import TVDialog, shown_path
 
 CM_MCP_START = Command.USER + 200
 CM_MCP_STOP = Command.USER + 201
@@ -67,7 +67,7 @@ def client_setup(url: str, token: str | None) -> str:
     return json.dumps({"mcpServers": {"divide": entry}}, indent=2)
 
 
-class McpServerDialog(_Dialog):
+class McpServerDialog(TVDialog):
     """State, address and settings of divide's MCP server; Start, Stop and Copy act at once."""
 
     DEFAULT_CSS = """

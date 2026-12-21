@@ -30,7 +30,7 @@ from divide.ui.dialogs import information
 from turboframe.ui.filter import Filtered
 from divide.ui.progress import ProgressDialog, run_with_progress
 from turboframe.ui.debugwindows import PickList
-from divide.ui.windows import EditorView, HRule, IndicatorFrame, _TVWindow
+from divide.ui.windows import EditorView, HRule, IndicatorFrame, TVWindow
 
 LIST_HEIGHT = 9
 
@@ -56,7 +56,7 @@ def row_text(m: Mutation) -> str:
     return f"{size}  {indent if m.kind != 'output' else ''}{mark}{m.label}"
 
 
-class TraceWindow(_TVWindow):
+class TraceWindow(TVWindow):
     """The view of the template at a row, the rule, the rows."""
 
     HINT = _('F8 step · F7 into · Shift+F8 out · Space before/after')

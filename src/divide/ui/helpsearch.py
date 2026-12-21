@@ -24,7 +24,7 @@ from textual_vision.input_line import InputLine
 
 from divide import manual, themes
 from divide.manual import fulltext
-from divide.ui.dialogs import _Dialog
+from divide.ui.dialogs import TVDialog
 from divide.ui.palette import Item, PaletteList
 from divide.ui.windows import PassiveScrollBar
 
@@ -42,7 +42,7 @@ def lit(label: str, words: list[str]) -> tuple[int, ...]:
     return tuple(sorted(offsets))
 
 
-class HelpSearchDialog(_Dialog):
+class HelpSearchDialog(TVDialog):
     """``chosen`` holds the topic (``book:Page#anchor``) once it ends with OK."""
 
     DEFAULT_CSS = """

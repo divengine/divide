@@ -42,9 +42,9 @@ from textual_vision.list_box import ListBox
 from divide import themes
 from divide.lang import divjson
 from divide.run import setup as div_setup
-from divide.ui.dialogs import _Dialog, browse_into, shown_path
+from divide.ui.dialogs import TVDialog, browse_into, shown_path
 from turboframe.ui.filter import Filtered, FilteredList
-from divide.ui.windows import EditorWindow, HRule, VRule, WheelList, _TVWindow
+from divide.ui.windows import EditorWindow, HRule, VRule, WheelList, TVWindow
 
 CM_SETUP_BROWSE = Command.USER + 120  # + the field's row
 
@@ -240,7 +240,7 @@ class SetupSectionList(WheelList, FilteredList, ListBox):
             self.select_item(self.focused)
 
 
-class DivSetupWindow(_TVWindow):
+class DivSetupWindow(TVWindow):
     """Sections | what is in effect, with what is left out and Div's verdict below."""
 
     HINT = _('Enter edit section · Del Div\'s defaults · F2 save · Alt+F10 menu: user/project, JSON, trust')
@@ -546,7 +546,7 @@ class DivSetupWindow(_TVWindow):
 
 
 # ------------------------------------------------------------------ a section's dialog
-class SetupSectionDialog(_Dialog):
+class SetupSectionDialog(TVDialog):
     """The settings of one section, as the setup file has them."""
 
     DEFAULT_CSS = """

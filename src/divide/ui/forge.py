@@ -28,7 +28,7 @@ from textual_vision.label import Label
 
 from divide import themes
 from divide.run import forge, git
-from divide.ui.dialogs import _Dialog, confirm, information
+from divide.ui.dialogs import TVDialog, confirm, information
 from turboframe.ui.filter import Filtered
 from divide.ui.git import HASH, PATH, WHEN, WHO, MessageView, Row, _GitWindow, where
 from divide.ui.windows import HRule
@@ -170,7 +170,7 @@ class ForgeWindow(_GitWindow):
         self.app.forge_action(self, "menu")  # type: ignore[attr-defined]
 
 
-class NewItemDialog(_Dialog):
+class NewItemDialog(TVDialog):
     """A new pull request (title, description, into which branch, draft) or a new issue (title, description)."""
 
     BINDINGS = [Binding("ctrl+enter,ctrl+j", "commit", show=False)]

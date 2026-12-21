@@ -34,7 +34,7 @@ from divide import config, themes
 from divide.run import flowmodel as fm
 from divide.run import functest as ft
 from divide.run.script import ScriptMessage, size_text
-from divide.ui.dialogs import _Dialog, confirm, information
+from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.history import HistoryInput
 from divide.ui.progress import ProgressDialog, run_with_progress
 
@@ -45,7 +45,7 @@ WARNING = _('Runs the real PHP code of the project: it may write files, use a da
             'Not a sandbox: only for code you trust.')
 
 
-class FunctionTestDialog(_Dialog):
+class FunctionTestDialog(TVDialog):
     """The input of a Function test; Run or Debug."""
 
     DEFAULT_CSS = """

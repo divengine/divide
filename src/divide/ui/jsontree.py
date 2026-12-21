@@ -29,9 +29,9 @@ from textual_vision.label import Label
 from divide import themes
 from divide.lang import divjson
 from divide.lang.divjson import Ref
-from divide.ui.dialogs import _Dialog
+from divide.ui.dialogs import TVDialog
 from turboframe.ui.filter import Filtered, FilteredTree
-from divide.ui.windows import EditorWindow, _TVWindow
+from divide.ui.windows import EditorWindow, TVWindow
 
 Path_ = tuple
 MAX_PREVIEW = 48
@@ -89,7 +89,7 @@ def node_label(key: Any, value: Any) -> Text:
     return label
 
 
-class EditItemDialog(_Dialog):
+class EditItemDialog(TVDialog):
     """Key (object members), type and value of one item."""
 
     DEFAULT_CSS = """
@@ -207,7 +207,7 @@ class JsonTree(FilteredTree, Tree[Path_], TVViewMixin):
         self.tv_select_self()
 
 
-class JsonTreeWindow(_TVWindow):
+class JsonTreeWindow(TVWindow):
     """Tree view of a JSON editor window's buffer."""
 
     HINT = _('Enter edit · Ins add · Del del · ^↑↓ move · ^T code')

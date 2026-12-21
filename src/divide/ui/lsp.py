@@ -34,7 +34,7 @@ from turboframe.ui.lsp import LspMixin as _LspMixin
 from divide import config, lsp
 from divide.lang import php as php_lang
 from divide.lsp.client import DivideSession
-from divide.ui.dialogs import _Dialog, browse_into
+from divide.ui.dialogs import TVDialog, browse_into
 
 CM_LSP_BROWSE = Command.USER + 101
 
@@ -119,7 +119,7 @@ class LspMixin(_LspMixin):
         self.update_status()  # type: ignore[attr-defined]
 
 
-class ServersDialog(_Dialog):
+class ServersDialog(TVDialog):
     """Options > Language servers: which server runs for a language."""
 
     DEFAULT_CSS = """

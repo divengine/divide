@@ -21,8 +21,8 @@ from divide import outline as outline_mod
 from divide.lang import language_of
 from divide.editor.theme import OUTPUT
 from turboframe.ui.windows import (HBAR_AFTER_INDICATOR, FrameScrollBar, HRule, IndicatorFrame, LocationsWindow,
-                                   MessageItem, MessageList, PassiveScrollBar, Rule, RuleFrame, VRule, WheelList,
-                                   _TVWindow, _overlay, _put)
+                                   MessageItem, MessageList, PassiveScrollBar, Rule, RuleFrame, TVWindow, VRule,
+                                   WheelList)
 
 UNTITLED = "NONAME{:02d}.TPL"
 
@@ -91,7 +91,7 @@ OUTPUT_CSS = """
 """
 
 
-class OutputWindow(_TVWindow):
+class OutputWindow(TVWindow):
     """Rendered output of a template, or what a script printed (read only;
     leftover Div tags stay highlighted). White on black."""
 

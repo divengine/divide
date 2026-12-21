@@ -13,9 +13,10 @@ from __future__ import annotations
 from pathlib import Path
 
 from turboframe.ui.diffview import DiffView, highlight_spans
-from turboframe.ui.git import *  # noqa: F403  (the Git menu's windows, commands and helpers)
-from turboframe.ui.git import (AREA, HASH, PATH, WHEN, WHO, BlameWindow, DiffWindow, GitLogWindow, GitTree,  # noqa: F401
-                               GitWindow, MessageView, Row, where)
+from turboframe.ui.git import (CM_GIT_BLAME, CM_GIT_BRANCHES, CM_GIT_CHANGES, CM_GIT_COMMIT,  # noqa: F401
+                               CM_GIT_HISTORY, CM_GIT_PULL, CM_GIT_PUSH, GIT_COMMANDS, HASH, PATH, WHEN, WHO,
+                               BlameWindow, CommitDialog, DiffWindow, GitBranchesWindow, GitChangesWindow,
+                               GitHistoryWindow, GitLogWindow, GitTree, GitWindow, MessageView, Row, where)
 from turboframe.ui.git import GitMixin as _GitMixin
 from turboframe.ui.windows import IndicatorFrame, TVWindow  # noqa: F401  (IndicatorFrame: the tests look at it)
 
@@ -23,6 +24,13 @@ from divide import config
 from divide.ui.windows import EditorView
 
 _GitWindow = GitWindow  # the name divide's windows know it by
+
+# What divide's other modules and tests take from here, named one by one (no import *): TurboFrame's names,
+# divide's GitMixin and the alias above (tests/test_tf_coupling.py).
+__all__ = ["CM_GIT_BLAME", "CM_GIT_BRANCHES", "CM_GIT_CHANGES", "CM_GIT_COMMIT", "CM_GIT_HISTORY", "CM_GIT_PULL",
+           "CM_GIT_PUSH", "GIT_COMMANDS", "HASH", "PATH", "WHEN", "WHO", "BlameWindow", "CommitDialog", "DiffWindow",
+           "GitBranchesWindow", "GitChangesWindow", "GitHistoryWindow", "GitLogWindow", "GitMixin", "GitTree",
+           "IndicatorFrame", "MessageView", "Row", "_GitWindow", "where"]
 
 
 def _syntax(path: str, text: str) -> list:

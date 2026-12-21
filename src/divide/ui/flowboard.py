@@ -48,7 +48,7 @@ from textual_vision.label import Label
 from divide import themes
 from divide.run import flowedit as fe
 from divide.run import flowmodel as fm
-from divide.ui.dialogs import _Dialog, confirm, information
+from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.flowlayout import Board, Connection, Overlay
 from divide.ui.flowmodel import FlowView, Key, StepDialog
 from divide.ui.history import HistoryInput
@@ -340,7 +340,7 @@ class FlowBoard(ScrollView, TVViewMixin, can_focus=True):
 
 
 # ---------------------------------------------------------------- the Block dialog
-class BlockDialog(_Dialog):
+class BlockDialog(TVDialog):
     """A Block's id and description; for a new one, its first Step too."""
 
     DEFAULT_CSS = """

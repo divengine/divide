@@ -45,10 +45,10 @@ from divide.run import flowedit as fe
 from divide.run import flowmodel as fm
 from divide.run.flowfunctions import inspect_source
 from divide.run.flow import find_runner, is_flow
-from divide.ui.dialogs import MessageBox, _Dialog, confirm, information
+from divide.ui.dialogs import MessageBox, TVDialog, confirm, information
 from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.history import HistoryInput
-from divide.ui.windows import EditorWindow, HRule, VRule, _TVWindow
+from divide.ui.windows import EditorWindow, HRule, VRule, TVWindow
 
 Key = tuple  # ("flow",) | ("block", id) | ("step", block, id)
 CM_EDIT_CONTEXT = Command.USER + 210  # the Step dialog's Edit context... button
@@ -87,7 +87,7 @@ def _summary(step: fm.Step) -> str:
 
 
 # ---------------------------------------------------------------- the Step dialog
-class StepDialog(_Dialog):
+class StepDialog(TVDialog):
     """A Step's attributes: what the project declares is offered (Down) in each line."""
 
     DEFAULT_CSS = """
@@ -345,7 +345,7 @@ class FlowTree(FilteredTree, Tree[Key], TVViewMixin):
         self.tv_select_self()
 
 
-class FlowView(_TVWindow):
+class FlowView(TVWindow):
     """What the Flow's views share (the Flow window's tree, the Flow Designer's board): the source
     buffer they show, the inspector of the selected item, Runner's verdict, and the Step edits."""
 

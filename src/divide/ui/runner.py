@@ -31,7 +31,7 @@ from divide.run.script import ScriptMessage, ScriptResult, command, run_script, 
 from divide.ui.dialogs import InputDialog, information
 from turboframe.ui.debugwindows import CallStackWindow, ListWindow, debug_css
 from divide.ui.progress import ProgressDialog, run_with_progress
-from divide.ui.windows import MessageItem, _TVWindow
+from divide.ui.windows import MessageItem, TVWindow
 
 NO_XDEBUG = (
     _('The debugger needs Xdebug, the PHP extension.\n\nInstall it (Debian/Ubuntu: sudo apt install php-xdebug; elsewhere: pecl install xdebug) or give the path of xdebug.so in Options > Xdebug.')
@@ -497,7 +497,7 @@ class RunMixin:
     def stack_window(self) -> CallStackWindow | None:
         return next((w for w in self.windows() if isinstance(w, CallStackWindow)), None)
 
-    def _bottom_window(self, window: _TVWindow, *, side: str) -> None:
+    def _bottom_window(self, window: TVWindow, *, side: str) -> None:
         """Watches bottom left, Call stack bottom right, the server's log across
         (``side``: left, right, full); the editors end where they start."""
         desktop = self.desktop

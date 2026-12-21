@@ -29,7 +29,7 @@ from divide import themes
 from divide.outline import Node
 from turboframe.ui.filter import Filtered, FilteredTree
 from turboframe.ui.debugwindows import ListWindow
-from divide.ui.windows import EditorWindow, LocationsWindow, ProjectWindow, _TVWindow
+from divide.ui.windows import EditorWindow, LocationsWindow, ProjectWindow, TVWindow
 
 WIDTH = 36
 REDO_AFTER = 0.4  # seconds without typing before the outline is redone
@@ -130,7 +130,7 @@ class OutlineTree(FilteredTree, Tree[Node], TVViewMixin):
                 self.action_select_cursor()
 
 
-class OutlineWindow(_TVWindow):
+class OutlineWindow(TVWindow):
     """The parts of ``source``; Enter goes to the one under the bar."""
 
     def __init__(self, number: int = 0) -> None:

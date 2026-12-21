@@ -22,7 +22,7 @@ from textual_vision.button import Button
 from textual_vision.constants import Command
 
 from divide.lang import divjson
-from divide.ui.dialogs import _Dialog, confirm
+from divide.ui.dialogs import TVDialog, confirm
 from divide.ui.jsontree import EditItemDialog, JsonTree, node_label
 from divide.ui.windows import EditorView
 
@@ -54,7 +54,7 @@ class ContextTree(JsonTree):
         pass
 
 
-class ContextDialog(_Dialog):
+class ContextDialog(TVDialog):
     """The context as a tree (Enter edits, Ins adds, Del deletes, Ctrl+Up/Down moves) or as JSON text."""
 
     DEFAULT_CSS = """

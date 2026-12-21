@@ -27,7 +27,7 @@ from textual_vision.label import Label
 from divide import config
 from divide.run.dbgp import DebugError, xdebug_ini
 from divide.run.server import DEFAULT_ADDRESS, ServerError, WebServer, check_address
-from divide.ui.dialogs import MessageBox, _Dialog, browse_into, information, shown_path
+from divide.ui.dialogs import MessageBox, TVDialog, browse_into, information, shown_path
 from divide.ui.runner import message_items
 from divide.ui.windows import OUTPUT_CSS, MessageItem
 from turboframe.ui.editor import LogWindow
@@ -37,7 +37,7 @@ CM_BROWSE_ROUTER = Command.USER + 103
 LOG_LINES = 500  # shown in the window
 
 
-class WebServerDialog(_Dialog):
+class WebServerDialog(TVDialog):
     """Address, document root and router of ``php -S``."""
 
     DEFAULT_CSS = """

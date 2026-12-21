@@ -1,6 +1,6 @@
 """Turbo Vision dialogs: message boxes and the file open / save-as dialog.
 
-The dialogs are TurboFrame's (``turboframe.ui.dialogs``): ``TVDialog`` (``_Dialog``, the name divide uses),
+The dialogs are TurboFrame's (``turboframe.ui.dialogs``): ``TVDialog`` (the base of divide's own dialogs),
 ``MessageBox``, ``FileDialog``, ``SearchDialog``, ``GotoLineDialog``, ``InputDialog`` and their helpers.
 divide adds its own boxes: the question before closing a modified file, and About.
 """
@@ -9,13 +9,13 @@ from __future__ import annotations
 
 from textual_vision.constants import Command
 from turboframe.ui.dialogs import (CM_BROWSE, CM_CHANGE_ALL, DialogScreen, FileDialog, FileList, GotoLineDialog,
-                                   InputDialog, MessageBox, SearchDialog, TVDialog, _Dialog, browse_into, confirm,
+                                   InputDialog, MessageBox, SearchDialog, TVDialog, browse_into, confirm,
                                    file_info, information, replace_prompt, shown_path)
 
 from divide.i18n import _
 
 __all__ = ["CM_BROWSE", "CM_CHANGE_ALL", "DialogScreen", "FileDialog", "FileList", "GotoLineDialog",
-           "InputDialog", "MessageBox", "SearchDialog", "TVDialog", "_Dialog", "about_box", "browse_into",
+           "InputDialog", "MessageBox", "SearchDialog", "TVDialog", "about_box", "browse_into",
            "confirm", "confirm_save", "file_info", "information", "replace_prompt", "shown_path"]
 
 

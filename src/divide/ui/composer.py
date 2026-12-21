@@ -40,10 +40,10 @@ from textual_vision.list_box import ListBox
 
 from divide import config, themes
 from divide.run import composer as cmp
-from divide.ui.dialogs import _Dialog, information, confirm
+from divide.ui.dialogs import TVDialog, information, confirm
 from turboframe.ui.filter import Filtered, FilteredTree
 from divide.ui.progress import ProgressDialog, run_with_progress
-from divide.ui.windows import EditorView, HRule, OUTPUT_CSS, VRule, WheelList, _TVWindow
+from divide.ui.windows import EditorView, HRule, OUTPUT_CSS, VRule, WheelList, TVWindow
 from turboframe.ui.editor import LogWindow
 
 LOG_LINES = 2000
@@ -201,7 +201,7 @@ class PackageTree(FilteredTree, Tree[Row], TVViewMixin):
                 self.action_select_cursor()
 
 
-class ComposerWindow(_TVWindow):
+class ComposerWindow(TVWindow):
     """Packages | the focused one, with the project's state below the tree."""
 
     HINT = _('Ins add · Del remove · Enter its folder · Space fold · Ctrl+R reload · Alt+F10 update, install, outdated')
@@ -458,7 +458,7 @@ class ResultList(WheelList, ListBox):
         self._dialog.end_modal(Command.OK)
 
 
-class AddPackageDialog(_Dialog):
+class AddPackageDialog(TVDialog):
     """Search Packagist as you type, pick a package, its version (suggested), dev or not."""
 
     DEFAULT_CSS = """
@@ -596,7 +596,7 @@ class AddPackageDialog(_Dialog):
 
 
 # ------------------------------------------------------------------ a new composer.json
-class NewComposerDialog(_Dialog):
+class NewComposerDialog(TVDialog):
     """``composer init`` as a dialog: the project's name and kind, PHP, Div, its classes."""
 
     DEFAULT_CSS = """

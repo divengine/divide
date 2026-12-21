@@ -54,10 +54,10 @@ from divide.run import funcscan
 from divide.run import funcsim as fs
 from divide.run import functest as ft
 from divide.run import functrace as ftr
-from divide.ui.dialogs import MessageBox, _Dialog, confirm, information
+from divide.ui.dialogs import MessageBox, TVDialog, confirm, information
 from divide.ui.history import HistoryInput
 from divide.ui.progress import ProgressDialog, run_with_progress
-from divide.ui.windows import EditorView, HRule, IndicatorFrame, VRule, _TVWindow
+from divide.ui.windows import EditorView, HRule, IndicatorFrame, VRule, TVWindow
 
 CM_FS_EDIT = Command.USER + 240
 CM_FS_SAVE = Command.USER + 241
@@ -155,7 +155,7 @@ def last_run(project: Path, qualified: str) -> Path | None:
 
 
 # ---------------------------------------------------------------- the dialog
-class FunctionSimulationDialog(_Dialog):
+class FunctionSimulationDialog(TVDialog):
     """A Mock Simulation's scenario; Simulate."""
 
     DEFAULT_CSS = """
@@ -512,7 +512,7 @@ class FunctionSimulationDialog(_Dialog):
         return {"name": self.scenario_input.data.strip(), "trace": self.trace, "tripwire": self.tripwire}
 
 
-class SaveScenarioDialog(_Dialog):
+class SaveScenarioDialog(TVDialog):
     """Save as scenario: a name, and whether to expect what this run did."""
 
     DEFAULT_CSS = """
@@ -550,7 +550,7 @@ class SaveScenarioDialog(_Dialog):
 
 
 # ---------------------------------------------------------------- the playback window
-class FunctionPlaybackWindow(_TVWindow):
+class FunctionPlaybackWindow(TVWindow):
     """A Mock Simulation replayed: the Function's file, read-only, the line about to run marked; the
     state before it in the panel. Moving through the lines only moves a cursor."""
 

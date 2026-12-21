@@ -26,7 +26,7 @@ from textual_vision.group import TVViewMixin
 
 from divide import manual
 from divide import themes
-from divide.ui.windows import _TVWindow
+from divide.ui.windows import TVWindow
 
 # span style -> (foreground role, attributes), on the help-bg role; cyan in the Borland palettes
 SPANS = {
@@ -238,7 +238,7 @@ class HelpView(ScrollView, TVViewMixin):
             self.action_follow()
 
 
-class HelpWindow(_TVWindow):
+class HelpWindow(TVWindow):
     """The manual: topics with cross references, a history to go back."""
 
     HINT = HINT

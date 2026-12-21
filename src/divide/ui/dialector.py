@@ -38,9 +38,9 @@ from textual_vision.list_box import ListBox
 from divide import themes
 from divide.lang.div import dialector as dx
 from divide.lang.div.dialect import DEFAULT_TAGS, Dialect
-from divide.ui.dialogs import _Dialog, browse_into
+from divide.ui.dialogs import TVDialog, browse_into
 from turboframe.ui.filter import Filtered, FilteredList
-from divide.ui.windows import EditorView, EditorWindow, HRule, VRule, WheelList, _TVWindow
+from divide.ui.windows import EditorView, EditorWindow, HRule, VRule, WheelList, TVWindow
 
 CM_DEFAULTS = Command.USER + 60
 
@@ -131,7 +131,7 @@ class SectionList(WheelList, FilteredList, ListBox):
         return super().get_component_rich_style(*names, partial=partial)
 
 
-class DialectorWindow(_TVWindow):
+class DialectorWindow(TVWindow):
     """Sections | preview, with Div's verdict below the sections."""
 
     HINT = _('Enter edit section · Del defaults · Alt+F10 menu: transform, PHP, example')
@@ -369,7 +369,7 @@ class _TagRow(Horizontal):
     """
 
 
-class SectionDialog(_Dialog):
+class SectionDialog(TVDialog):
     """The tags of one section, with Div's defaults and a live preview."""
 
     # The content spans the frame (margin 1: inside the frame) so that the rules
@@ -470,7 +470,7 @@ class SectionDialog(_Dialog):
             self.update_preview()
 
 
-class TransformDialog(_Dialog):
+class TransformDialog(TVDialog):
     """Replace a piece of text in every tag at once (``{`` -> ``{{``...)."""
 
     DEFAULT_CSS = """
@@ -519,7 +519,7 @@ CM_BROWSE_SOURCE = Command.USER + 65
 CM_BROWSE_TARGET = Command.USER + 66
 
 
-class TranslateDialog(_Dialog):
+class TranslateDialog(TVDialog):
     """Translate a template from one dialect to another, as Div does it.
 
     Paths are relative to the project; an empty dialect is Div's default. The

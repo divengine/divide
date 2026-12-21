@@ -395,7 +395,7 @@ docs/                  this documentation
 ```
 
 Dependencies are declared in `pyproject.toml`: textual, textual-vision
-(pinned), TurboFrame (pinned to a commit of divengine/turboframe: its
+(pinned), TurboFrame (pinned to a release tag of divengine/turboframe, v0.5.3: its
 `turboframe.process` starts, tracks and ends the processes divide runs, git's
 included; `turboframe.ui` gives the filter line, the generic window pieces, the
 menu bar and status line and the Alt+key fix), tree-sitter with the grammars of PHP and the other file types, and
@@ -405,6 +405,31 @@ needs nothing beyond the standard library, so the standalone binaries have it.
 The version is
 the one line of `VERSION`. The console entry point is `divide =
 divide.app:main`.
+
+### 6.1 TurboFrame's public API
+
+divide imports only TurboFrame's public names: no name with a leading
+underscore, no `import *` (`divide.run.git` and `divide.ui.git` name what they
+re-export one by one). Where divide's classes extend TurboFrame's, they still
+use a few private members, because TurboFrame has no public way for them yet.
+`tests/test_tf_coupling.py` keeps that list exact: a new private dependency
+fails, and so does an entry that is no longer used.
+
+| What divide does | Private members it uses | The public way it waits for |
+|---|---|---|
+| A Div template completes itself (`DivEditor`) | `_caret_index`, `_typed`, `_completion_pending`, `_popup`, `_schedule_completion`, `_refresh_completion` (overridden) | a completion provider hook in `CodeEditor`, and the caret's offset |
+| Div's diagnostics and divide's marks drawn again after each lexing (`DivEditor`) | `_spans`, `_diagnostic_spans`, `_mark_spans` | a redraw of marks and diagnostics after the text changed (`set_marks` skips unchanged marks) |
+| The editor's path before it is in a window (`DivEditor`) | `_path` | a path setter that does not change the language (`set_path` does) |
+| A file not there yet opens in front, its editor focused (`Divide.open_file`) | `_show_editor` | a public `show_editor` |
+| A pull request pushes its branch first and waits for the push (`ForgeMixin`) | `_git_remote` | an awaitable push (`CM_GIT_PUSH` does not wait) |
+| The forge window's sections open as the user left them (`ForgeWindow`) | `_folded` | `GitWindow.is_folded(key)` |
+
+The Output window stays divide's own: it shows a template's output in
+`DivEditor` (leftover Div tags highlighted), in divide's colours, with the
+template and a summary. TurboFrame's `OutputWindow` would fit with a class
+attribute for its editor, as `EditorWindow.EDITOR` has; until then it is not
+used. These needs are proposed to TurboFrame; divide does not change for them
+until TurboFrame offers them.
 
 ## 7. Deployment view
 

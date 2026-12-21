@@ -8,7 +8,8 @@ on divide's screen); a cancelled or timed-out git ends with its whole process gr
 
 from __future__ import annotations
 
-import turboframe.git
-from turboframe.git import *  # noqa: F401,F403  (the service, re-exported: divide's code says divide.run.git)
+from turboframe.git import GitError, branches, capture, find_root, program, remotes, run, status
 
-__all__ = list(turboframe.git.__all__)
+# What divide uses of TurboFrame's service, named one by one: a name TurboFrame adds, renames or removes
+# shows here (an ImportError), not somewhere far from it (tests/test_tf_coupling.py).
+__all__ = ["GitError", "branches", "capture", "find_root", "program", "remotes", "run", "status"]

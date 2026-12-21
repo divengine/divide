@@ -38,7 +38,7 @@ from divide.run.flowfunctions import load_settings, run_options
 from divide.run.flow import (FlowRun, Runner, Saved, check_context_file, check_context_text, default_checkpoint, find_runner,
                              is_managed, prepare_checkpoint, read_saved, run_flow)
 from divide.run.script import ScriptError, ScriptMessage, size_text
-from divide.ui.dialogs import _Dialog, browse_into, confirm, information
+from divide.ui.dialogs import TVDialog, browse_into, confirm, information
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import MessageItem
 
@@ -121,7 +121,7 @@ def saved_text(saved: Saved | None, managed: bool = True) -> str:
     return _('The file there is not a context saved by Runner.')
 
 
-class FlowDialog(_Dialog):
+class FlowDialog(TVDialog):
     """The initial context, function root and saved context of a Flow; Run or Resume."""
 
     DEFAULT_CSS = """
