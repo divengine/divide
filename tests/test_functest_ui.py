@@ -160,7 +160,7 @@ async def test_the_functions_window_tests_and_debugs_a_function(project):
                     if n.data is not None and (n.data.kind, n.data.module, n.data.name) == ("function", "render", "summary"))
         win.fn_tree.focus()
         win.fn_tree.move_cursor(node)
-        await pilot.pause(0.1)
+        await wait(pilot, lambda: app.focused is win.fn_tree and win.fn_tree.cursor_node is node, "the Function not selected")
         await pilot.press("ctrl+f9")
         await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "no Test Function dialog")
         dialog = dialog_of(app, FunctionTestDialog)
@@ -180,8 +180,12 @@ async def test_the_functions_window_tests_and_debugs_a_function(project):
         # Debug: it stops in the Function, at its first line; Ctrl+F9 goes on to the report
         app.raise_window(win)
         win.fn_tree.focus()
+        # Ctrl+F9 goes to whatever has the focus: the window raised, its tree focused first (#47). On a
+        # Windows runner the key once reached the desktop before the focus did, and no dialog opened.
+        await wait(pilot, lambda: app.active_window() is win and app.focused is win.fn_tree, "the tree did not get the focus")
+        before = waiting.app_state(app, "before-ctrl-f9")
         await pilot.press("ctrl+f9")
-        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "no Test Function dialog")
+        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), f"no Test Function dialog\nbefore Ctrl+F9:\n{before}")
         await pilot.press("alt+d")
         summary = project / "functions/render/summary.php"
         await wait(pilot, lambda: app.paused and app.session.location is not None and app.session.location.file == summary,

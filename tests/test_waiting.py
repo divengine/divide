@@ -9,6 +9,13 @@ from textual.widgets import Static
 import waiting
 
 
+@pytest.fixture(autouse=True)
+def no_evidence(monkeypatch):
+    """These waits run out on purpose: their screens are not a failure's evidence (the CI sets
+    DIVIDE_TEST_EVIDENCE, and uploads that folder when a job fails). The test of the evidence sets its own."""
+    monkeypatch.delenv("DIVIDE_TEST_EVIDENCE", raising=False)
+
+
 class Tiny(App):
     def compose(self):
         yield Static("hello")
