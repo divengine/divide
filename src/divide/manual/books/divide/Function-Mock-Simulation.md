@@ -92,7 +92,7 @@ The first Mock Simulation in a project asks you to allow it, after saying what i
 
 ## Simulate
 
-**Simulate** (Enter) runs the Function once, in a box that **Esc** stops (PHP is ended). With the line trace, divide steps through the Function with its own Xdebug session, separate from the debugger and from your breakpoints; it records only the Function's own file.
+**Simulate** (Enter) runs the Function once, in a box that **Esc** stops (PHP is ended). While it runs, the box shows how much the PHP process has written so far (**Process output**: the Function's output, its errors and the harness's own lines), or, with the line trace, that the output comes when the run ends; when it ends, **Output** is what the Function printed. With the line trace, divide steps through the Function with its own Xdebug session, separate from the debugger and from your breakpoints; it records only the Function's own file.
 
 The run is kept in `.div/function-simulation/` (out of Git: divide writes its `.gitignore`), with the scenario it ran. Like Flow simulations, the last 20 runs are kept, up to 64 MiB. **Replay**, in the dialog, opens the last one of the Function without running PHP.
 

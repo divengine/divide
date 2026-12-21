@@ -92,7 +92,7 @@ La primera Mock Simulation de un proyecto te pide que la permitas, después de d
 
 ## Simular
 
-**Simular** (Intro) ejecuta la Function una vez, en un cuadro que **Esc** detiene (PHP se termina). Con la traza de líneas, divide recorre la Function con una sesión de Xdebug propia, aparte del depurador y de tus puntos de ruptura; solo registra el archivo de la propia Function.
+**Simular** (Intro) ejecuta la Function una vez, en un cuadro que **Esc** detiene (PHP se termina). Mientras se ejecuta, el cuadro muestra cuánto ha escrito ya el proceso PHP (**Salida del proceso**: la salida de la Function, sus errores y las líneas del propio arnés) o, con la traza de líneas, que la salida llega al terminar; al terminar, **Salida** es lo que imprimió la Function. Con la traza de líneas, divide recorre la Function con una sesión de Xdebug propia, aparte del depurador y de tus puntos de ruptura; solo registra el archivo de la propia Function.
 
 La ejecución se guarda en `.div/function-simulation/` (fuera de Git: divide escribe su `.gitignore`), con el escenario que ejecutó. Como en las simulaciones de Flows, se guardan las últimas 20 ejecuciones, hasta 64 MiB. **Reproducir**, en el diálogo, abre la última de la Function sin ejecutar PHP.
 
