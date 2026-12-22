@@ -16,7 +16,7 @@ import urllib.request
 
 import turboframe.testing.terminal as tf
 
-from support.terminal import divide_command
+from support.terminal import divide_command, selected
 
 SERVE_TIMEOUT = 20.0  # seconds php -S may take to listen on a loaded CI machine
 
@@ -36,8 +36,10 @@ async def test_exit_stops_the_web_server_and_leaves_nothing(php, box, evidence, 
     await terminal.get_by_text("Web server...").expect()
     await terminal.press("w")
     await terminal.get_by_text("Address (host:port)").expect()
-    # The field is selected once the dialog has refreshed; keys can arrive before that, so the
-    # field is emptied explicitly rather than relying on the selection.
+    # The field is selected once the dialog has refreshed: a key typed before that is selected with the
+    # rest and replaced by the next key (#381; a run here lost "127"). The selection on the screen says
+    # the dialog is ready; the field is then emptied explicitly rather than typed over.
+    await selected(terminal, "127.0.0.1:8000")
     await terminal.press("End")
     await terminal.press(*["Backspace"] * 40)
     await terminal.type(address)

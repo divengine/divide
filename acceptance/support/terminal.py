@@ -42,3 +42,28 @@ async def eventually(condition, timeout: float, what: str) -> None:
         if time.monotonic() > deadline:
             raise AssertionError(f"{what} (after {timeout:.0f} s)")
         await asyncio.sleep(0.1)
+
+
+async def selected(terminal, text: str, timeout: float = 10.0) -> None:
+    """Wait until ``text`` on the screen is drawn selected: its cells take a background other than the
+    field's past its end. A dialog selects its line's text once it has refreshed, so a key typed before
+    that is selected with the rest and replaced by the next one (divide #381); waiting for the selection
+    on the screen is waiting for the dialog to be ready. The middle of the text and a cell a few columns
+    past it are compared, so a column counted from 0 or from 1 reads the same."""
+    import asyncio
+    import time
+
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            where = await terminal.get_by_text(text).location()
+            row, first, last = where.start.row, where.start.column, where.end.column
+            inside, = await terminal.cells(first + len(text) // 2, row)
+            past, = await terminal.cells(last + 3, row)
+            if inside.bg != past.bg or inside.inverse != past.inverse:
+                return
+        except Exception:  # not on the screen yet
+            pass
+        if time.monotonic() > deadline:
+            raise AssertionError(f"{text!r} was not drawn selected (after {timeout:.0f} s)")
+        await asyncio.sleep(0.1)
