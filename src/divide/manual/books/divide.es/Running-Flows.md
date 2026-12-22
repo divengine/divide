@@ -28,10 +28,11 @@ Un Flow es un archivo YAML (`.yml`, `.yaml`) cuya raíz tiene `blocks`. En uno, 
 - **Contexto inicial**: el contexto con el que empieza el Flow (el `--context` de Runner): un archivo JSON, o un objeto JSON escrito en el campo (`{"name": "Ana"}`). Vacío: un contexto vacío. Tiene que ser un objeto JSON; divide lo comprueba antes de ejecutar.
 - **Raíz de funciones**: la carpeta de los archivos de actividades y condiciones (el `--root` de Runner). Vacío: el `_root_folder` del contexto, si no el `.div/runner.json` del proyecto (la etiqueta lo dice entonces), si no la carpeta del proyecto. Los módulos son carpetas dentro (`<raíz>/billing/total.php` para `module: billing`), o los `_modules` del contexto o de `.div/runner.json`. Ver [[Functions del Flow|Flow Functions]], que también los crea.
 - **Guardar el contexto en**: el archivo donde Runner escribe el contexto resultante (`--save-context`), por defecto un archivo por Flow en la carpeta `.div/runner/` del proyecto (`flows/order.yml` se guarda en `.div/runner/flows/order.yml.context.json`). divide crea esa carpeta, con un `.gitignore` que deja los checkpoints fuera de Git. Cualquier otro archivo lo eliges tú. Vacío: no se guarda nada, y una ejecución pausada no podrá reanudarse.
+- **Carpeta de salida que comparar antes y después**: la carpeta donde el Flow escribe sus archivos (`build`, por ejemplo). divide la mira antes y después de la ejecución y dice qué cambió en ella: ver [Qué cambió en la carpeta de salida](#qué-cambió-en-la-carpeta-de-salida). Vacío: la del proyecto, de `.div/outputs.json` (la etiqueta dice cuál), y si no hay, ninguna.
 - Debajo, lo que guarda ahora ese archivo: nada todavía, una ejecución pausada (dónde se detuvo) o el final de la última ejecución.
 - **Ejecutar** inicia el Flow. **Reanudar** continúa la ejecución pausada guardada en el archivo; es el botón por defecto (Intro) cuando hay una. **Examinar...** elige un archivo o carpeta para el campo en el que estabas.
 
-Los tres campos se recuerdan para cada Flow. Las rutas relativas son del proyecto: Runner se ejecuta en la carpeta del proyecto, así que el `_root_folder` y los `_modules` de un contexto también se toman desde ahí.
+Los cuatro campos se recuerdan para cada Flow. Las rutas relativas son del proyecto: Runner se ejecuta en la carpeta del proyecto, así que el `_root_folder` y los `_modules` de un contexto también se toman desde ahí.
 
 ## Mientras se ejecuta
 
@@ -56,6 +57,7 @@ La **ventana Salida** muestra el informe:
 - **Estado**: `done`, `pausado en approval.ask (dentro de 2 call(s))`, `error`... y, para una ejecución reanudada, `reanudado, done`.
 - **Resultado** y, tras un error, **Error**: el `_runner_result` y el `_runner_error` de Runner.
 - Dónde se guardó el contexto, o por qué no se guardó.
+- **── carpeta de salida build ──**: con una carpeta de salida, los archivos que la ejecución añadió (`+`), cambió (`M`) y borró (`-`) en ella, y cuántos quedaron igual.
 - **── registro ──**: el registro de Runner de la ejecución (cada Step, call, retorno y pausa).
 - **── contexto ──**: el contexto resultante, en JSON (con `_flow_state` y `_flow_stack` cuando está pausado).
 - **── stderr ──**: lo que imprimió el Flow y los diagnósticos de Runner. La línea de comandos de Runner los mantiene separados del contexto.
@@ -84,6 +86,34 @@ divide protege una ejecución pausada:
 - **Empezar de nuevo pregunta.** **Ejecutar** cuando el archivo guarda una ejecución pausada pregunta antes, y también sobre un archivo que elegiste tú (fuera de `.div/runner/`) y que ya existe. Una ejecución terminada o fallida en el checkpoint propio de divide se reemplaza sin preguntar. En cualquier caso, el archivo solo se reemplaza cuando termina la nueva ejecución.
 - **Una ejecución detenida no cambia nada.** Runner escribe el contexto solo cuando la ejecución termina, reemplazando el archivo de una vez; una ejecución que detienes con Esc deja el contexto guardado como estaba, así que la ejecución pausada todavía puede reanudarse.
 - **Un contexto que no puede guardarse se dice**, y el archivo conserva el último bueno.
+
+## Qué cambió en la carpeta de salida
+
+Un generador suele escribir en una carpeta que queda fuera de Git (`build/` en `.gitignore`), así que Git no puede decir qué cambió una ejecución ahí. divide sí: indica la carpeta en **Carpeta de salida** de Ejecutar Flow, o una vez para todo el proyecto en `.div/outputs.json`:
+
+```json
+{"folder": "build"}
+```
+
+divide mira la carpeta justo antes de la ejecución y otra vez al terminar (también tras un error o si la detienes). El informe lista lo que difiere:
+
+```
+── carpeta de salida build ──
+1 nuevos, 1 cambiados, 1 borrados, 1 sin cambios (antes y después de la ejecución; no dice qué programa los escribió)
+M build/page.txt
+- build/old.txt
++ build/sub/new.txt
+Ejecutar > Cambios en la salida (Shift+F5) muestra cómo cambiaron.
+```
+
+**Ejecutar > Cambios en la salida** (**Shift+F5**) muestra cómo, en la ventana de diff del visor de [[Git]]: cada archivo bajo su barra, las líneas quitadas en rojo y las añadidas en verde, lado a lado con **S**. **Enter** abre el archivo en esa línea. No hace falta Git. La ventana muestra los cambios de la última ejecución, y la siguiente los sustituye.
+
+Lo que divide hace aquí, y lo que no:
+
+- **Solo mira.** divide no escribe, revierte ni borra nada en la carpeta; las dos miradas se guardan en memoria durante la sesión.
+- **Dice qué difiere, no quién lo escribió.** Si otro programa escribe en la carpeta durante la ejecución, también aparece.
+- **La carpeta es del proyecto**: dentro de él (también siguiendo enlaces), no el proyecto entero y no `.div`. No hace falta que exista antes de la primera ejecución.
+- **Con límites**: se miran hasta 5.000 archivos (el informe avisa si había más). Un archivo se muestra línea a línea hasta 1 MiB (32 MiB en total); los más grandes y los binarios se comparan por el hash de su contenido y se muestran sin líneas. Los enlaces simbólicos no se siguen: un enlace se compara por adónde apunta.
 
 ## Límites
 

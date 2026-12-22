@@ -19,6 +19,7 @@
 | **Ctrl+F9** | run: render the template, run the PHP script, run a [[Runner Flow\|Running Flows]] (in the debugger: go on; with the [[Web Server]] running: open the page in the browser) |
 | **Shift+F9** | simulate a [[Runner Flow\|Flow Simulation]] with test doubles: its Functions never run |
 | **Alt+F5** | Output window |
+| **Shift+F5** | what the last Flow run changed in its output folder, as a diff ([[Running Flows]]) |
 | **Alt+F9** | check: progress box, then the Messages window |
 | **Alt+F8** / **Alt+F7** | next / previous error |
 | **Ctrl+T** | data tree ⇄ code; on a Runner Flow, its last view ([[Flow window\|Flow Structure]] or [[Flow Designer]]) ⇄ code |

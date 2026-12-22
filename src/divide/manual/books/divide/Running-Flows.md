@@ -28,10 +28,11 @@ A Flow is a YAML file (`.yml`, `.yaml`) whose root has `blocks`. In one, **Ctrl+
 - **Initial context**: the context the Flow starts with (Runner's `--context`): a JSON file, or a JSON object typed in the field (`{"name": "Ana"}`). Empty: an empty context. It must be a JSON object; divide checks it before running.
 - **Function root**: the folder of the activity and condition files (Runner's `--root`). Empty: the context's `_root_folder`, else the project's `.div/runner.json` (the label then says which), else the project's folder. Modules are folders in it (`<root>/billing/total.php` for `module: billing`), or the `_modules` of the context or of `.div/runner.json`. See [[Flow Functions]], which also makes them.
 - **Save context to**: the file Runner writes the resulting context to (`--save-context`), by default one file per Flow in the project's `.div/runner/` folder (`flows/order.yml` saves to `.div/runner/flows/order.yml.context.json`). divide makes that folder, with a `.gitignore` that keeps the checkpoints out of Git. Any other file is yours to choose. Empty: nothing is saved, and a paused run cannot be resumed.
+- **Output folder to compare before and after**: the folder the Flow writes its files to (`build`, for instance). divide looks at it before and after the run and tells what changed there: see [What changed in the output folder](#what-changed-in-the-output-folder). Empty: the project's, from `.div/outputs.json` (the label then says which), else none.
 - Below, what that file holds now: nothing yet, a paused run (where it stopped), or the end of the last run.
 - **Run** starts the Flow. **Resume** continues the paused run saved in the file; it is the default button (Enter) when there is one. **Browse...** chooses a file or folder for the field you were in.
 
-The three fields are remembered per Flow. Relative paths are the project's: Runner runs in the project's folder, so the `_root_folder` and `_modules` of a context are taken from there too.
+The four fields are remembered per Flow. Relative paths are the project's: Runner runs in the project's folder, so the `_root_folder` and `_modules` of a context are taken from there too.
 
 ## While it runs
 
@@ -56,6 +57,7 @@ The **Output window** shows the report:
 - **State**: `done`, `paused at approval.ask (inside 2 call(s))`, `error`... and, for a resumed run, `resumed, done`.
 - **Result** and, after an error, **Error**: Runner's `_runner_result` and `_runner_error`.
 - Where the context was saved, or why nothing was.
+- **── output folder build ──**: with an output folder, the files the run added (`+`), changed (`M`) and deleted (`-`) there, and how many stayed the same.
 - **── log ──**: Runner's log of the run (each Step, call, return and pause).
 - **── context ──**: the resulting context, as JSON (with `_flow_state` and `_flow_stack` when paused).
 - **── stderr ──**: what the Flow printed and Runner's diagnostics. Runner's command line keeps them apart from the context.
@@ -84,6 +86,34 @@ divide keeps a paused run safe:
 - **Starting over asks.** **Run** while the file holds a paused run asks first, and so does Run on a file you chose (outside `.div/runner/`) that already exists. A finished or failed run in divide's own checkpoint is replaced without asking. Either way, the file is replaced only when the new run ends.
 - **A stopped run changes nothing.** Runner writes the context only when the run ends, replacing the file at once; a run you stop with Esc leaves the saved context as it was, so the paused run can still be resumed.
 - **A context that cannot be saved is said**, and the file keeps the last good one.
+
+## What changed in the output folder
+
+A generator often writes into a folder kept out of Git (`build/` in `.gitignore`), so Git cannot say what a run changed there. divide can: name the folder in **Output folder** in Run Flow, or once for the project in `.div/outputs.json`:
+
+```json
+{"folder": "build"}
+```
+
+divide looks at the folder just before the run and again when it ends (also after an error or a stop). The report lists what differs:
+
+```
+── output folder build ──
+1 new, 1 changed, 1 deleted, 1 unchanged (before and after the run; not which program wrote them)
+M build/page.txt
+- build/old.txt
++ build/sub/new.txt
+Run > Output changes (Shift+F5) shows how they changed.
+```
+
+**Run > Output changes** (**Shift+F5**) shows how, in the diff window of the [[Git]] viewer: each file under its bar, the removed lines in red, the added ones in green, side by side with **S**. **Enter** opens the file at that line. Git is not needed. The window shows the last run's changes, and the next run replaces them.
+
+What divide does and does not do here:
+
+- **It only looks.** Nothing in the folder is written, reverted or deleted by divide; the two looks are kept in memory for the session.
+- **It says what differs, not who wrote it.** Anything else writing into the folder during the run shows up too.
+- **The folder is the project's**: inside it (also after following links), not the whole project and not `.div`. It need not exist before a first run.
+- **Within limits**: up to 5,000 files are looked at (the report says when there were more). A file is shown line by line up to 1 MiB (32 MiB in all); larger files and binary ones are compared by their content's hash and shown without lines. Symbolic links are not followed: a link is compared by where it points.
 
 ## Limits
 

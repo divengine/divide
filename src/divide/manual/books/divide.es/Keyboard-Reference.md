@@ -19,6 +19,7 @@
 | **Ctrl+F9** | ejecutar: renderizar la plantilla, ejecutar el script PHP, ejecutar un [[Flow de Runner\|Running Flows]] (en el depurador: continuar; con el [[Servidor web\|Web Server]] en marcha: abrir la página en el navegador) |
 | **Shift+F9** | simular un [[Flow de Runner\|Flow Simulation]] con dobles de prueba: sus Functions nunca se ejecutan |
 | **Alt+F5** | ventana Salida |
+| **Shift+F5** | lo que cambió la última ejecución de un Flow en su carpeta de salida, como diff ([[Ejecutar Flows\|Running Flows]]) |
 | **Alt+F9** | verificar: cuadro de progreso y después la ventana Mensajes |
 | **Alt+F8** / **Alt+F7** | error siguiente / anterior |
 | **Ctrl+T** | árbol de datos ⇄ código; en un Flow de Runner, su última vista ([[ventana Flow\|Flow Structure]] o [[diseñador de Flows\|Flow Designer]]) ⇄ código |
