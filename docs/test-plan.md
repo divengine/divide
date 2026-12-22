@@ -92,6 +92,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_exit_settles_workers.py` | divide's loop closes even when a process was being started as it closed (#30), each case in a Python of its own so a hang fails the test |
 | `test_packaging.py` | the release's manifests |
 | `test_waiting.py` | the shared waits of the UI tests (`tests/waiting.py`): their bounds, what a wait that runs out says, the evidence it keeps |
+| `test_command_ids.py` | every command of divide and TurboFrame has a number of its own (two would run each other); message boxes' names for Yes, No and OK are aliases, not commands (#382) |
 | `test_tf_coupling.py` | divide on TurboFrame's public API: no private name imported, no `import *`, and the private members divide's subclasses still use are exactly the known ones ([architecture, 6.1](software-architecture.md#61-turboframes-public-api)) |
 | `test_ci_policy.py` | the CI policy (`.github/scripts/ci_policy.py`): a pull request's whole diff classified (documentation only, or code at any doubt, renames by both paths, git's file modes), the `ci-ok` gate, the documentation checks, the workflows' own invariants (the matrix, the wheel job, the release's builds for pull requests; #44), and what `.github/scripts/check_wheel.py` requires of an installed wheel |
 
