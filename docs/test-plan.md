@@ -40,6 +40,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_divjson.py`, `test_jsontree.py` | Div JSON and the tree editor |
 | `test_render.py` | render, includes, data files through Div |
 | `test_data_files.py` | the data file chosen for a template (Run > Data file) kept in `.div/data-files.json`: project paths only, read back when the project opens again, Default back to Div's convention, renames followed, a file of another shape never overwritten; the Default button's hotkey free and its label fitting in every language; `.div`, the file and the temporary writes never leading outside the project through a symbolic link |
+| `test_data_providers.py`, `test_data_providers_ui.py` | template data providers: a project's PHP script that prints a template's data, run only when asked and trusted (a witness file shows that nothing else runs it), its snapshot, a changed script shown before it runs again, a template with no valid snapshot never rendered with another file; Run > Refresh template data and Run > Template data provider |
 | `test_dialector.py` | the dialect assistant and translation, by Div |
 | `test_help.py` | books, topics, links, the help window |
 | `test_helpsearch.py` | help full-text search: sections, ranking, stems and prefixes, stale index rebuilt, the shipped index current, the dialog and Ctrl+F1 |
@@ -87,6 +88,8 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_functrace.py` | the Mock Simulation's PHP line trace: divide's Xdebug client stepping through the Function with no person at it, the trace document and its playback |
 | `test_funcsim_ui.py`, `test_funcsim_playback_text.py` | the Mock Simulation dialog and playback window from the keyboard; the playback's text written from the trace when the window is made, before its first refresh (#33) |
 | `test_generator_example.py` | `examples/generator`, a generator developed in divide, run through the real Runner and Div |
+| `test_web_mode.py` | `divide --web` hands the command line to TurboFrame's web mode before divide reads its own options (the browser scenarios are in `acceptance/web`) |
+| `test_exit_settles_workers.py` | divide's loop closes even when a process was being started as it closed (#30), each case in a Python of its own so a hang fails the test |
 | `test_packaging.py` | the release's manifests |
 | `test_waiting.py` | the shared waits of the UI tests (`tests/waiting.py`): their bounds, what a wait that runs out says, the evidence it keeps |
 | `test_tf_coupling.py` | divide on TurboFrame's public API: no private name imported, no `import *`, and the private members divide's subclasses still use are exactly the known ones ([architecture, 6.1](software-architecture.md#61-turboframes-public-api)) |

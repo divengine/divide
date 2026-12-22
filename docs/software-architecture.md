@@ -25,9 +25,12 @@ architecture already offers.
   outline, Div JSON, search) and the runners (render, script, server, DBGp,
   trace) do not import the UI. They are pure Python with plain data in and
   out, testable without a terminal.
-- **Turbo Vision on Textual.** The look and the command model come from
-  textual-vision. divide adds what it lacks (shadows, frame scroll bars,
-  histories, menus that open on F10) without forking it.
+- **Turbo Vision on Textual, through TurboFrame.** The look and the command
+  model come from textual-vision. TurboFrame, the framework divide's generic
+  pieces were extracted to, adds what it lacks (shadows, frame scroll bars,
+  histories, menus that open on F10) and the editor, explorer, search, Git
+  windows, language servers and processes; divide subclasses them without
+  forking either (6.1).
 - **Never block the event loop.** External tools run as asyncio
   subprocesses, file searches in threads, and slow checks are debounced.
 - **Extensible by data.** Languages (`divide.lang.LANGUAGES`), help books
@@ -480,11 +483,15 @@ divide has no database. Its persistent data:
 
 ## 9. Size and performance
 
-About 40,000 lines of Python in 100 modules, plus four PHP harnesses (the
-bridge, Runner's Flow check, Test Function and Mock Simulation), with 807
-tests in 65 files, run on Linux, macOS and Windows (counted at 6e85a4e:
-`.py` files and their lines under `src/divide/`, `pytest --collect-only`). The design targets small virtual machines: on-demand
-processes, bounded searches, and an incremental lexer cache. See the
+About 32,000 lines of Python in 97 modules, plus four PHP harnesses (the
+bridge, Runner's Flow check, Test Function and Mock Simulation), with 755
+test functions in 76 files, run on Linux and Windows (counted at a731e76:
+`.py` files and their lines under `src/divide/`, and the `test_` functions
+of `tests/test_*.py` before parametrization). There were about 40,000 lines
+before 0.12.0: what moved to TurboFrame is tested there. The design targets
+small virtual machines: on-demand processes, bounded searches, and one lexer
+kept per dialect (a template is lexed again on each edit, about 20 ms per
+1,000 lines). See the
 [supplementary specification](supplementary-specification.md).
 
 ## 10. Quality decisions
@@ -494,6 +501,7 @@ processes, bounded searches, and an incremental lexer cache. See the
 | A PHP bridge instead of a Python Div | Port Div's rules to Python | Div's behaviour (fixed point, dialects, includes, jsonDecode) would drift. Asking Div is always right. |
 | Own Div lexer (no tree-sitter grammar) | A tree-sitter grammar | Dialects change the tags at runtime, and Div matches blocks by key and balance, which a static grammar cannot express. |
 | textual-vision | Plain Textual widgets, or curses | The Borland look and command model come ready-made, and Textual gives testing (pilot), CSS and Unicode handling. |
+| The generic pieces in TurboFrame | Keeping them in divide | The editor, explorer, search, Git windows, language servers, processes and web mode are not about Div; in a framework of their own they are shared with the other terminal apps built on it and tested once. divide pins a release tag and uses only its public names (6.1). |
 | Mixins on the app | A plug-in registry | Each feature needs the app's windows, dialogs and commands. Mixins keep each feature in one module with no extra indirection. |
 | Own fuzzy matcher | Textual's `FuzzySearch` | Textual's matcher enumerates every placement of the letters, which explodes on long paths and large projects. A linear matcher keeps memory and time bounded. |
 | git's file list for project search | Walking the tree | It respects `.gitignore` and is fast. The tree walk with the project window's hidden folders is the fallback. |
@@ -509,10 +517,6 @@ processes, bounded searches, and an incremental lexer cache. See the
 | Standalone binaries (PyInstaller) for releases | Only `pip install` | Users get divide without Python, from Homebrew, Scoop, the MSI, Linux packages or the AppImage; one recipe builds them all on each platform's runner. |
 
 ## 11. Open questions (not designed)
-
-Function Mock Simulation is built (0.10.0, #21-#23) and is described in 4.1;
-its stronger isolation, class doubles and determinism are a separate
-investigation (#24).
 
 Orchestration and interfaces such as a CLI, an HTTP API or an MCP server may
 be implemented by generator projects; divide may offer tools to develop,
@@ -541,3 +545,9 @@ decided:
   template, data, engine and setup (the time, random values, the request,
   PHP functions) is Div's; controlling it is the generator's concern.
 
+Also open, and not designed either:
+
+- **A Mock Simulation with stronger isolation.** Function Mock Simulation
+  itself is built (0.10.0, #21-#23) and described in 4.1; an OS sandbox
+  around it, class doubles and determinism are a separate investigation
+  (#24), with a decision as its outcome.

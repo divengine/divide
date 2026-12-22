@@ -21,6 +21,7 @@ configuration, data, HTML or another template.
 | **Forge** | secondary, system | GitHub through `gh`, Gitea (Forgejo, Codeberg) through `tea`, signed in as the developer: pull requests and issues. |
 | **Composer** | secondary, system | Adds, removes, updates and installs the project's PHP packages; Packagist is searched for new ones. |
 | **Browser** | secondary, system | Shows the pages of the built-in web server. |
+| **MCP client** | primary, system | An AI coding agent or another program that speaks the Model Context Protocol, started by the developer and given divide's MCP server: it asks divide's design-time services about the project's templates, without the interface (UC25). |
 | **Runner** | secondary, system | Divengine's engine of the Sequential Flow Model, installed in the project with Composer and independent of divide: its command line (`vendor/divengine/runner/bin/run.php`) runs, resumes and simulates a project's YAML Flows, its compiler checks them and its importer resolves their Functions. |
 
 ## 2. Use-case diagram
@@ -37,6 +38,7 @@ flowchart LR
     Comp([Composer])
     Br([Browser])
     Run([Runner])
+    Mcp([MCP client])
     subgraph divide
         UC1(UC1 Open and navigate a project)
         UC2(UC2 Edit a Div template)
@@ -63,9 +65,14 @@ flowchart LR
         UC22(UC22 Test a Runner Function)
         UC23(UC23 Simulate a Runner Flow)
         UC24(UC24 Mock-simulate a Runner Function)
+        UC25(UC25 Serve the project to an MCP client)
+        UC26(UC26 Take a template's data from a provider)
     end
     Dev --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC17 & UC18 & UC19
-    Dev --- UC9b & UC20 & UC21 & UC22 & UC23 & UC24
+    Dev --- UC9b & UC20 & UC21 & UC22 & UC23 & UC24 & UC25 & UC26
+    Mcp --- UC25
+    UC25 --- Div
+    UC26 --- PHP
     UC3 --- Div
     UC4 --- Div
     UC5 --- Div
@@ -314,3 +321,29 @@ debugger (UC11). Each specification says the window its keys belong to.
 - *Alt:* **Replay** reopens the last traced run without running PHP.
 
 Unlike UC23, no Flow is simulated and the Function's own code runs; unlike UC22, its dependencies are doubles.
+
+### UC25 Serve the project to an MCP client
+
+**Goal:** let an MCP client (a coding agent) check, render and trace the project's templates through the real Div, as divide would.
+**Trigger:** Options > MCP server starts it over HTTP (`http://127.0.0.1:8765/mcp` by default, or with divide if *autostart* is on); `divide --mcp PROJECT` serves one project over stdio, with no interface, for a client that starts it.
+1. The client lists the tools and calls them: the project's Div setup and engine, the editor's checks of a template, a render, the render trace in pages, and Div's verdict on a dialect.
+2. Each call works on the project's files or on text passed in, with the project's Div setup and the data file chosen for the template in divide (or its provider's last snapshot), and answers within its limits.
+3. The server writes nothing, reads nothing outside the project and takes the developer's trust decisions as they are: a `php` setting not trusted is not applied, and a provider is never run.
+- *Alt:* over HTTP on loopback, a token can be required (Options > MCP server); a request with another Host or Origin is refused.
+- *Alt:* a template whose provider has no valid snapshot is refused, saying so.
+
+It serves divide's design-time services, not divide's open editors, and orchestrates no generation.
+
+### UC26 Take a template's data from a provider
+
+**Goal:** render, trace and complete a template with the data its generator really builds, printed by a PHP script of the project.
+**Trigger:** a provider for the template in `.div/data-files.json`, then Run > Refresh template data.
+1. The first refresh names the script, its arguments, the folder and the limits, and asks to trust it; the question starts on Cancel. The answer is kept in the developer's settings, never in the project.
+2. divide reads the script again, runs it with PHP in the project folder under a progress box (Esc ends it), and takes its output as one JSON object.
+3. The output is kept as the template's snapshot; Ctrl+F9 (UC4), the render trace (UC5), completion and the MCP server (UC25) use it.
+- *Alt:* the refresh fails (exit code, not one JSON object, time limit, output too large, Esc): Messages says why, Output shows its standard error, and the last valid snapshot is kept.
+- *Alt:* the script changed since the snapshot: the snapshot is used with a warning, and the next refresh shows what changed before it runs.
+- *Alt:* no valid snapshot: the template is not rendered with another file; divide offers Refresh now.
+- *Alt:* Run > Template data provider shows the provider, its trust and its snapshot, and withdraws the trust or removes the snapshot.
+
+Nothing else runs a provider: not opening the project or the template, typing, checks, the render trace nor the MCP server. It is real PHP with real effects, not a sandbox.

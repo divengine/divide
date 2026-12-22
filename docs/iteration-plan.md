@@ -11,7 +11,7 @@ UI has been reviewed. Dates are commit dates.
 | **Inception** | Is an IDE that speaks Div through Div worth building, and feasible on Textual? | Lifecycle Objectives: lexer prototype, TV shell, render through PHP | done (2026-11-12) |
 | **Elaboration** | Prove the architecture: bridge, background checks, layered core, plug-in tables | Lifecycle Architecture: check while typing, includes by Div, help books, LSP | done (2026-11-13) |
 | **Construction** | Build the features on that architecture | Initial Operational Capability: run and debug PHP, web server, trace, themes, navigation | done (2026-11-18) |
-| **Transition** | Release to Div users: packaging, installation, feedback | Product Release: 0.1.0 (2026-11-18); releases since then up to 0.10.0 (2026-11-26) | in progress: releases go on, each with its note in `releases/` |
+| **Transition** | Release to Div users: packaging, installation, feedback | Product Release: 0.1.0 (2026-11-18); releases since then up to 0.12.0 (2026-12-04) | in progress: releases go on, each with its note in `releases/` |
 
 ## Iteration history
 
@@ -39,6 +39,9 @@ UI has been reviewed. Dates are commit dates.
 | T8 | Transition | 2026-11-22 | Test Function: one Runner Function called alone with a JSON context, as Runner would, with its real dependencies, and the same call debugged. **0.8.0**. |
 | T9 | Transition | 2026-11-23 | Flow Simulation: Runner 0.3 simulates a Flow with test doubles, no Function of the project loaded or called; its trace replayed on the board; a paused simulation resumed in a new process. **0.9.0**. |
 | T10 | Transition | 2026-11-23 to 26 | Function Mock Simulation: one Runner Function's real PHP run with its declared dependencies doubled (not a sandbox, not a Flow Simulation), its PHP lines traced with Xdebug and replayed in its code. **0.10.0**. |
+| T11 | Transition | 2026-11-27 to 30 | Template data providers: a PHP script of the project prints a template's data as JSON, run only when asked (Run > Refresh template data) and trusted, its output kept as a snapshot that rendering, the render trace, completion and the MCP server use; the data file chosen for a template kept in `.div/data-files.json`; macOS made experimental (no automatic CI job, no binaries); acceptance tests of whole journeys in Pilot and in a real terminal; fixes for #30, #16, #33 and #39. **0.11.0**. |
+| T12 | Transition | 2026-12-01 to 04 | divide on TurboFrame (pinned v0.3.0): its processes, editor, explorer, search, Git windows and language servers come from the framework they were extracted to; `divide --web`, the same divide in a browser on the same computer; atomic saves that keep permissions and newlines and ask before overwriting a file changed on disk; CI in a real browser on Linux and Windows. **0.12.0**. |
+| T13 | Transition | 2026-12-21 to | Stabilization against TurboFrame, not released yet: TurboFrame v0.5.3; TurboFrame's test helpers and a time limit per test (#30, #47); CI on Windows with Python 3.11 and a `package` job that installs the wheel in a clean environment; divide on TurboFrame's public API only, the private members still used listed by a test; the Mock Simulation's progress box (#51). |
 
 ## Next: plan
 
@@ -57,7 +60,8 @@ UI has been reviewed. Dates are commit dates.
 
 | Risk | Probability | Impact | Mitigation |
 |---|---|---|---|
-| textual-vision is young (0.0.1) and may change or stall | medium | high | Pinned version; divide's additions are subclasses, not patches; divide could vendor it if needed. |
+| TurboFrame changes under divide | medium | high | Pinned to a release tag, adopted in a pull request of its own after reading its notes; divide imports only TurboFrame's public names, and `tests/test_tf_coupling.py` lists the private members its subclasses still use (software architecture, 6.1). |
+| textual-vision is young (0.0.1) and may change or stall | medium | high | Pinned version (TurboFrame pins it too); divide's additions are subclasses, not patches; divide could vendor it if needed. |
 | Div's internals used by the bridge (trace, translate, dialect checks) change between versions | medium | medium | Ask through public API where possible; the bridge reports Div's version; tests with a real Div checkout. |
 | Terminals differ in keys (Ctrl+Shift, Ctrl+Enter) and glyphs | high | medium | No command depends on Ctrl+Shift (Windows Terminal keeps Ctrl+Shift+P and Ctrl+Shift+F: Alt+P and Shift+F2 instead); Ctrl+J for Ctrl+Enter; ASCII/CP437 only; tested through SSH and tmux. |
 | Memory on small VMs (language servers, PHP, tests) | high | medium | On-demand processes, bounded algorithms, tests run one file at a time. |

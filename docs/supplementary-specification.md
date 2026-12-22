@@ -59,9 +59,10 @@ The requirements that are not use cases: qualities (FURPS+) and constraints.
 
 ## Performance
 
-- **P1 Typing stays immediate.** Highlighting is incremental through cached
-  lexer results. Include resolution and checks are debounced and run in the
-  background.
+- **P1 Typing stays immediate.** A template is lexed again on each edit
+  (about 20 ms per 1,000 lines, one lexer kept per dialect; incremental
+  lexing when it matters, see [div-language](div-language.md)). Include
+  resolution and checks are debounced and run in the background.
 - **P2 Bounded algorithms on user data.** For example, the fuzzy matcher of
   Go to file is linear in the occurrences of each letter, where an
   enumeration of combinations could fill memory on long paths. Find in files
@@ -76,6 +77,17 @@ The requirements that are not use cases: qualities (FURPS+) and constraints.
   CP437, single width, with no Nerd Fonts and no emoji (`tests/test_glyphs.py`).
   Translations may also use the Latin-1 letters CP437 lacks (Á, Í, Ó, Ú...):
   they are one cell wide in every font (`tests/test_i18n.py`).
+- **S2 Colour depth.** Truecolour, 256 and 16 colours. On 16-colour
+  terminals each colour maps to its own ANSI slot. `--colors` can force a
+  depth.
+- **S3 Platforms.** Linux and Windows terminals, including over SSH and
+  tmux, each tested in CI, and a web browser on the same computer
+  (`divide --web`). macOS is experimental: its tests run only by hand and
+  releases since 0.11.0 have no macOS binaries ([deployment](deployment.md)).
+  Python 3.11 or newer (developed on 3.14), or the standalone binaries of
+  each release, which need no Python.
+- **S4 Testable without a terminal.** The UI is tested headless with
+  Textual's pilot. Language logic is UI-independent and unit-tested.
 - **S5 Interface languages.** The interface (menus, dialogs, hints,
   messages) is translatable with gettext, and ships in English and Spanish.
   The language is the system's, Options > Language, `--language` or
@@ -83,21 +95,14 @@ The requirements that are not use cases: qualities (FURPS+) and constraints.
   language servers say is not part of it. The help books are translated as
   books: a translation is a repository of its own (a wiki in Spanish), synced
   as one more entry of `books.json`; divide shows each book in the
-  interface's language when it has it, a page not translated in the
-  original.
-- **S2 Colour depth.** Truecolour, 256 and 16 colours. On 16-colour
-  terminals each colour maps to its own ANSI slot. `--colors` can force a
-  depth.
-- **S3 Platforms.** Linux, macOS and Windows terminals, including over SSH
-  and tmux, each tested in CI. Python 3.11 or newer (developed on 3.14), or
-  the standalone binaries of each release, which need no Python.
-- **S4 Testable without a terminal.** The UI is tested headless with
-  Textual's pilot. Language logic is UI-independent and unit-tested.
+  interface's language when it has it, and a page not translated yet in the
+  original language.
 
 ## Design constraints
 
-- Python with Textual 8.2 and textual-vision 0.0.1 (pinned), tree-sitter and
-  tree-sitter-php, and pygls for LSP.
+- Python with Textual 8.2, textual-vision 0.0.1 (pinned) and TurboFrame
+  (pinned to a release tag, used through its public names only),
+  tree-sitter and tree-sitter-php, and pygls for LSP.
 - One process for the UI. External work goes to subprocesses (PHP, servers)
   or threads (file searches), never blocking the event loop.
 - Configuration is a single JSON file under `$XDG_CONFIG_HOME/divide`.

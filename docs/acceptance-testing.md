@@ -5,8 +5,10 @@ review: see [section 8](#8-ci-integration). The scenarios are in the
 [acceptance test catalogue](acceptance-catalogue.md).
 
 **Scope: Linux.** Both layers run on Linux only. Cross-platform behaviour stays covered by the
-existing unit and integration matrix (Linux, macOS and Windows), which is unchanged.
-Real-terminal and journey tests on macOS and Windows are not planned at this stage.
+unit and integration matrix (Linux and Windows; macOS only by hand, see
+[deployment](deployment.md)), and the browser scenarios (`acceptance/web`, the `web` and `binary`
+jobs) run on Linux and Windows. Real-terminal and journey tests on Windows are not planned at this
+stage.
 
 ## 1. Purpose
 

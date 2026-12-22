@@ -5,7 +5,7 @@
 | Component | Needed for | Notes |
 |---|---|---|
 | Python 3.11+ | divide from a checkout | developed on 3.14; the standalone binaries bring their own |
-| textual 8.2, textual-vision 0.0.1, tree-sitter, tree-sitter-php, pygls 2, watchdog 6+ | divide itself | installed by pip from `pyproject.toml`; watchdog brings the system's file notifications (the project window follows outside changes); the standalone binaries include it |
+| textual 8.2, textual-vision 0.0.1, TurboFrame (a release tag of divengine/turboframe, v0.5.3), tree-sitter, tree-sitter-php, pygls 2, watchdog 6+ | divide itself | installed by pip from `pyproject.toml` (TurboFrame from its Git tag); watchdog brings the system's file notifications (the project window follows outside changes); the standalone binaries include it |
 | A terminal with 16+ colours | display | truecolour preferred; any font with CP437 box characters |
 | PHP 8 CLI | render, checks of PHP, scripts, web server | `php` on `PATH` |
 | Div 6.x | render, include resolution, dialects, trace, translate | a Composer `vendor/autoload.php` in the project, or a `div.php`; Options > Div engine |
@@ -14,6 +14,7 @@
 | git | the Git menu, the project window's marks, the editor's margin; Go to file and Find in files respect `.gitignore` | optional; without it, no Git menu and a folder walk |
 | gh, tea | Git > Pull requests and issues (GitHub; Gitea, Forgejo, Codeberg) | optional; signed in with `gh auth login` / `tea login add` |
 | Runner 0.2+ (0.3+ to simulate a Flow) | Ctrl+F9 on a Runner Flow, Test Function; Flow Simulation (Shift+F9) needs 0.3.0 or newer | optional; `composer require divengine/runner` in the project (`vendor/divengine/runner/bin/run.php`) |
+| PHP 8 | template data providers (Run > Refresh template data) | a project's own PHP script, run only when asked and trusted: not a sandbox |
 | PHP 8.1+ | Function Mock Simulation | runs the Function's real PHP with its declared dependencies doubled: not a sandbox; Runner is not needed for it |
 | Composer | Tools > Composer packages | optional; `$DIVIDE_COMPOSER`, Options, a `composer.phar` in the project or `composer` on `PATH` |
 
@@ -68,6 +69,19 @@ divide --mcp /path/to/project
   The [MCP Server](https://github.com/divengine/divide/wiki/MCP-Server) page
   of the manual has the tools, client configurations and the trust model.
 
+```sh
+divide --web [HOST:]PORT [--res COLSxROWS|auto] [folder] [files...]
+```
+
+- `--web`: serves the same divide to a web browser on this computer, through
+  TurboFrame's web mode (`127.0.0.1:8000` by default; only the computer's own
+  addresses). divide prints an address with a one-time token to open; each
+  browser tab is a divide of its own, up to 4. It does not go with `--mcp`.
+- `--res`: the screen's size in the browser: `auto` (the default) follows the
+  window, `120x40` keeps 120 columns by 40 rows.
+- The [Web Mode](https://github.com/divengine/divide/wiki/Web-Mode) page of
+  the manual has the keys, the tabs and the security model.
+
 ## 4. Configuration
 
 One JSON file: `$XDG_CONFIG_HOME/divide/config.json` (by default
@@ -95,6 +109,7 @@ hand is possible while divide is closed.
 | `simulations` | Simulate Flow (Shift+F9) | per Flow: the initial context, the doubles file and whether Runner's messages are shown |
 | `function_simulation_trust` | the first Mock Simulation in a project | the projects the user allowed Mock Simulation in, with the date; never in the project |
 | `function_simulations` | Mock Simulation | per Function: the last scenario's name and the line trace and tripwire options; never a context or a double |
+| `template_data_provider_trust` | the first Run > Refresh template data of a provider | the providers the user trusted, per project and per definition (template, script, arguments); never in the project. Run > Template data provider withdraws it |
 
 The Div setup is not in this file: it is the project's `.div/setup.json` and
 the user's `~/.div/setup.json` (`$DIV_HOME` moves that folder), with the
@@ -106,6 +121,14 @@ too, one per Flow under `.div/runner/` (`flows/order.yml` ->
 `.div/runner/flows/order.yml.context.json`); divide writes a `.gitignore`
 there, so these checkpoints stay out of Git. The Run Flow dialog takes any
 other file.
+
+A template's data file chosen in Run > Data file, or its data provider, is
+kept in the project's `.div/data-files.json`, two paths relative to the
+project (or the provider's script, arguments and time limit), meant to be
+versioned. What a provider printed is kept in `.div/data-snapshots/`, one
+file per template, readable by the user alone, with a `.gitignore` there so
+it stays out of Git. Neither is read or written through a symbolic link that
+leads outside the project.
 
 What the Flow and Function features keep in the project, under `.div/`:
 

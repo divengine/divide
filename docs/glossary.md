@@ -27,6 +27,7 @@
 | **Engine** | The Div installation used to render: a `vendor/autoload.php` (Composer) or a `div.php`, chosen in Options > Div engine or found in the project. |
 | **Turbo Vision (TV)** | Borland's text-mode UI framework. divide recreates its look on **textual-vision**, a TV-style widget set for Textual. |
 | **Textual** | The Python TUI framework below textual-vision. |
+| **TurboFrame** | Divengine's framework for Turbo Vision style terminal apps, on Textual and textual-vision: the desktop, editor, explorer, search, Git windows, language servers, processes and web mode that divide shares with the other terminal apps built on it. divide pins a release tag and uses its public names only. |
 | **Project (folder)** | The folder divide works on, given on the command line or opened with File > Open folder. It is optional: files can be opened alone, with no folder. |
 | **Welcome window** | What divide shows with nothing to open: Start (new file, open a file, open a folder, help), the recent folders and the recent files. Help > Welcome. |
 | **Recent folders and files** | The folders and files opened lately, newest first, kept in the config's `recent`. |

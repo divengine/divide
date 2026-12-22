@@ -37,5 +37,8 @@ source of truth for tags) and its `docs/` wiki.
   Incremental lexing when it matters.
 - Custom modifiers and sub-parsers are guessed from syntax; a project config
   could declare them (and `div.literals`, default dialect, include roots).
-- Next: diagnostics panel, outline (blocks/vars), go-to-include, completion
-  of modifiers/vars, live render via `php` + div.
+- The next steps once listed here are built: the Messages window
+  (diagnostics), the outline of templates, going to an include (Ctrl+Enter),
+  completion of variables (after any modifier), loops, includes and tags,
+  and rendering through PHP and Div (see the
+  [use-case model](use-case-model.md)).

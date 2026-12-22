@@ -20,11 +20,11 @@ This is not the Flow simulation of #10 / Runner #35. There, Runner simulates the
 
 ## 2. Decision
 
-1. **Feasible, for Functions written for injection.** A Function that gets its collaborators from the context (`$context['_importer']`, service objects under context keys) can be simulated deterministically. The doubles answer, and a missing double throws `DivideMissingDouble` before any real dependency loads. The PoC shows this with running code (§4, tests).
+1. **Feasible, for Functions written for injection.** A Function that gets its collaborators from the context (`$context['_importer']`, service objects under context keys) can be simulated deterministically. The doubles answer, and a missing double throws `DivideMissingDouble` before any real dependency loads. The PoC showed this with running code (§4, tests).
 2. **Not a sandbox.** A double replaces only what the Function *asks the context for*. PHP's own functions (files, PDO, curl, `mail`, `time()`) and the Function file's top-level code run for real. divide will say so every time, and require an explicit per-project opt-in. It will never claim side-effect-free execution (§6).
 3. **Line trace: non-interactive DBGp stepping**, on divide's existing Xdebug client (`divide.run.dbgp.DebugSession`). It is a separate session with no UI and no user breakpoints. One `step_into` per line, and the locals are read by an `eval` in the Function's frame. Xdebug's trace mode, coverage, ticks and AST instrumentation were evaluated and rejected (§5).
 4. **A separate, versioned protocol**: the `divide.function-simulation` v1 scenario and the `divide.function-trace` v1 trace. These are PHP source lines, never Runner's semantic Step events (§7). The doubles' outcome grammar *is* Runner's `--simulate` grammar (`returns`, `throws`, `sequence`, `context`), so users learn one.
-5. **Build it in three issues** (engine #21, trace #22, UI #23), plus one isolation spike (#24) (§9). This issue stops at the decision and the PoC.
+5. **Build it in three issues** (engine #21, trace #22, UI #23), plus one isolation spike (#24) (§9). #15 stopped at the decision and the PoC.
 
 ## 3. What a Function depends on
 
@@ -207,7 +207,8 @@ Consumers ignore unknown fields and event types, as for Runner's trace. The read
 
 ## 9. Follow-up issues
 
-Estimates are for one developer who knows divide, with tests:
+#21, #22 and #23 shipped in 0.10.0 (2026-11-26); #24 is open. The plan as it was decided, with its
+estimates for one developer who knows divide, with tests:
 
 1. **Function Mock Simulation engine** (`divide.run.funcsim`), #21. About 3 days. It promotes the PoC harness and driver:
    - resolution through `flowfunctions` and Test Function's `request_for`;

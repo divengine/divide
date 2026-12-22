@@ -8,7 +8,7 @@ the finer detail, and this document points to them.
 
 ```mermaid
 classDiagram
-    class Application { textual-vision }
+    class DesktopApp { TurboFrame, on textual-vision }
     class Divide {
         folder: Path | None
         root: Path
@@ -21,7 +21,7 @@ classDiagram
         goto_location(path, start, end)
         update_status()
     }
-    Application <|-- Divide
+    DesktopApp <|-- Divide
     Divide --|> ColorsMixin
     Divide --|> ExplorerMixin
     Divide --|> LspMixin
@@ -42,6 +42,9 @@ classDiagram
     Divide --|> GitMixin
     Divide --|> ForgeMixin
     Divide --|> ComposerMixin
+    Divide --|> DataProviderMixin
+    Divide --|> SearchMixin
+    Divide --|> EditorMixin
     Divide o-- DropMenuBar
     Divide o-- HintStatusLine
 ```
@@ -75,12 +78,12 @@ classDiagram
 
 | Class | Module | Responsibility |
 |---|---|---|
-| `_TVWindow` | windows (from `turboframe.ui.windows`) | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
+| `TVWindow` | windows (from `turboframe.ui.windows`) | Base window: frame, layers, frame scroll bars synced with the largest scrolling child. |
 | `EditorWindow` / `EditorView` | windows | A file in a `DivEditor` (TurboFrame's `EditorWindow`): its path, file stamp, dirty flag and indicator (`line:col`). |
 | `ProjectWindow` / `ProjectTree` | windows | The project folder as a tree (TurboFrame's explorer): hidden folders, file marks, a click to select, a double click to open, files that unfold into their outline (divide's). Its file operations are TurboFrame's `ExplorerMixin`; divide's `ui.explorer` adds what follows a moved file (data files, breakpoints) and the include check. |
 | `LocationsWindow` | windows | A list of lines, each possibly a place in a file. Enter jumps there. Base of `MessagesWindow` and `FindResultsWindow`. |
 | `OutputWindow` | windows | The output of a render or a script. |
-| `DialogScreen`, `_Dialog` | dialogs | Modal dialogs over the desktop, Turbo Vision default-button behaviour, input histories remembered on OK. |
+| `DialogScreen`, `TVDialog` | dialogs (`TVDialog` from `turboframe.ui.dialogs`) | Modal dialogs over the desktop, Turbo Vision default-button behaviour, input histories remembered on OK. |
 | `FileDialog`, `SearchDialog`, `GotoLineDialog`, `InputDialog`, `MessageBox` | dialogs | The standard dialogs. |
 | `HistoryInput`, `HistoryList` | history | THistory: input lines with their earlier entries. |
 | `PaletteDialog`, `PaletteList` | palette | Go to file and the command palette (one dialog, `>` switches modes). |
@@ -180,6 +183,8 @@ classDiagram
 | `dbgp.DebugSession` | Xdebug over DBGp: breakpoints, run and step, `Frame`, `Variable`, eval. |
 | `trace.RenderTrace` | A traced render: `Mutation` and `Event` items in order. |
 | `workbench.check_template()` → `TemplateCheck` | A template's engine, data file, dialect and checks as the IDE sees them, shared by the editor and the MCP server. |
+| `datafiles.load()` → `Choices`, `datafiles.choose()` | The data file chosen for each template, or its `Provider`, kept in `.div/data-files.json` as project paths; a file divide cannot read is never overwritten, and nothing goes through a symbolic link that leads outside the project. |
+| `dataprovider.Refresh`, `review()`, `read()` → `Snapshot` | A template's data provider (0.11.0): its PHP script run only when the user asks and has trusted it (`trusted`, `trust`, `revoke`, kept in the user's settings), the script read again before and after PHP runs, what it printed kept as the template's snapshot in `.div/data-snapshots/`. `divide.ui.dataprovider.DataProviderMixin` gives Run > Refresh template data and Run > Template data provider. |
 | `bridge.php` | The PHP side of everything above: one JSON request, one JSON reply. |
 
 ### 5.1 Runner Flows and Functions
