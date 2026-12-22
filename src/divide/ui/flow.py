@@ -40,7 +40,7 @@ from divide.run.flow import (FlowRun, Runner, Saved, check_context_file, check_c
 from divide.run.script import ScriptError, ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, browse_into, confirm, information
 from divide.ui.progress import ProgressDialog, run_with_progress
-from divide.ui.windows import MessageItem
+from divide.ui.windows import EditorWindow, MessageItem
 
 CM_FLOW_RESUME = Command.USER + 204
 CM_FLOW_BROWSE = Command.USER + 205
@@ -276,14 +276,39 @@ class FlowMixin:
         self.flow_messages: list[MessageItem] = []
 
     def wants_flow(self) -> bool:
-        """Ctrl+F9 runs a Flow: the active editor is a YAML Flow (and no PHP script is being debugged)."""
+        """Ctrl+F9 runs a Flow: the active editor is a YAML Flow, or the Output of its last run (and no PHP
+        script is being debugged)."""
         if self.debugging:  # type: ignore[attr-defined]
             return False
-        return self.flow_source() is not None  # type: ignore[attr-defined]
+        return self.flow_source() is not None or self.output_flow() is not None  # type: ignore[attr-defined]
+
+    def output_flow(self) -> Path | None:
+        """The Flow whose run the active window shows, when it is the Output of the last Flow run (#379): the
+        run leaves the focus there, and Ctrl+F9 runs that Flow again, as from its own window."""
+        from divide.ui.windows import OutputWindow
+        active = self.active_window()  # type: ignore[attr-defined]
+        if not isinstance(active, OutputWindow) or active.template is None or active.template != self.last_flow:
+            return None
+        return active.template if active.template.is_file() else None
+
+    async def _flow_window(self) -> EditorWindow | None:
+        """The code window of the Flow to run: the active one's, else that of the Output's Flow, opened
+        again if it was closed."""
+        win = self.flow_source()  # type: ignore[attr-defined]
+        if win is not None:
+            return win
+        flow = self.output_flow()
+        if flow is None:
+            return None
+        win = next((w for w in self.editor_windows() if w.path is not None and w.path.resolve() == flow), None)  # type: ignore[attr-defined]
+        return win if win is not None else await self.open_file(flow)  # type: ignore[attr-defined]
 
     async def flow_command(self) -> None:
-        """Ctrl+F9 (or Run > Parameters) on a Flow (its code or its Flow window): the Run Flow dialog, then the run."""
-        win = self.flow_source()  # type: ignore[attr-defined]
+        """Ctrl+F9 (or Run > Parameters) on a Flow (its code, its Flow window or the Output of its last run): the
+        Run Flow dialog, then the run."""
+        win = await self._flow_window()
+        if win is None:
+            return
         if win.path is None:
             await self.run_dialog(information(_('Run Flow'), _('Save the Flow first (F2): Runner runs files.')))  # type: ignore[attr-defined]
             return

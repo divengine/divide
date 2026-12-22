@@ -77,7 +77,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_fswatch.py` | changes made outside divide, through the system's notifications (watchdog): the project window that follows them (the watcher itself: TurboFrame's tests) |
 | `test_messagebox.py` | MessageBox ends on its own buttons' commands (OK, Cancel, Yes, No, and its own such as the replace prompt's All), through `valid()` |
 | `test_mcp.py`, `test_mcp_http.py` | divide's MCP server: the tools and stdio through the official Python SDK's client (a render takes the data file chosen in divide unless the request names one or gives data), and the Streamable HTTP transport, its guards and its life (with the TypeScript SDK's client when `MCP_TS_SDK` is set) |
-| `test_flow.py` | Runner Flows run through the real Runner (`examples/runner`): pause and resume across processes, modules, contexts and errors |
+| `test_flow.py` | Runner Flows run through the real Runner (`examples/runner`): pause and resume across processes, modules, contexts and errors; Ctrl+F9 in a run's Output runs its Flow again (#379) |
 | `test_flowmodel.py` | the Flow window: a Flow's structure from its YAML, edits that change only what they must, Runner's compiler as the validator |
 | `test_flowedit.py`, `test_flowboard.py` | the Flow Designer: its structural edits of the YAML, and the board's layout and keyboard |
 | `test_flow_functions.py`, `test_flow_functions_ui.py`, `test_flow_functions_narrow.py` | Runner Modules and Functions (`.div/runner.json`, made from templates), the Functions window and the Step dialog's Function... button; the window's narrow layout from its own width once filled, with no Resize (#33) |

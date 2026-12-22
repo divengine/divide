@@ -266,7 +266,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 ### UC20 Run and resume a Runner Flow
 
 **Goal:** run a generator's Flow as Runner runs it, and continue it after a pause.
-**Trigger:** Ctrl+F9 on a Runner Flow (YAML), in its code, its Flow window or its board.
+**Trigger:** Ctrl+F9 on a Runner Flow (YAML), in its code, its Flow window or its board, or in the Output of its last run, where a run leaves the focus (its code window is opened again if it was closed).
 1. The Run Flow dialog takes the initial context (a JSON file, or a JSON object typed there), the function root and the file the resulting context is saved to. The three are remembered per Flow; by default the context is saved to one file per Flow under `.div/runner/`, kept out of Git.
 2. Runner's own command line (`vendor/divengine/runner/bin/run.php`, 0.2.0 or newer, from the project's Composer installation) runs the Flow in a PHP process. Its Functions run for real, with their side effects.
 3. The run ends done, paused, with an error, stopped or not run. The Output window shows Runner's log and the resulting context; the Messages window lists Runner's diagnostics and PHP's errors.

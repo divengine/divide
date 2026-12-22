@@ -315,6 +315,53 @@ async def test_run_pause_resume_in_the_ide(project):
 
 
 @needs_runner
+async def test_ctrl_f9_in_the_output_of_a_run_runs_its_flow_again(project):
+    """A run leaves the focus on its Output; Ctrl+F9 there runs the same Flow again, as from its own window,
+    even once its code window is closed (#379). The Output of something else is not the Flow's."""
+    from divide.app import Divide
+    from divide.ui.flow import FlowDialog
+    from divide.ui.windows import OutputWindow
+
+    flow = project / "flows/order.yml"
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        await pilot.press("ctrl+f9")
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
+        dialog = dialog_of(app, FlowDialog)
+        dialog.context_input.data = "order.json"
+        dialog.root_input.data = "functions"
+        await pilot.press("enter")  # Run
+        output = lambda: app.output_window().view.text if app.output_window() else ""  # noqa: E731
+        await wait(pilot, lambda: "State: paused at approval.ask" in output(), "the run did not pause")
+        await wait(pilot, lambda: isinstance(app.active_window(), OutputWindow) and not app.dialog_open(),
+                   "the Output is not the active window after the run")
+
+        await pilot.press("ctrl+f9")  # in the Output: the same Flow's Run Flow dialog, with what it was run with
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "Ctrl+F9 in the Output opened no Run Flow dialog")
+        again = dialog_of(app, FlowDialog)
+        assert again.context_input.data == "order.json" and not again.resume_button.disabled
+        await pilot.press("escape")
+        await wait(pilot, lambda: not app.dialog_open(), "the dialog did not close")
+
+        code = app.window_for(flow.resolve()) or app.window_for(flow)
+        assert await app.close_window(code)  # the code window closed: Ctrl+F9 in the Output opens it again to run it
+        await wait(pilot, lambda: app.window_for(flow.resolve()) is None and app.window_for(flow) is None, "the code window did not close")
+        app.raise_window(app.output_window())
+        await wait(pilot, lambda: isinstance(app.active_window(), OutputWindow), "the Output is not active")
+        await pilot.press("ctrl+f9")
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "Ctrl+F9 in the Output of a closed Flow opened no dialog")
+        assert app.window_for(flow.resolve()) is not None or app.window_for(flow) is not None
+        await pilot.press("escape")
+        await wait(pilot, lambda: not app.dialog_open(), "the dialog did not close")
+
+        app.output_window().show(project / "functions" / "nothing.tpl", "", "")  # the Output of another file
+        app.raise_window(app.output_window())
+        await wait(pilot, lambda: isinstance(app.active_window(), OutputWindow), "the Output is not active")
+        assert app.output_flow() is None and not app.wants_flow()
+
+
+@needs_runner
 async def test_resume_needs_a_paused_context(project):
     from divide.app import Divide
     from divide.ui.dialogs import MessageBox
