@@ -28,6 +28,9 @@ msgstr "  [errores de YAML]"
 msgid "  line {n}"
 msgstr "  línea {n}"
 
+msgid " (before and after the run; not which program wrote them)"
+msgstr " (antes y después de la ejecución; no dice qué programa los escribió)"
+
 msgid " (cut)"
 msgstr " (cortada)"
 
@@ -210,6 +213,10 @@ msgstr "(fuera: solo lectura)"
 
 msgid "(read-only)"
 msgstr "(solo lectura)"
+
+#, python-brace-format
+msgid "(symbolic link to {target})"
+msgstr "(enlace simbólico a {target})"
 
 msgid "(the project's, not trusted yet: Alt+F10)"
 msgstr "(los del proyecto, aún sin confianza: Alt+F10)"
@@ -2073,6 +2080,13 @@ msgstr "Sin forja"
 msgid "No line of the Function ran."
 msgstr "No se ejecutó ninguna línea de la Function."
 
+msgid ""
+"No output folder was compared: name one in the Run Flow dialog (Ctrl+F9) "
+"or in .div/outputs.json, then run the Flow"
+msgstr ""
+"No se comparó ninguna carpeta de salida: indica una en el diálogo "
+"Ejecutar Flow (Ctrl+F9) o en .div/outputs.json y ejecuta el Flow"
+
 msgid "No problems found."
 msgstr "Sin problemas."
 
@@ -2146,6 +2160,10 @@ msgstr "No se guarda: una ejecución pausada no podrá reanudarse."
 msgid "Not {protocol} version {version}"
 msgstr "No es {protocol} versión {version}"
 
+#, python-brace-format
+msgid "Nothing changed there ({n} file(s) looked at)."
+msgstr "Nada cambió ahí ({n} archivo(s) revisados)."
+
 msgid "Nothing found: fewer or other words"
 msgstr "No se encontró nada: prueba con menos palabras o con otras"
 
@@ -2193,6 +2211,10 @@ msgid ""
 msgstr ""
 "Solo se puede quitar un paquete que el proyecto requiere (no una "
 "dependencia de otro)"
+
+#, python-brace-format
+msgid "Only the first {n} files were looked at."
+msgstr "Solo se revisaron los primeros {n} archivos."
 
 msgid "Only the lookups: no Runner to compile the Flow."
 msgstr "Solo las búsquedas: no hay Runner que compile el Flow."
@@ -2281,6 +2303,16 @@ msgstr "Salida"
 #, python-brace-format
 msgid "Output ({n} bytes{cut})"
 msgstr "Salida ({n} bytes{cut})"
+
+msgid "Output changes"
+msgstr "Cambios en la salida"
+
+#, python-brace-format
+msgid "Output changes: {folder}"
+msgstr "Cambios en la salida: {folder}"
+
+msgid "Output folder"
+msgstr "Carpeta de salida"
 
 msgid "Output: what Div returns"
 msgstr "Salida: lo que devuelve Div"
@@ -2643,6 +2675,9 @@ msgstr "Script ~e~nrutador (opcional: recibe todas las peticiones)"
 
 msgid "Ro~u~ter..."
 msgstr "Enru~t~ador..."
+
+msgid "Run > Output changes (Shift+F5) shows how they changed."
+msgstr "Ejecutar > Cambios en la salida (Shift+F5) muestra cómo cambiaron."
 
 msgid "Run Flow"
 msgstr "Ejecutar Flow"
@@ -3451,6 +3486,10 @@ msgid "The key is empty"
 msgstr "La clave está vacía"
 
 #, python-brace-format
+msgid "The last run changed nothing in {folder}"
+msgstr "La última ejecución no cambió nada en {folder}"
+
+#, python-brace-format
 msgid "The last run ended {state}: Run asks before replacing a file of yours."
 msgstr ""
 "La última ejecución terminó {state}: Ejecutar pregunta antes de "
@@ -3498,6 +3537,24 @@ msgid ""
 msgstr ""
 "Las pull requests abiertas de {repo}. Ins propone la rama actual como una"
 " nueva."
+
+msgid "The output folder cannot be in .div: that is divide's own"
+msgstr "La carpeta de salida no puede estar en .div: es la de divide"
+
+msgid ""
+"The output folder cannot be the whole project: name the folder the run "
+"writes to"
+msgstr ""
+"La carpeta de salida no puede ser todo el proyecto: indica la carpeta en "
+"la que escribe la ejecución"
+
+#, python-brace-format
+msgid "The output folder is not a folder: {path}"
+msgstr "La carpeta de salida no es una carpeta: {path}"
+
+#, python-brace-format
+msgid "The output folder must be inside the project: {path}"
+msgstr "La carpeta de salida debe estar dentro del proyecto: {path}"
 
 msgid "The port is a number from 1 to 65535 (8765 by default)."
 msgstr "El puerto es un número de 1 a 65535 (8765 por defecto)."
@@ -5110,6 +5167,12 @@ msgstr ""
 "{changed} de {count} etiquetas cambiadas · Enter para editar"
 
 #, python-brace-format
+msgid "{added} new, {changed} changed, {deleted} deleted, {unchanged} unchanged"
+msgstr ""
+"{added} nuevos, {changed} cambiados, {deleted} borrados, {unchanged} sin "
+"cambios"
+
+#, python-brace-format
 msgid "{address}: Address already in use (another server is listening there)"
 msgstr "{address}: la dirección ya está en uso (otro servidor escucha allí)"
 
@@ -5214,6 +5277,10 @@ msgstr "{file} es un enlace simbólico: no se lee ni se escribe"
 #, python-brace-format
 msgid "{file} is not JSON: {why}"
 msgstr "{file} no es JSON: {why}"
+
+#, python-brace-format
+msgid "{file} is not there (deleted)"
+msgstr "{file} ya no está (borrado)"
 
 #, python-brace-format
 msgid ""
@@ -6244,6 +6311,21 @@ msgstr "~E~squema"
 msgid "~O~utput"
 msgstr "Sa~l~ida"
 
+#, python-brace-format
+msgid ""
+"~O~utput folder to compare before and after (empty: {folder}, from "
+".div/outputs.json)"
+msgstr ""
+"Carpeta de ~s~alida que comparar antes y después (vacío: {folder}, de "
+".div/outputs.json)"
+
+msgid ""
+"~O~utput folder to compare before and after (optional; relative to the "
+"project)"
+msgstr ""
+"Carpeta de ~s~alida que comparar antes y después (opcional; relativa al "
+"proyecto)"
+
 msgid "~P~OST"
 msgstr "~P~OST"
 
@@ -6509,6 +6591,10 @@ msgstr "── variables locales ──"
 
 msgid "── log ──"
 msgstr "── registro ──"
+
+#, python-brace-format
+msgid "── output folder {folder} ──"
+msgstr "── carpeta de salida {folder} ──"
 
 #, python-brace-format
 msgid "── render of {name} ──"

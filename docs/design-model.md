@@ -198,6 +198,7 @@ own that is killed when the run is cancelled.
 | `flow.find_runner()` → `Runner` | Runner as the project installed it: its bootstrap and version, or why it cannot be used. |
 | `flow.run_flow()` → `FlowRun` | Runner's bootstrap on a Flow (`--json`, `--context`, `--root`, `--save-context`); how the run ended. |
 | `flow.read_saved()` → `Saved` | What a saved context holds, to say it and to decide whether a resume is possible. |
+| `outputs.snapshot()` → `Snapshot`, `compare()` → `Changes`, `diff_text()` | An output folder looked at before and after a run, in memory and within limits (files, bytes kept), never through a link; what differs, as Git's diff for the Git viewer's diff window. The folder is the Run Flow dialog's or `.div/outputs.json`'s, inside the project. |
 | `flowmodel.parse()` → `FlowDoc` | A Flow's Blocks and Steps from its YAML, with where each key and value is written. `edit_step()`, `add_step()`, `delete_step()` and `apply()` plan and verify the smallest edit. |
 | `flowmodel.Functions` | Where Runner's importer looks for activity and condition files. |
 | `flowmodel.check()` → `CheckResult` | Runner's own check of the YAML (`flowcheck.php`), without evaluating the code. |

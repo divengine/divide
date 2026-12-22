@@ -24,6 +24,9 @@ msgstr ""
 msgid "  line {n}"
 msgstr ""
 
+msgid " (before and after the run; not which program wrote them)"
+msgstr ""
+
 msgid " (cut)"
 msgstr ""
 
@@ -203,6 +206,10 @@ msgid "(outside: read-only)"
 msgstr ""
 
 msgid "(read-only)"
+msgstr ""
+
+#, python-brace-format
+msgid "(symbolic link to {target})"
 msgstr ""
 
 msgid "(the project's, not trusted yet: Alt+F10)"
@@ -1934,6 +1941,11 @@ msgstr ""
 msgid "No line of the Function ran."
 msgstr ""
 
+msgid ""
+"No output folder was compared: name one in the Run Flow dialog (Ctrl+F9) "
+"or in .div/outputs.json, then run the Flow"
+msgstr ""
+
 msgid "No problems found."
 msgstr ""
 
@@ -2007,6 +2019,10 @@ msgstr ""
 msgid "Not {protocol} version {version}"
 msgstr ""
 
+#, python-brace-format
+msgid "Nothing changed there ({n} file(s) looked at)."
+msgstr ""
+
 msgid "Nothing found: fewer or other words"
 msgstr ""
 
@@ -2051,6 +2067,10 @@ msgstr ""
 msgid ""
 "Only a package the project requires can be removed (not a dependency of "
 "another one)"
+msgstr ""
+
+#, python-brace-format
+msgid "Only the first {n} files were looked at."
 msgstr ""
 
 msgid "Only the lookups: no Runner to compile the Flow."
@@ -2135,6 +2155,16 @@ msgstr ""
 
 #, python-brace-format
 msgid "Output ({n} bytes{cut})"
+msgstr ""
+
+msgid "Output changes"
+msgstr ""
+
+#, python-brace-format
+msgid "Output changes: {folder}"
+msgstr ""
+
+msgid "Output folder"
 msgstr ""
 
 msgid "Output: what Div returns"
@@ -2474,6 +2504,9 @@ msgid "Router ~s~cript (optional: every request goes to it)"
 msgstr ""
 
 msgid "Ro~u~ter..."
+msgstr ""
+
+msgid "Run > Output changes (Shift+F5) shows how they changed."
 msgstr ""
 
 msgid "Run Flow"
@@ -3195,6 +3228,10 @@ msgid "The key is empty"
 msgstr ""
 
 #, python-brace-format
+msgid "The last run changed nothing in {folder}"
+msgstr ""
+
+#, python-brace-format
 msgid "The last run ended {state}: Run asks before replacing a file of yours."
 msgstr ""
 
@@ -3231,6 +3268,22 @@ msgstr ""
 msgid ""
 "The open pull requests of {repo}. Ins proposes the current branch as a "
 "new one."
+msgstr ""
+
+msgid "The output folder cannot be in .div: that is divide's own"
+msgstr ""
+
+msgid ""
+"The output folder cannot be the whole project: name the folder the run "
+"writes to"
+msgstr ""
+
+#, python-brace-format
+msgid "The output folder is not a folder: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "The output folder must be inside the project: {path}"
 msgstr ""
 
 msgid "The port is a number from 1 to 65535 (8765 by default)."
@@ -4753,6 +4806,10 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "{added} new, {changed} changed, {deleted} deleted, {unchanged} unchanged"
+msgstr ""
+
+#, python-brace-format
 msgid "{address}: Address already in use (another server is listening there)"
 msgstr ""
 
@@ -4852,6 +4909,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{file} is not JSON: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{file} is not there (deleted)"
 msgstr ""
 
 #, python-brace-format
@@ -5850,6 +5911,17 @@ msgstr ""
 msgid "~O~utput"
 msgstr ""
 
+#, python-brace-format
+msgid ""
+"~O~utput folder to compare before and after (empty: {folder}, from "
+".div/outputs.json)"
+msgstr ""
+
+msgid ""
+"~O~utput folder to compare before and after (optional; relative to the "
+"project)"
+msgstr ""
+
 msgid "~P~OST"
 msgstr ""
 
@@ -6114,6 +6186,10 @@ msgid "── local variables ──"
 msgstr ""
 
 msgid "── log ──"
+msgstr ""
+
+#, python-brace-format
+msgid "── output folder {folder} ──"
 msgstr ""
 
 #, python-brace-format

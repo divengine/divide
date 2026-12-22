@@ -188,6 +188,7 @@ CM_TRACE_RENDER = Command.USER + 91
 CM_OUTLINE = Command.USER + 92  # Ctrl+O
 CM_FIND_IN_FILES = Command.USER + 95  # Shift+F2
 CM_HELP_FULLTEXT = Command.USER + 96  # Help > Search
+CM_OUTPUT_CHANGES = Command.USER + 97  # Run > Output changes (Shift+F5): what the last Flow run changed in its output folder
 
 DEBUG_STEPS = {CM_TRACE: "step_into", CM_STEP: "step_over", CM_STEP_OUT: "step_out", CM_GOTO_CURSOR: "cursor"}
 # the debugger's keys in the Simulation window: through the playback, never running anything
@@ -214,6 +215,7 @@ COMMANDS: dict[str, int] = {
     "GOTO_LINE": CM_GOTO_LINE,
     "RENDER": CM_RENDER,
     "OUTPUT": CM_OUTPUT,
+    "OUTPUT_CHANGES": CM_OUTPUT_CHANGES,
     "DATA_TREE": CM_DATA_TREE,
     "FLOW_MODEL": CM_FLOW_MODEL,
     "FLOW_FUNCTIONS": CM_FLOW_FUNCTIONS,
@@ -284,6 +286,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         Binding("ctrl+f7", "command('ADD_WATCH')", "Add watch", show=False, priority=True),
         Binding("ctrl+f3", "command('CALL_STACK')", "Call stack", show=False, priority=True),
         Binding("alt+f5", "command('OUTPUT')", "Output", show=False, priority=True),
+        Binding("shift+f5", "command('OUTPUT_CHANGES')", "Output changes", show=False, priority=True),
         Binding("ctrl+t", "command('DATA_TREE')", "Data tree", show=False, priority=True),
         # Turbo Pascal: Alt+F9 compile, Alt+F8 / Alt+F7 next / previous message.
         Binding("alt+f9", "command('CHECK')", "Check", show=False, priority=True),
@@ -382,6 +385,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     Separator(),
                     MenuItem(_('~C~heck'), CM_CHECK, "Alt+F9"),
                     MenuItem(_('~O~utput'), CM_OUTPUT, "Alt+F5"),
+                    MenuItem(_('Output changes'), CM_OUTPUT_CHANGES, "Shift+F5"),
                     Separator(),
                     MenuItem(_('~D~ata file...'), CM_DATA_FILE),
                     MenuItem(_('Refres~h~ template data'), CM_DATA_REFRESH),
@@ -994,6 +998,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 self.show_outline()
             case _ if command == CM_TRACE_RENDER:
                 await self.trace_render_command()
+            case _ if command == CM_OUTPUT_CHANGES:
+                self.show_output_changes()
             case _ if command == CM_OUTPUT:
                 output = self.output_window()
                 if output is not None:

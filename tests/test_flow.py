@@ -278,7 +278,8 @@ async def test_run_pause_resume_in_the_ide(project):
         saved = project / ".div/runner/flows/order.yml.context.json"
         assert read_saved(saved).resumable
         assert (project / ".div/runner/.gitignore").read_text(encoding="utf-8").splitlines()[-1] == "*"  # out of Git
-        assert config.load()["flows"][str(flow)] == {"context": "order.json", "root": "functions", "save": ".div/runner/flows/order.yml.context.json"}
+        assert config.load()["flows"][str(flow)] == {"context": "order.json", "root": "functions", "save": ".div/runner/flows/order.yml.context.json",
+                                                     "output": ""}
         await pilot.press("escape")
         app.raise_window(app.window_for(flow))
         await pilot.pause(0.2)
@@ -359,6 +360,82 @@ async def test_ctrl_f9_in_the_output_of_a_run_runs_its_flow_again(project):
         app.raise_window(app.output_window())
         await wait(pilot, lambda: isinstance(app.active_window(), OutputWindow), "the Output is not active")
         assert app.output_flow() is None and not app.wants_flow()
+
+
+GENERATE = """<?php
+
+declare(strict_types=1);
+
+return function (array &$context): string {
+    $dir = getcwd() . '/build';
+    file_put_contents("$dir/page.txt", "title\\nsecond version\\n");
+    unlink("$dir/old.txt");
+    @mkdir("$dir/sub");
+    file_put_contents("$dir/sub/new.txt", "new\\n");
+    return 'written';
+};
+"""
+
+
+@needs_runner
+async def test_a_run_shows_what_it_changed_in_the_output_folder(project):
+    """H2: the output folder (.div/outputs.json's, or the dialog's) is looked at before and after the run; the
+    Output lists what was added, changed and deleted there, and Shift+F5 shows how, in the Git viewer's diff
+    window, with no Git. divide writes nothing there itself."""
+    from divide import config
+    from divide.app import Divide
+    from divide.ui.flow import FlowDialog, OutputDiffWindow
+
+    function(project, "generate", GENERATE.split("declare(strict_types=1);\n\n", 1)[1])
+    flow = write(project, "flows/gen.yml", "id: gen\nblocks:\n  main:\n    steps:\n      generate:\n        activity: generate\n")
+    write(project, "build/page.txt", "title\nfirst version\n")
+    write(project, "build/old.txt", "old\n")
+    write(project, "build/same.txt", "same\n")
+    write(project, ".div/outputs.json", '{"folder": "build"}')
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        await pilot.press("shift+f5")  # nothing compared yet: said so, nothing opens
+        await pilot.pause(0.2)
+        assert not any(isinstance(w, OutputDiffWindow) for w in app.windows())
+
+        await pilot.press("ctrl+f9")
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
+        dialog = dialog_of(app, FlowDialog)
+        assert dialog.default_output == "build" and dialog.output_folder_text() == "build"
+        dialog.root_input.data = "functions"
+        dialog.output_input.data = ".."  # outside the project: refused, the dialog stays
+        await pilot.press("enter")
+        await pilot.pause(0.3)
+        assert dialog_of(app, FlowDialog) is dialog and (project / "build/old.txt").exists()
+        dialog.output_input.data = ""  # the project's
+        await pilot.press("enter")
+        output = lambda: app.output_window().view.text if app.output_window() else ""  # noqa: E731
+        await wait(pilot, lambda: "State: done" in output(), "the run did not end")
+        report = output()
+        assert "── output folder build ──" in report
+        assert "1 new, 1 changed, 1 deleted, 1 unchanged" in report
+        assert "+ build/sub/new.txt" in report and "M build/page.txt" in report and "- build/old.txt" in report
+        assert config.load()["flows"][str(flow)]["output"] == ""
+
+        await pilot.press("shift+f5")
+        await wait(pilot, lambda: isinstance(app.active_window(), OutputDiffWindow), "Shift+F5 opened no diff window")
+        rows = "\n".join(app.active_window().view.rows_text())
+        assert "build/page.txt" in rows and "second version" in rows and "first version" in rows
+        assert "build/sub/new.txt" in rows and "build/old.txt" in rows
+        # nothing in the folder was touched by divide: it is as the Flow left it
+        assert sorted(p.relative_to(project / "build").as_posix() for p in (project / "build").rglob("*") if p.is_file()) == [
+            "page.txt", "same.txt", "sub/new.txt"]
+
+        app.raise_window(app.window_for(flow.resolve()) or app.window_for(flow))
+        await pilot.pause(0.2)
+        await pilot.press("ctrl+f9")  # again: the same files written, nothing changed
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
+        write(project, "build/old.txt", "old\n")  # the Flow deletes it again
+        await pilot.press("enter")
+        await wait(pilot, lambda: "1 deleted, 3 unchanged" in output(), "the second run was not compared")
+        windows = [w for w in app.windows() if isinstance(w, OutputDiffWindow)]
+        assert len(windows) == 1
 
 
 @needs_runner

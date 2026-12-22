@@ -135,6 +135,7 @@ What the Flow and Function features keep in the project, under `.div/`:
 | Path | What | Kept out of Git by divide |
 |---|---|---|
 | `.div/runner.json` | where the project's Runner Functions are (function root, Module folders); optional | no |
+| `.div/outputs.json` | the output folder a run's changes are looked for in (`{"folder": "build"}`); optional, divide only reads it | no |
 | `.div/function-tests/` | Test Function scenarios, saved only when asked | no |
 | `.div/simulations/` | Flow Simulation doubles files, the team's, meant to be versioned | no |
 | `.div/simulation/` | Flow Simulation sessions: the Flow's YAML snapshot, doubles, context, Runner's session and traces (the last 20, at most 64 MiB) | yes, a `.gitignore` there |

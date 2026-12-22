@@ -273,6 +273,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 4. **Resume** continues a paused run from the saved context (`_flow_state`, `_flow_stack`) in a new PHP process; the Steps that already ran are not run again.
 - *Alt:* **Run** while the file holds a paused run asks before starting over.
 - *Alt:* Esc stops the run and leaves the saved context as it was.
+- *Alt:* with an output folder (the dialog's, remembered per Flow, else `.div/outputs.json`'s), divide looks at the folder before and after the run: the Output lists the files added, changed and deleted there, and Run > Output changes (Shift+F5) shows how in the Git viewer's diff window. Git is not needed; divide writes, reverts and deletes nothing there, and says what differs, not which program wrote it.
 
 ### UC21 Design a Runner Flow
 

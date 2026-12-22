@@ -10,6 +10,12 @@ box (Esc stops PHP); the Output window shows how it ended (done, paused,
 error, not saved, stopped), Runner's log, the resulting context and what
 the Flow printed; Runner's diagnostics and PHP's errors go to Messages.
 
+An output folder (the dialog's, else ``.div/outputs.json``'s) is looked at
+before and after the run (:mod:`divide.run.outputs`): the Output lists the
+files the run added, changed and deleted there, and Run > Output changes
+(Shift+F5) shows how, in the Git viewer's diff window. Git is not needed,
+and nothing in the folder is written, reverted or deleted.
+
 What divide decides, and nothing more: which file is run, with which
 context, saved where; that a paused run is never restarted, nor its saved
 context replaced, without the user saying so; that a stopped run leaves
@@ -20,6 +26,7 @@ from __future__ import annotations
 
 from divide.i18n import _
 
+import asyncio
 import json
 import shutil
 from pathlib import Path
@@ -34,11 +41,13 @@ from textual_vision.input_line import InputLine
 from textual_vision.label import Label
 
 from divide import config, themes
+from divide.run import outputs
 from divide.run.flowfunctions import load_settings, run_options
 from divide.run.flow import (FlowRun, Runner, Saved, check_context_file, check_context_text, default_checkpoint, find_runner,
                              is_managed, prepare_checkpoint, read_saved, run_flow)
 from divide.run.script import ScriptError, ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, browse_into, confirm, information
+from divide.ui.git import DiffWindow
 from divide.ui.progress import ProgressDialog, run_with_progress
 from divide.ui.windows import EditorWindow, MessageItem
 
@@ -64,7 +73,7 @@ def flow_settings(flow: Path) -> dict:
     here = saved.get(str(flow)) if isinstance(saved, dict) else None
     here = here if isinstance(here, dict) else {}
     return {"context": str(here.get("context") or ""), "root": str(here.get("root") or ""),
-            "save": str(here.get("save") or "")}
+            "save": str(here.get("save") or ""), "output": str(here.get("output") or "")}
 
 
 def flow_context(given: str, project: Path) -> dict:
@@ -88,7 +97,7 @@ def flow_context(given: str, project: Path) -> dict:
 def save_flow_settings(flow: Path, values: dict) -> None:
     settings = config.load()
     saved = settings.get("flows") if isinstance(settings.get("flows"), dict) else {}
-    saved[str(flow)] = {key: values[key] for key in ("context", "root", "save")}
+    saved[str(flow)] = {key: values.get(key, "") for key in ("context", "root", "save", "output")}
     settings["flows"] = saved
     config.save(settings)
 
@@ -125,23 +134,27 @@ class FlowDialog(TVDialog):
     """The initial context, function root and saved context of a Flow; Run or Resume."""
 
     DEFAULT_CSS = """
-    FlowDialog { width: 78; height: 19; }
+    FlowDialog { width: 78; height: 21; }
     FlowDialog InputLine { width: 1fr; }
     FlowDialog .flow-about { color: $text; background: $surface; height: 1; }
     FlowDialog .flow-saved { color: $text; background: $surface; height: 2; margin-top: 1; }
     FlowDialog .flow-real { height: 2; margin-top: 1; }
     """
 
-    def __init__(self, flow: Path, project: Path, runner: Runner, settings: dict, default_root: str = "") -> None:
+    def __init__(self, flow: Path, project: Path, runner: Runner, settings: dict, default_root: str = "",
+                 default_output: str = "") -> None:
         super().__init__(title=_('Run Flow'))
         self.flow, self.project, self.runner = flow, project, runner
         self.default_root = default_root  # the project's .div/runner.json root
+        self.default_output = default_output  # the project's .div/outputs.json folder
         self.context_input = InputLine(max_len=4096)
         self.context_input.data = settings["context"]
         self.root_input = InputLine(max_len=1024)
         self.root_input.data = settings["root"]
         self.save_input = InputLine(max_len=1024)
         self.save_input.data = settings["save"] or default_save(flow, project)
+        self.output_input = InputLine(max_len=1024)
+        self.output_input.data = settings.get("output", "")
         self.saved_line = Static("", classes="flow-saved", markup=False)
         self.run_button = Button(_('~R~un'), Command.OK, id="run")
         self.resume_button = Button(_('Res~u~me'), CM_FLOW_RESUME, id="resume")
@@ -162,6 +175,11 @@ class FlowDialog(TVDialog):
         yield Label(_('~S~ave context to, --save-context (empty: not saved)'), link=self.save_input)
         yield self.save_input
         yield self.saved_line
+        about = (_('~O~utput folder to compare before and after (empty: {folder}, from .div/outputs.json)').format(
+                 folder=self.default_output) if self.default_output
+                 else _('~O~utput folder to compare before and after (optional; relative to the project)'))
+        yield Label(about, link=self.output_input)
+        yield self.output_input
         yield Static(Text(REAL_RUN, style=themes.current().token_styles()["diag.warning"]), classes="flow-real")
         with Horizontal(classes="dlg-buttons"):
             yield self.run_button
@@ -221,6 +239,8 @@ class FlowDialog(TVDialog):
         line = self._browse_for
         if line is self.root_input:
             ok = await browse_into(self, line, _('Function root'), "*", self.project, folders=True)
+        elif line is self.output_input:
+            ok = await browse_into(self, line, _('Output folder'), "*", self.project, folders=True)
         elif line is self.save_input:
             target = self.path_of(line.data)
             start = target.parent if target is not None and target.parent.is_dir() else self.project
@@ -246,6 +266,8 @@ class FlowDialog(TVDialog):
             problem = _('The function root is not a folder: {path}').format(path=self._rel(root))
         if problem is None and save is not None and not save.parent.is_dir() and not is_managed(save, self.project):
             problem = _('No such folder for the saved context: {path}').format(path=self._rel(save.parent))
+        if problem is None:
+            problem = outputs.check_folder(self.project, self.output_folder_text())[1]
         if problem is None and choice == "resume":
             saved = read_saved(save) if save is not None else None
             if saved is None or not saved.resumable:
@@ -254,8 +276,12 @@ class FlowDialog(TVDialog):
             self.app.notify(problem, severity="error", timeout=6)
             return False
         self.values = {"context": self.context_input.data.strip(), "root": self.root_input.data.strip(),
-                       "save": self.save_input.data.strip()}
+                       "save": self.save_input.data.strip(), "output": self.output_input.data.strip()}
         return True
+
+    def output_folder_text(self) -> str:
+        """The output folder to compare: the one typed, else the project's (``.div/outputs.json``)."""
+        return self.output_input.data.strip() or self.default_output
 
     def valid(self, command: Command) -> bool:
         if command != Command.OK:
@@ -274,6 +300,7 @@ class FlowMixin:
     def _flow_init(self) -> None:
         self.last_flow: Path | None = None
         self.flow_messages: list[MessageItem] = []
+        self.output_changes: outputs.Changes | None = None  # the last run's, for Run > Output changes
 
     def wants_flow(self) -> bool:
         """Ctrl+F9 runs a Flow: the active editor is a YAML Flow, or the Output of its last run (and no PHP
@@ -323,7 +350,8 @@ class FlowMixin:
         if not runner.usable:
             await self.run_dialog(information(_('Run Flow'), runner.problem or ""))  # type: ignore[attr-defined]
             return
-        dialog = FlowDialog(flow, project, runner, flow_settings(flow), load_settings(project).root)
+        dialog = FlowDialog(flow, project, runner, flow_settings(flow), load_settings(project).root,
+                            outputs.project_default(project))
         if await self.run_dialog(dialog) != Command.OK or dialog.choice is None:  # type: ignore[attr-defined]
             return
         save_flow_settings(flow, dialog.values)
@@ -379,6 +407,9 @@ class FlowMixin:
 
         if save is not None:
             prepare_checkpoint(save, project)
+        shown_output = dialog.output_folder_text()
+        folder = outputs.check_folder(project, shown_output)[0]
+        before = await asyncio.to_thread(outputs.snapshot, folder) if folder is not None else None
         job = run_flow(runner, flow, cwd=project, context=context, context_text=typed, functions=functions,
                        save_to=save, resumed=resume, on_data=progress)
         try:
@@ -388,11 +419,16 @@ class FlowMixin:
             return None
         if run is None:
             return None
-        self.show_flow_result(run, project, save)
+        changes = None
+        if folder is not None and before is not None:
+            after = await asyncio.to_thread(outputs.snapshot, folder)
+            changes = outputs.compare(before, after, shown_output)
+        self.output_changes = changes
+        self.show_flow_result(run, project, save, changes)
         return run
 
     # ---------------------------------------------------------- results
-    def flow_report(self, run: FlowRun, project: Path, save: Path | None) -> str:
+    def flow_report(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None) -> str:
         """The Output window's text: how the run ended, Runner's log, the context, what the Flow printed."""
         def rel(path: Path) -> str:
             try:
@@ -420,6 +456,9 @@ class FlowMixin:
             lines.append(_('Ctrl+F9, Resume: continues the Flow from the saved context.'))
         for diagnostic in run.diagnostics:
             lines.append("runner: " + diagnostic)
+        if changes is not None:
+            lines += ["", _('── output folder {folder} ──').format(folder=changes.shown)]
+            lines += output_lines(changes)
         if run.logs:
             lines += ["", _('── log ──')]
             for entry in run.logs:
@@ -432,7 +471,7 @@ class FlowMixin:
             lines += ["", _('── stderr ──'), run.stderr.rstrip()]
         return "\n".join(lines) + "\n"
 
-    def show_flow_result(self, run: FlowRun, project: Path, save: Path | None) -> None:
+    def show_flow_result(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None) -> None:
         from divide.ui.runner import message_items
         from divide.ui.windows import OutputWindow
 
@@ -446,7 +485,7 @@ class FlowMixin:
         if output is None:
             output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
-        output.show(run.flow, self.flow_report(run, project, save), summary)
+        output.show(run.flow, self.flow_report(run, project, save, changes), summary)
         messages = self.messages_window()  # type: ignore[attr-defined]
         if problems and messages is None:
             messages = self._open_messages_window(layout=False)  # type: ignore[attr-defined]
@@ -461,11 +500,73 @@ class FlowMixin:
         self.notify(f"{run.flow.name}: {word}{hint}", timeout=4, severity="information" if ok else "error")  # type: ignore[attr-defined]
         self.update_status()  # type: ignore[attr-defined]
 
+    def show_output_changes(self) -> None:
+        """Run > Output changes (Shift+F5): how the last Flow run changed its output folder, in a diff window."""
+        changes = self.output_changes
+        if changes is None:
+            self.notify(_('No output folder was compared: name one in the Run Flow dialog (Ctrl+F9) or in '  # type: ignore[attr-defined]
+                          '.div/outputs.json, then run the Flow'), timeout=5)
+            return
+        if not changes.any:
+            self.notify(_('The last run changed nothing in {folder}').format(folder=changes.shown), timeout=4)  # type: ignore[attr-defined]
+            return
+        project = self.root  # type: ignore[attr-defined]
+        try:
+            prefix = changes.folder.relative_to(project.resolve()).as_posix()
+        except ValueError:
+            prefix = changes.shown
+        title = _('Output changes: {folder}').format(folder=changes.shown)
+        text = outputs.diff_text(changes, prefix)
+        window = next((w for w in self.windows() if isinstance(w, OutputDiffWindow)), None)  # type: ignore[attr-defined]
+        if window is not None:  # one such window: a later run's changes replace the earlier ones
+            window.key = window.title = title
+            window.root = project
+            window.view.show(text)
+        else:
+            window = OutputDiffWindow(title, text, project, number=self.free_number())  # type: ignore[attr-defined]
+            self.insert_window(window)  # type: ignore[attr-defined]
+        self.raise_window(window)  # type: ignore[attr-defined]
+
     def flow_items(self, path: Path | None) -> list[MessageItem]:
         """The last Flow run's messages, for the Messages window of ``path`` (or of nothing)."""
         if self.flow_messages and (path is None or path == self.last_flow):
             return list(self.flow_messages)
         return []
+
+
+class OutputDiffWindow(DiffWindow):
+    """Run > Output changes: the Git viewer's diff window, on what a run changed in its output folder (no Git
+    behind it). Enter opens the file at that line, from the project (the paths are the project's)."""
+
+    def __init__(self, title: str, text: str, root: Path, number: int = 0) -> None:
+        super().__init__(title, text, number=number)
+        self.root = root
+
+    def on_diff_view_line_chosen(self, message) -> None:
+        message.stop()
+        file = self.root / message.path
+        if not file.is_file():
+            self.app.notify(_('{file} is not there (deleted)').format(file=message.path), timeout=3)
+            return
+        self.app.run_worker(self._open(file, message.line), group="output-diff-open")
+
+    async def _open(self, file: Path, line: int) -> None:
+        win = await self.app.open_file(file)  # type: ignore[attr-defined]
+        if win is not None:
+            win.editor.go_to(max(0, line - 1))
+
+
+def output_lines(changes: outputs.Changes) -> list[str]:
+    """The Output's lines on an output folder: the counts, then each file with its mark."""
+    if not changes.any:
+        lines = [_('Nothing changed there ({n} file(s) looked at).').format(n=changes.unchanged)]
+    else:
+        lines = [outputs.summary(changes) + _(' (before and after the run; not which program wrote them)')]
+        lines += [f"{mark} {changes.shown.rstrip('/')}/{path}" for mark, path in changes.paths()]
+        lines.append(_('Run > Output changes (Shift+F5) shows how they changed.'))
+    if not changes.complete:
+        lines.append(_('Only the first {n} files were looked at.').format(n=outputs.MAX_FILES))
+    return lines
 
 
 def _state_line(run: FlowRun) -> str:
