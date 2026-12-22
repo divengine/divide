@@ -60,6 +60,8 @@ La **ventana Salida** muestra el informe:
 - **── contexto ──**: el contexto resultante, en JSON (con `_flow_state` y `_flow_stack` cuando está pausado).
 - **── stderr ──**: lo que imprimió el Flow y los diagnósticos de Runner. La línea de comandos de Runner los mantiene separados del contexto.
 
+Una ejecución deja el foco en la ventana Salida. **Ctrl+F9** ahí vuelve a ejecutar el mismo Flow: se abre Ejecutar Flow con lo que usó la última ejecución, y con **Reanudar** si quedó pausada. Si la ventana del Flow estaba cerrada, se vuelve a abrir. En la Salida de un render o de un script, Ctrl+F9 hace lo mismo que antes.
+
 La **ventana Mensajes** lista los diagnósticos de Runner (`runner: ...`) y los avisos y errores de PHP, con su lugar cuando PHP lo da.
 
 ![Un Flow ejecutado sin su raíz de funciones: el error en Salida, el diagnóstico de Runner en Mensajes](images/run-flow-error.png)

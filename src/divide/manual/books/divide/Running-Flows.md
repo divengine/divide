@@ -60,6 +60,8 @@ The **Output window** shows the report:
 - **── context ──**: the resulting context, as JSON (with `_flow_state` and `_flow_stack` when paused).
 - **── stderr ──**: what the Flow printed and Runner's diagnostics. Runner's command line keeps them apart from the context.
 
+A run leaves the focus on the Output window. **Ctrl+F9** there runs the same Flow again: Run Flow opens with what the last run used, with **Resume** for a paused run. If the Flow's window was closed, it is opened again. In the Output of a render or a script, Ctrl+F9 does what it did before.
+
 The **Messages window** lists Runner's diagnostics (`runner: ...`) and PHP's warnings and errors, with their place when PHP gives one.
 
 ![A Flow run without its function root: the error in Output, Runner's diagnostic in Messages](images/run-flow-error.png)
