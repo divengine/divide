@@ -385,6 +385,7 @@ async def test_a_run_shows_what_it_changed_in_the_output_folder(project):
     from divide import config
     from divide.app import Divide
     from divide.ui.flow import FlowDialog, OutputDiffWindow
+    from divide.ui.progress import ProgressScreen
 
     function(project, "generate", GENERATE.split("declare(strict_types=1);\n\n", 1)[1])
     flow = write(project, "flows/gen.yml", "id: gen\nblocks:\n  main:\n    steps:\n      generate:\n        activity: generate\n")
@@ -418,6 +419,8 @@ async def test_a_run_shows_what_it_changed_in_the_output_folder(project):
         assert "+ build/sub/new.txt" in report and "M build/page.txt" in report and "- build/old.txt" in report
         assert config.load()["flows"][str(flow)]["output"] == ""
 
+        # the run's progress box closes on a timer, after the Output is shown; until then any key only closes it
+        await wait(pilot, lambda: not isinstance(app.screen, ProgressScreen), "the progress box stayed open")
         await pilot.press("shift+f5")
         await wait(pilot, lambda: isinstance(app.active_window(), OutputDiffWindow), "Shift+F5 opened no diff window")
         rows = "\n".join(app.active_window().view.rows_text())
