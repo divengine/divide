@@ -403,6 +403,16 @@ msgstr ""
 msgid "About"
 msgstr ""
 
+msgid "Accept output"
+msgstr ""
+
+msgid "Accept output as approved..."
+msgstr ""
+
+#, python-brace-format
+msgid "Accepted: {written} file(s) written and {deleted} deleted in {approved}"
+msgstr ""
+
 #, python-brace-format
 msgid "Add a double for {names} to {path}? The rest of the file stays as it is."
 msgstr ""
@@ -436,6 +446,9 @@ msgstr ""
 msgid "An IDE for developing generators with the Divengine ecosystem."
 msgstr ""
 
+msgid "An approved folder needs an output folder to compare with it"
+msgstr ""
+
 msgid "An empty context: empty the line to remove the attribute instead"
 msgstr ""
 
@@ -451,6 +464,16 @@ msgstr ""
 msgid ""
 "Another id renames the Step and the calls and jumps to it; its activity's"
 " result is then stored under the new id."
+msgstr ""
+
+msgid "Approved differences"
+msgstr ""
+
+#, python-brace-format
+msgid "Approved differences: {approved} -> {output}"
+msgstr ""
+
+msgid "Approved output"
 msgstr ""
 
 #, python-brace-format
@@ -1752,6 +1775,14 @@ msgstr ""
 
 #, python-brace-format
 msgid ""
+"Make the output of the last run, {output}, the approved output in "
+"{approved}?\n"
+"\n"
+"{written} file(s) will be written there and {deleted} deleted."
+msgstr ""
+
+#, python-brace-format
+msgid ""
 "Make {file}, the project's function root ({root}) and Module folders, "
 "shared with the team in Git?"
 msgstr ""
@@ -1894,6 +1925,12 @@ msgid "No Function to test"
 msgstr ""
 
 msgid "No Xdebug: it serves, but requests cannot be debugged"
+msgstr ""
+
+msgid ""
+"No approved output was compared: name one in the Run Flow dialog "
+"(Ctrl+F9) or in .div/outputs.json, with an output folder, then run the "
+"Flow"
 msgstr ""
 
 msgid "No branch is checked out (detached HEAD): switch to a branch first."
@@ -2071,6 +2108,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Only the first {n} files were looked at."
+msgstr ""
+
+#, python-brace-format
+msgid "Only the first {n} files were looked at: nothing accepted"
 msgstr ""
 
 msgid "Only the lookups: no Runner to compile the Flow."
@@ -2504,6 +2545,11 @@ msgid "Router ~s~cript (optional: every request goes to it)"
 msgstr ""
 
 msgid "Ro~u~ter..."
+msgstr ""
+
+msgid ""
+"Run > Approved differences shows how; Run > Accept output as approved "
+"makes it the approved one."
 msgstr ""
 
 msgid "Run > Output changes (Shift+F5) shows how they changed."
@@ -3027,6 +3073,24 @@ msgstr ""
 msgid "The address is host:port, as in 127.0.0.1:8000 or localhost:8080."
 msgstr ""
 
+#, python-brace-format
+msgid "The approved folder and the output folder cannot hold one another: {path}"
+msgstr ""
+
+msgid "The approved folder cannot be in .div: that is divide's own"
+msgstr ""
+
+msgid "The approved folder cannot be the whole project"
+msgstr ""
+
+#, python-brace-format
+msgid "The approved folder is not a folder: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "The approved folder must be inside the project: {path}"
+msgstr ""
+
 msgid "The blocks are written another way: add the Block in the code (Ctrl+T)"
 msgstr ""
 
@@ -3220,6 +3284,11 @@ msgstr ""
 msgid "The first Block is where the Flow starts: it will be {block}. Move it?"
 msgstr ""
 
+msgid ""
+"The folders changed since they were compared: run the Flow again, then "
+"accept"
+msgstr ""
+
 #, python-brace-format
 msgid "The function root is not a folder: {path}"
 msgstr ""
@@ -3284,6 +3353,14 @@ msgstr ""
 
 #, python-brace-format
 msgid "The output folder must be inside the project: {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "The output is the approved output ({n} file(s))."
+msgstr ""
+
+#, python-brace-format
+msgid "The output of the last run is the approved output in {folder}"
 msgstr ""
 
 msgid "The port is a number from 1 to 65535 (8765 by default)."
@@ -4810,6 +4887,12 @@ msgid "{added} new, {changed} changed, {deleted} deleted, {unchanged} unchanged"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{added} not approved yet, {changed} differ, {deleted} missing, "
+"{unchanged} as approved"
+msgstr ""
+
+#, python-brace-format
 msgid "{address}: Address already in use (another server is listening there)"
 msgstr ""
 
@@ -5325,6 +5408,18 @@ msgid "{path} cannot be read: {error}"
 msgstr ""
 
 #, python-brace-format
+msgid "{path} changed while accepting: run the Flow again"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} could not be read: nothing accepted"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} is a symbolic link: links are not accepted, nothing was"
+msgstr ""
+
+#, python-brace-format
 msgid "{path} is already there: open it instead"
 msgstr ""
 
@@ -5362,6 +5457,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{path} is outside the project: divide only reads it"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} is under a symbolic link in the approved folder: nothing accepted"
 msgstr ""
 
 #, python-brace-format
@@ -5573,6 +5672,15 @@ msgid "~A~llow in this project"
 msgstr ""
 
 msgid "~A~llowed functions (separated by ,)"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"~A~pproved output to compare it with (empty: {folder}, from "
+".div/outputs.json)"
+msgstr ""
+
+msgid "~A~pproved output to compare it with (optional; relative to the project)"
 msgstr ""
 
 msgid "~A~rray"
@@ -6205,6 +6313,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "── Flow {name}: {state} ──"
+msgstr ""
+
+#, python-brace-format
+msgid "── approved output {folder} ──"
 msgstr ""
 
 msgid "── context ──"

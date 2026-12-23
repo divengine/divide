@@ -443,6 +443,16 @@ msgstr ""
 msgid "About"
 msgstr "Acerca de"
 
+msgid "Accept output"
+msgstr "Aceptar la salida"
+
+msgid "Accept output as approved..."
+msgstr "Aceptar la salida como aprobada..."
+
+#, python-brace-format
+msgid "Accepted: {written} file(s) written and {deleted} deleted in {approved}"
+msgstr "Aceptada: {written} archivo(s) escritos y {deleted} borrados en {approved}"
+
 #, python-brace-format
 msgid "Add a double for {names} to {path}? The rest of the file stays as it is."
 msgstr ""
@@ -478,6 +488,9 @@ msgstr "Un IDE para desarrollar generadores con el ecosistema Divengine"
 msgid "An IDE for developing generators with the Divengine ecosystem."
 msgstr "Un IDE para desarrollar generadores con el ecosistema Divengine."
 
+msgid "An approved folder needs an output folder to compare with it"
+msgstr "Una carpeta aprobada necesita una carpeta de salida con la que compararla"
+
 msgid "An empty context: empty the line to remove the attribute instead"
 msgstr "Un contexto vacío: deja la línea vacía para quitar el atributo"
 
@@ -498,6 +511,16 @@ msgid ""
 msgstr ""
 "Otro id renombra el Step y los call y jump que llevan a él; el resultado "
 "de su activity se guarda entonces con el id nuevo."
+
+msgid "Approved differences"
+msgstr "Diferencias con la aprobada"
+
+#, python-brace-format
+msgid "Approved differences: {approved} -> {output}"
+msgstr "Diferencias con la aprobada: {approved} -> {output}"
+
+msgid "Approved output"
+msgstr "Salida aprobada"
 
 #, python-brace-format
 msgid "Arguments: {args}"
@@ -1883,6 +1906,18 @@ msgstr "Creado {path}"
 
 #, python-brace-format
 msgid ""
+"Make the output of the last run, {output}, the approved output in "
+"{approved}?\n"
+"\n"
+"{written} file(s) will be written there and {deleted} deleted."
+msgstr ""
+"¿Hacer de la salida de la última ejecución, {output}, la salida aprobada "
+"en {approved}?\n"
+"\n"
+"Se escribirán ahí {written} archivo(s) y se borrarán {deleted}."
+
+#, python-brace-format
+msgid ""
 "Make {file}, the project's function root ({root}) and Module folders, "
 "shared with the team in Git?"
 msgstr ""
@@ -2030,6 +2065,15 @@ msgstr "No hay Function que probar"
 
 msgid "No Xdebug: it serves, but requests cannot be debugged"
 msgstr "Sin Xdebug: sirve las páginas, pero las peticiones no se pueden depurar"
+
+msgid ""
+"No approved output was compared: name one in the Run Flow dialog "
+"(Ctrl+F9) or in .div/outputs.json, with an output folder, then run the "
+"Flow"
+msgstr ""
+"No se comparó ninguna salida aprobada: indica una en el diálogo Ejecutar "
+"Flow (Ctrl+F9) o en .div/outputs.json, junto con una carpeta de salida, y"
+" ejecuta el Flow"
 
 msgid "No branch is checked out (detached HEAD): switch to a branch first."
 msgstr "No hay ninguna rama activa (HEAD separado): cambia antes a una rama."
@@ -2215,6 +2259,10 @@ msgstr ""
 #, python-brace-format
 msgid "Only the first {n} files were looked at."
 msgstr "Solo se revisaron los primeros {n} archivos."
+
+#, python-brace-format
+msgid "Only the first {n} files were looked at: nothing accepted"
+msgstr "Solo se revisaron los primeros {n} archivos: no se aceptó nada"
 
 msgid "Only the lookups: no Runner to compile the Flow."
 msgstr "Solo las búsquedas: no hay Runner que compile el Flow."
@@ -2675,6 +2723,13 @@ msgstr "Script ~e~nrutador (opcional: recibe todas las peticiones)"
 
 msgid "Ro~u~ter..."
 msgstr "Enru~t~ador..."
+
+msgid ""
+"Run > Approved differences shows how; Run > Accept output as approved "
+"makes it the approved one."
+msgstr ""
+"Ejecutar > Diferencias con la aprobada muestra cómo; Ejecutar > Aceptar "
+"la salida como aprobada la convierte en la aprobada."
 
 msgid "Run > Output changes (Shift+F5) shows how they changed."
 msgstr "Ejecutar > Cambios en la salida (Shift+F5) muestra cómo cambiaron."
@@ -3238,6 +3293,26 @@ msgstr ""
 msgid "The address is host:port, as in 127.0.0.1:8000 or localhost:8080."
 msgstr "La dirección es host:puerto, como 127.0.0.1:8000 o localhost:8080."
 
+#, python-brace-format
+msgid "The approved folder and the output folder cannot hold one another: {path}"
+msgstr ""
+"La carpeta aprobada y la carpeta de salida no pueden contenerse una a "
+"otra: {path}"
+
+msgid "The approved folder cannot be in .div: that is divide's own"
+msgstr "La carpeta aprobada no puede estar en .div: es la de divide"
+
+msgid "The approved folder cannot be the whole project"
+msgstr "La carpeta aprobada no puede ser todo el proyecto"
+
+#, python-brace-format
+msgid "The approved folder is not a folder: {path}"
+msgstr "La carpeta aprobada no es una carpeta: {path}"
+
+#, python-brace-format
+msgid "The approved folder must be inside the project: {path}"
+msgstr "La carpeta aprobada debe estar dentro del proyecto: {path}"
+
 msgid "The blocks are written another way: add the Block in the code (Ctrl+T)"
 msgstr ""
 "Los blocks están escritos de otra forma: añade el Block en el código "
@@ -3478,6 +3553,13 @@ msgstr "El archivo que hay allí {problem}: Reanudar no puede usarlo."
 msgid "The first Block is where the Flow starts: it will be {block}. Move it?"
 msgstr "El primer Block es donde empieza el Flow: será {block}. ¿Moverlo?"
 
+msgid ""
+"The folders changed since they were compared: run the Flow again, then "
+"accept"
+msgstr ""
+"Las carpetas cambiaron desde que se compararon: ejecuta el Flow otra vez "
+"y luego acepta"
+
 #, python-brace-format
 msgid "The function root is not a folder: {path}"
 msgstr "La raíz de funciones no es una carpeta: {path}"
@@ -3555,6 +3637,14 @@ msgstr "La carpeta de salida no es una carpeta: {path}"
 #, python-brace-format
 msgid "The output folder must be inside the project: {path}"
 msgstr "La carpeta de salida debe estar dentro del proyecto: {path}"
+
+#, python-brace-format
+msgid "The output is the approved output ({n} file(s))."
+msgstr "La salida es la salida aprobada ({n} archivo(s))."
+
+#, python-brace-format
+msgid "The output of the last run is the approved output in {folder}"
+msgstr "La salida de la última ejecución es la salida aprobada en {folder}"
 
 msgid "The port is a number from 1 to 65535 (8765 by default)."
 msgstr "El puerto es un número de 1 a 65535 (8765 por defecto)."
@@ -5173,6 +5263,14 @@ msgstr ""
 "cambios"
 
 #, python-brace-format
+msgid ""
+"{added} not approved yet, {changed} differ, {deleted} missing, "
+"{unchanged} as approved"
+msgstr ""
+"{added} sin aprobar aún, {changed} distintos, {deleted} ausentes, "
+"{unchanged} como los aprobados"
+
+#, python-brace-format
 msgid "{address}: Address already in use (another server is listening there)"
 msgstr "{address}: la dirección ya está en uso (otro servidor escucha allí)"
 
@@ -5729,6 +5827,20 @@ msgid "{path} cannot be read: {error}"
 msgstr "{path} no se puede leer: {error}"
 
 #, python-brace-format
+msgid "{path} changed while accepting: run the Flow again"
+msgstr "{path} cambió mientras se aceptaba: ejecuta el Flow otra vez"
+
+#, python-brace-format
+msgid "{path} could not be read: nothing accepted"
+msgstr "No se pudo leer {path}: no se aceptó nada"
+
+#, python-brace-format
+msgid "{path} is a symbolic link: links are not accepted, nothing was"
+msgstr ""
+"{path} es un enlace simbólico: los enlaces no se aceptan, y no se aceptó "
+"nada"
+
+#, python-brace-format
 msgid "{path} is already there: open it instead"
 msgstr "{path} ya existe: ábrelo en su lugar"
 
@@ -5767,6 +5879,12 @@ msgstr "{path} no es un archivo de escenarios"
 #, python-brace-format
 msgid "{path} is outside the project: divide only reads it"
 msgstr "{path} está fuera del proyecto: divide solo lo lee"
+
+#, python-brace-format
+msgid "{path} is under a symbolic link in the approved folder: nothing accepted"
+msgstr ""
+"{path} está bajo un enlace simbólico en la carpeta aprobada: no se aceptó"
+" nada"
 
 #, python-brace-format
 msgid "{program} could not answer"
@@ -5984,6 +6102,17 @@ msgstr "~P~ermitir en este proyecto"
 
 msgid "~A~llowed functions (separated by ,)"
 msgstr "Funciones ~p~ermitidas (separadas por ,)"
+
+#, python-brace-format
+msgid ""
+"~A~pproved output to compare it with (empty: {folder}, from "
+".div/outputs.json)"
+msgstr ""
+"Salida ~a~probada con la que compararla (vacío: {folder}, de "
+".div/outputs.json)"
+
+msgid "~A~pproved output to compare it with (optional; relative to the project)"
+msgstr "Salida ~a~probada con la que compararla (opcional; relativa al proyecto)"
 
 msgid "~A~rray"
 msgstr "~A~rray"
@@ -6620,6 +6749,10 @@ msgstr "~Z~oom"
 #, python-brace-format
 msgid "── Flow {name}: {state} ──"
 msgstr "── Flow {name}: {state} ──"
+
+#, python-brace-format
+msgid "── approved output {folder} ──"
+msgstr "── salida aprobada {folder} ──"
 
 msgid "── context ──"
 msgstr "── contexto ──"

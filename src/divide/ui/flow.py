@@ -73,7 +73,8 @@ def flow_settings(flow: Path) -> dict:
     here = saved.get(str(flow)) if isinstance(saved, dict) else None
     here = here if isinstance(here, dict) else {}
     return {"context": str(here.get("context") or ""), "root": str(here.get("root") or ""),
-            "save": str(here.get("save") or ""), "output": str(here.get("output") or "")}
+            "save": str(here.get("save") or ""), "output": str(here.get("output") or ""),
+            "approved": str(here.get("approved") or "")}
 
 
 def flow_context(given: str, project: Path) -> dict:
@@ -97,7 +98,7 @@ def flow_context(given: str, project: Path) -> dict:
 def save_flow_settings(flow: Path, values: dict) -> None:
     settings = config.load()
     saved = settings.get("flows") if isinstance(settings.get("flows"), dict) else {}
-    saved[str(flow)] = {key: values.get(key, "") for key in ("context", "root", "save", "output")}
+    saved[str(flow)] = {key: values.get(key, "") for key in ("context", "root", "save", "output", "approved")}
     settings["flows"] = saved
     config.save(settings)
 
@@ -134,7 +135,7 @@ class FlowDialog(TVDialog):
     """The initial context, function root and saved context of a Flow; Run or Resume."""
 
     DEFAULT_CSS = """
-    FlowDialog { width: 78; height: 21; }
+    FlowDialog { width: 78; height: 23; }
     FlowDialog InputLine { width: 1fr; }
     FlowDialog .flow-about { color: $text; background: $surface; height: 1; }
     FlowDialog .flow-saved { color: $text; background: $surface; height: 2; margin-top: 1; }
@@ -142,11 +143,12 @@ class FlowDialog(TVDialog):
     """
 
     def __init__(self, flow: Path, project: Path, runner: Runner, settings: dict, default_root: str = "",
-                 default_output: str = "") -> None:
+                 default_output: str = "", default_approved: str = "") -> None:
         super().__init__(title=_('Run Flow'))
         self.flow, self.project, self.runner = flow, project, runner
         self.default_root = default_root  # the project's .div/runner.json root
         self.default_output = default_output  # the project's .div/outputs.json folder
+        self.default_approved = default_approved  # and its approved folder
         self.context_input = InputLine(max_len=4096)
         self.context_input.data = settings["context"]
         self.root_input = InputLine(max_len=1024)
@@ -155,6 +157,8 @@ class FlowDialog(TVDialog):
         self.save_input.data = settings["save"] or default_save(flow, project)
         self.output_input = InputLine(max_len=1024)
         self.output_input.data = settings.get("output", "")
+        self.approved_input = InputLine(max_len=1024)
+        self.approved_input.data = settings.get("approved", "")
         self.saved_line = Static("", classes="flow-saved", markup=False)
         self.run_button = Button(_('~R~un'), Command.OK, id="run")
         self.resume_button = Button(_('Res~u~me'), CM_FLOW_RESUME, id="resume")
@@ -180,6 +184,11 @@ class FlowDialog(TVDialog):
                  else _('~O~utput folder to compare before and after (optional; relative to the project)'))
         yield Label(about, link=self.output_input)
         yield self.output_input
+        about = (_('~A~pproved output to compare it with (empty: {folder}, from .div/outputs.json)').format(
+                 folder=self.default_approved) if self.default_approved
+                 else _('~A~pproved output to compare it with (optional; relative to the project)'))
+        yield Label(about, link=self.approved_input)
+        yield self.approved_input
         yield Static(Text(REAL_RUN, style=themes.current().token_styles()["diag.warning"]), classes="flow-real")
         with Horizontal(classes="dlg-buttons"):
             yield self.run_button
@@ -241,6 +250,8 @@ class FlowDialog(TVDialog):
             ok = await browse_into(self, line, _('Function root'), "*", self.project, folders=True)
         elif line is self.output_input:
             ok = await browse_into(self, line, _('Output folder'), "*", self.project, folders=True)
+        elif line is self.approved_input:
+            ok = await browse_into(self, line, _('Approved output'), "*", self.project, folders=True)
         elif line is self.save_input:
             target = self.path_of(line.data)
             start = target.parent if target is not None and target.parent.is_dir() else self.project
@@ -267,7 +278,9 @@ class FlowDialog(TVDialog):
         if problem is None and save is not None and not save.parent.is_dir() and not is_managed(save, self.project):
             problem = _('No such folder for the saved context: {path}').format(path=self._rel(save.parent))
         if problem is None:
-            problem = outputs.check_folder(self.project, self.output_folder_text())[1]
+            output, problem = outputs.check_folder(self.project, self.output_folder_text())
+            if problem is None:
+                problem = outputs.check_approved(self.project, self.approved_folder_text(), output)[1]
         if problem is None and choice == "resume":
             saved = read_saved(save) if save is not None else None
             if saved is None or not saved.resumable:
@@ -276,12 +289,17 @@ class FlowDialog(TVDialog):
             self.app.notify(problem, severity="error", timeout=6)
             return False
         self.values = {"context": self.context_input.data.strip(), "root": self.root_input.data.strip(),
-                       "save": self.save_input.data.strip(), "output": self.output_input.data.strip()}
+                       "save": self.save_input.data.strip(), "output": self.output_input.data.strip(),
+                       "approved": self.approved_input.data.strip()}
         return True
 
     def output_folder_text(self) -> str:
         """The output folder to compare: the one typed, else the project's (``.div/outputs.json``)."""
         return self.output_input.data.strip() or self.default_output
+
+    def approved_folder_text(self) -> str:
+        """The approved folder to compare the output with: the one typed, else the project's."""
+        return self.approved_input.data.strip() or self.default_approved
 
     def valid(self, command: Command) -> bool:
         if command != Command.OK:
@@ -301,6 +319,7 @@ class FlowMixin:
         self.last_flow: Path | None = None
         self.flow_messages: list[MessageItem] = []
         self.output_changes: outputs.Changes | None = None  # the last run's, for Run > Output changes
+        self.approval: outputs.Approval | None = None  # the last run's output against the approved one
 
     def wants_flow(self) -> bool:
         """Ctrl+F9 runs a Flow: the active editor is a YAML Flow, or the Output of its last run (and no PHP
@@ -351,7 +370,7 @@ class FlowMixin:
             await self.run_dialog(information(_('Run Flow'), runner.problem or ""))  # type: ignore[attr-defined]
             return
         dialog = FlowDialog(flow, project, runner, flow_settings(flow), load_settings(project).root,
-                            outputs.project_default(project))
+                            outputs.project_default(project), outputs.project_default(project, "approved"))
         if await self.run_dialog(dialog) != Command.OK or dialog.choice is None:  # type: ignore[attr-defined]
             return
         save_flow_settings(flow, dialog.values)
@@ -409,6 +428,8 @@ class FlowMixin:
             prepare_checkpoint(save, project)
         shown_output = dialog.output_folder_text()
         folder = outputs.check_folder(project, shown_output)[0]
+        shown_approved = dialog.approved_folder_text()
+        approved = outputs.check_approved(project, shown_approved, folder)[0]
         before = await asyncio.to_thread(outputs.snapshot, folder) if folder is not None else None
         job = run_flow(runner, flow, cwd=project, context=context, context_text=typed, functions=functions,
                        save_to=save, resumed=resume, on_data=progress)
@@ -419,16 +440,21 @@ class FlowMixin:
             return None
         if run is None:
             return None
-        changes = None
+        changes = approval = None
         if folder is not None and before is not None:
             after = await asyncio.to_thread(outputs.snapshot, folder)
             changes = outputs.compare(before, after, shown_output)
+            if approved is not None:
+                look = await asyncio.to_thread(outputs.snapshot, approved)
+                approval = outputs.Approval(approved, shown_approved, outputs.compare(look, after, shown_output))
         self.output_changes = changes
-        self.show_flow_result(run, project, save, changes)
+        self.approval = approval
+        self.show_flow_result(run, project, save, changes, approval)
         return run
 
     # ---------------------------------------------------------- results
-    def flow_report(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None) -> str:
+    def flow_report(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None,
+                    approval: outputs.Approval | None = None) -> str:
         """The Output window's text: how the run ended, Runner's log, the context, what the Flow printed."""
         def rel(path: Path) -> str:
             try:
@@ -459,6 +485,9 @@ class FlowMixin:
         if changes is not None:
             lines += ["", _('── output folder {folder} ──').format(folder=changes.shown)]
             lines += output_lines(changes)
+        if approval is not None:
+            lines += ["", _('── approved output {folder} ──').format(folder=approval.shown)]
+            lines += approval_lines(approval)
         if run.logs:
             lines += ["", _('── log ──')]
             for entry in run.logs:
@@ -471,7 +500,8 @@ class FlowMixin:
             lines += ["", _('── stderr ──'), run.stderr.rstrip()]
         return "\n".join(lines) + "\n"
 
-    def show_flow_result(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None) -> None:
+    def show_flow_result(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None,
+                         approval: outputs.Approval | None = None) -> None:
         from divide.ui.runner import message_items
         from divide.ui.windows import OutputWindow
 
@@ -485,7 +515,7 @@ class FlowMixin:
         if output is None:
             output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(output)  # type: ignore[attr-defined]
-        output.show(run.flow, self.flow_report(run, project, save, changes), summary)
+        output.show(run.flow, self.flow_report(run, project, save, changes, approval), summary)
         messages = self.messages_window()  # type: ignore[attr-defined]
         if problems and messages is None:
             messages = self._open_messages_window(layout=False)  # type: ignore[attr-defined]
@@ -516,16 +546,69 @@ class FlowMixin:
         except ValueError:
             prefix = changes.shown
         title = _('Output changes: {folder}').format(folder=changes.shown)
-        text = outputs.diff_text(changes, prefix)
-        window = next((w for w in self.windows() if isinstance(w, OutputDiffWindow)), None)  # type: ignore[attr-defined]
-        if window is not None:  # one such window: a later run's changes replace the earlier ones
+        self._show_output_diff(OutputDiffWindow, title, outputs.diff_text(changes, prefix))
+
+    def _show_output_diff(self, kind: type, title: str, text: str) -> None:
+        """One window of ``kind``: a later run's differences replace the earlier ones."""
+        project = self.root  # type: ignore[attr-defined]
+        window = next((w for w in self.windows() if type(w) is kind), None)  # type: ignore[attr-defined]
+        if window is not None:
             window.key = window.title = title
             window.root = project
             window.view.show(text)
         else:
-            window = OutputDiffWindow(title, text, project, number=self.free_number())  # type: ignore[attr-defined]
+            window = kind(title, text, project, number=self.free_number())  # type: ignore[attr-defined]
             self.insert_window(window)  # type: ignore[attr-defined]
         self.raise_window(window)  # type: ignore[attr-defined]
+
+    def _approval_or_say(self) -> outputs.Approval | None:
+        approval = self.approval
+        if approval is None:
+            self.notify(_('No approved output was compared: name one in the Run Flow dialog (Ctrl+F9) or in '  # type: ignore[attr-defined]
+                          '.div/outputs.json, with an output folder, then run the Flow'), timeout=5)
+            return None
+        if not approval.changes.any:
+            self.notify(_('The output of the last run is the approved output in {folder}').format(folder=approval.shown), timeout=4)  # type: ignore[attr-defined]
+            return None
+        return approval
+
+    def show_approved_differences(self) -> None:
+        """Run > Approved differences: how the last run's output differs from the approved one, as a diff
+        from the approved folder to the output (Enter opens the output's file)."""
+        approval = self._approval_or_say()
+        if approval is None:
+            return
+        changes = approval.changes
+        try:
+            prefix = changes.folder.relative_to(self.root.resolve()).as_posix()  # type: ignore[attr-defined]
+        except ValueError:
+            prefix = changes.shown
+        title = _('Approved differences: {approved} -> {output}').format(approved=approval.shown, output=changes.shown)
+        self._show_output_diff(ApprovedDiffWindow, title, outputs.diff_text(changes, prefix))
+
+    async def accept_output(self) -> None:
+        """Run > Accept output as approved: after a confirmation, the approved folder becomes what the last
+        run wrote (the only time divide writes there)."""
+        approval = self._approval_or_say()
+        if approval is None:
+            return
+        c = approval.changes
+        text = _('Make the output of the last run, {output}, the approved output in {approved}?\n\n'
+                 '{written} file(s) will be written there and {deleted} deleted.').format(
+                     output=c.shown, approved=approval.shown, written=len(c.added) + len(c.changed), deleted=len(c.deleted))
+        if await self.run_dialog(confirm(_('Accept output'), text)) != Command.YES:  # type: ignore[attr-defined]
+            return
+        try:
+            written, deleted = await asyncio.to_thread(outputs.accept, approval)
+        except (outputs.AcceptError, OSError) as exc:
+            await self.run_dialog(information(_('Accept output'), str(exc)))  # type: ignore[attr-defined]
+            return
+        look = await asyncio.to_thread(outputs.snapshot, approval.approved)
+        self.approval = outputs.Approval(approval.approved, approval.shown, outputs.compare(look, c.after, c.shown))  # type: ignore[arg-type]
+        for window in [w for w in self.windows() if type(w) is ApprovedDiffWindow]:  # type: ignore[attr-defined]
+            window.view.show("")
+        self.notify(_('Accepted: {written} file(s) written and {deleted} deleted in {approved}').format(  # type: ignore[attr-defined]
+            written=written, deleted=deleted, approved=approval.shown), timeout=5)
 
     def flow_items(self, path: Path | None) -> list[MessageItem]:
         """The last Flow run's messages, for the Messages window of ``path`` (or of nothing)."""
@@ -554,6 +637,25 @@ class OutputDiffWindow(DiffWindow):
         win = await self.app.open_file(file)  # type: ignore[attr-defined]
         if win is not None:
             win.editor.go_to(max(0, line - 1))
+
+
+class ApprovedDiffWindow(OutputDiffWindow):
+    """Run > Approved differences: from the approved folder to the last run's output; Enter opens the
+    output's file."""
+
+
+def approval_lines(approval: outputs.Approval) -> list[str]:
+    """The Output's lines on the approved output: as approved, or the counts and each file with its mark."""
+    changes = approval.changes
+    if not changes.any:
+        lines = [_('The output is the approved output ({n} file(s)).').format(n=changes.unchanged)]
+    else:
+        lines = [outputs.approval_summary(approval)]
+        lines += [f"{mark} {changes.shown.rstrip('/')}/{path}" for mark, path in changes.paths()]
+        lines.append(_('Run > Approved differences shows how; Run > Accept output as approved makes it the approved one.'))
+    if not changes.complete:
+        lines.append(_('Only the first {n} files were looked at.').format(n=outputs.MAX_FILES))
+    return lines
 
 
 def output_lines(changes: outputs.Changes) -> list[str]:

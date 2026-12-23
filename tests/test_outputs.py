@@ -123,3 +123,104 @@ def test_links_are_not_followed(tmp_path):
     assert set(look.entries) == {"link.txt", "dir"}
     assert look.entries["link.txt"] == outputs.Entry("link", digest=str(secret))
     assert all(entry.data is None for entry in look.entries.values())
+
+
+# ---------------------------------------------------------------- approved output (H3)
+def approval(root: Path, approved: str = "approved", output: str = "build") -> outputs.Approval:
+    folder = (root / approved).resolve()
+    look = outputs.compare(outputs.snapshot(folder), outputs.snapshot((root / output).resolve()), output)
+    return outputs.Approval(folder, approved, look)
+
+
+def test_the_approved_folder_is_the_projects_and_apart_from_the_output(tmp_path):
+    build = (tmp_path / "build").resolve()
+    write(tmp_path / "file.txt", "x")
+    write(tmp_path / ".div/outputs.json", '{"folder": "build", "approved": "tests/approved"}')
+    assert outputs.project_default(tmp_path, "approved") == "tests/approved"
+    assert outputs.check_approved(tmp_path, "", build) == (None, None)
+    assert outputs.check_approved(tmp_path, "tests/approved", build) == ((tmp_path / "tests/approved").resolve(), None)
+    for text, output, why in (("..", build, "inside the project"), (".", build, "whole project"),
+                              (".div/ok", build, ".div"), ("file.txt", build, "not a folder"),
+                              ("approved", None, "needs an output folder"),
+                              ("build/approved", build, "hold one another"), ("build", build, "hold one another"),
+                              ("out", (tmp_path / "out/build").resolve(), "hold one another")):
+        folder, problem = outputs.check_approved(tmp_path, text, output)
+        assert folder is None and why in problem, (text, problem)
+
+
+def test_the_output_against_the_approved_one_and_accepting_it(tmp_path):
+    write(tmp_path / "approved/page.txt", "title\nfirst\n")
+    write(tmp_path / "approved/same.txt", "same\n")
+    write(tmp_path / "approved/gone/old.txt", "old\n")
+    write(tmp_path / "build/page.txt", "title\nsecond\n")
+    write(tmp_path / "build/same.txt", "same\n")
+    write(tmp_path / "build/sub/new.txt", "new\n")
+    found = approval(tmp_path)
+    assert outputs.approval_summary(found) == "1 not approved yet, 1 differ, 1 missing, 1 as approved"
+    assert found.changes.paths() == [("-", "gone/old.txt"), ("M", "page.txt"), ("+", "sub/new.txt")]
+    diff = outputs.diff_text(found.changes, "build")
+    assert "-first" in diff and "+second" in diff
+
+    assert outputs.accept(found) == (2, 1)
+    files = sorted(p.relative_to(tmp_path / "approved").as_posix() for p in (tmp_path / "approved").rglob("*"))
+    assert files == ["page.txt", "same.txt", "sub", "sub/new.txt"]  # the emptied folder is gone too
+    assert (tmp_path / "approved/page.txt").read_text() == "title\nsecond\n"
+    assert not approval(tmp_path).changes.any
+    assert (tmp_path / "build/page.txt").read_text() == "title\nsecond\n"  # the output is left as it was
+
+
+def test_a_first_approval_makes_the_folder(tmp_path):
+    write(tmp_path / "build/a.txt", "a\n")
+    found = approval(tmp_path)
+    assert outputs.approval_summary(found) == "1 not approved yet, 0 differ, 0 missing, 0 as approved"
+    assert outputs.accept(found) == (1, 0) and (tmp_path / "approved/a.txt").read_text() == "a\n"
+
+
+def test_a_path_that_is_a_folder_on_one_side_and_a_file_on_the_other(tmp_path):
+    write(tmp_path / "approved/x/inner.txt", "inner\n")
+    write(tmp_path / "approved/y", "file\n")
+    write(tmp_path / "build/x", "now a file\n")
+    write(tmp_path / "build/y/inner.txt", "now a folder\n")
+    assert outputs.accept(approval(tmp_path)) == (2, 2)
+    assert (tmp_path / "approved/x").read_text() == "now a file\n"
+    assert (tmp_path / "approved/y/inner.txt").read_text() == "now a folder\n"
+
+
+def test_nothing_is_accepted_when_a_folder_changed_since(tmp_path):
+    write(tmp_path / "approved/a.txt", "old\n")
+    write(tmp_path / "build/a.txt", "new\n")
+    found = approval(tmp_path)
+    write(tmp_path / "build/a.txt", "newer\n")
+    with pytest.raises(outputs.AcceptError, match="changed since"):
+        outputs.accept(found)
+    found = approval(tmp_path)
+    write(tmp_path / "approved/b.txt", "added by hand\n")
+    with pytest.raises(outputs.AcceptError, match="changed since"):
+        outputs.accept(found)
+    assert (tmp_path / "approved/a.txt").read_text() == "old\n"
+
+
+def test_nothing_is_accepted_past_the_file_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr(outputs, "MAX_FILES", 2)
+    for name in "abc":
+        write(tmp_path / f"build/{name}.txt", name)
+    with pytest.raises(outputs.AcceptError, match="first 2 files"):
+        outputs.accept(approval(tmp_path))
+    assert not (tmp_path / "approved").exists()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need privileges on Windows")
+def test_links_are_not_accepted_nor_written_through(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    write(tmp_path / "build/a.txt", "a\n")
+    os.symlink(outside / "x", tmp_path / "build/link")
+    with pytest.raises(outputs.AcceptError, match="symbolic link"):
+        outputs.accept(approval(tmp_path))
+    (tmp_path / "build/link").unlink()
+    write(tmp_path / "build/sub/b.txt", "b\n")
+    (tmp_path / "approved").mkdir()
+    os.symlink(outside, tmp_path / "approved/sub")  # a link in the approved folder leading out of it
+    with pytest.raises(outputs.AcceptError, match="under a symbolic link"):
+        outputs.accept(approval(tmp_path))
+    assert list(outside.iterdir()) == [] and not (tmp_path / "approved/a.txt").exists()

@@ -189,6 +189,8 @@ CM_OUTLINE = Command.USER + 92  # Ctrl+O
 CM_FIND_IN_FILES = Command.USER + 95  # Shift+F2
 CM_HELP_FULLTEXT = Command.USER + 96  # Help > Search
 CM_OUTPUT_CHANGES = Command.USER + 97  # Run > Output changes (Shift+F5): what the last Flow run changed in its output folder
+CM_APPROVED_DIFF = Command.USER + 98  # Run > Approved differences: the last run's output against the approved one
+CM_ACCEPT_OUTPUT = Command.USER + 99  # Run > Accept output as approved
 
 DEBUG_STEPS = {CM_TRACE: "step_into", CM_STEP: "step_over", CM_STEP_OUT: "step_out", CM_GOTO_CURSOR: "cursor"}
 # the debugger's keys in the Simulation window: through the playback, never running anything
@@ -216,6 +218,8 @@ COMMANDS: dict[str, int] = {
     "RENDER": CM_RENDER,
     "OUTPUT": CM_OUTPUT,
     "OUTPUT_CHANGES": CM_OUTPUT_CHANGES,
+    "APPROVED_DIFF": CM_APPROVED_DIFF,
+    "ACCEPT_OUTPUT": CM_ACCEPT_OUTPUT,
     "DATA_TREE": CM_DATA_TREE,
     "FLOW_MODEL": CM_FLOW_MODEL,
     "FLOW_FUNCTIONS": CM_FLOW_FUNCTIONS,
@@ -386,6 +390,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     MenuItem(_('~C~heck'), CM_CHECK, "Alt+F9"),
                     MenuItem(_('~O~utput'), CM_OUTPUT, "Alt+F5"),
                     MenuItem(_('Output changes'), CM_OUTPUT_CHANGES, "Shift+F5"),
+                    MenuItem(_('Approved differences'), CM_APPROVED_DIFF),
+                    MenuItem(_('Accept output as approved...'), CM_ACCEPT_OUTPUT),
                     Separator(),
                     MenuItem(_('~D~ata file...'), CM_DATA_FILE),
                     MenuItem(_('Refres~h~ template data'), CM_DATA_REFRESH),
@@ -1000,6 +1006,10 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 await self.trace_render_command()
             case _ if command == CM_OUTPUT_CHANGES:
                 self.show_output_changes()
+            case _ if command == CM_APPROVED_DIFF:
+                self.show_approved_differences()
+            case _ if command == CM_ACCEPT_OUTPUT:
+                await self.accept_output()
             case _ if command == CM_OUTPUT:
                 output = self.output_window()
                 if output is not None:

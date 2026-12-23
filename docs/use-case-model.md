@@ -275,6 +275,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 - *Alt:* **Run** while the file holds a paused run asks before starting over.
 - *Alt:* Esc stops the run and leaves the saved context as it was.
 - *Alt:* with an output folder (the dialog's, remembered per Flow, else `.div/outputs.json`'s), divide looks at the folder before and after the run: the Output lists the files added, changed and deleted there, and Run > Output changes (Shift+F5) shows how in the Git viewer's diff window. Git is not needed; divide writes, reverts and deletes nothing there, and says what differs, not which program wrote it.
+- *Alt:* with an approved folder too (the dialog's, remembered per Flow, else `.div/outputs.json`'s `approved`; inside the project, apart from the output folder), the Output says whether the output is the approved one, or which files are not approved yet, differ or are missing. Run > Approved differences shows how, from the approved folder to the output; Run > Accept output as approved, after a yes, makes the approved folder what the run wrote. It is the only time divide writes there, and it refuses (writing nothing) when a folder changed since the comparison, a file to accept is a symbolic link or could not be read, the file limit was reached, or a path in the approved folder leads through a link.
 
 ### UC21 Design a Runner Flow
 

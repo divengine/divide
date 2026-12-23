@@ -279,7 +279,7 @@ async def test_run_pause_resume_in_the_ide(project):
         assert read_saved(saved).resumable
         assert (project / ".div/runner/.gitignore").read_text(encoding="utf-8").splitlines()[-1] == "*"  # out of Git
         assert config.load()["flows"][str(flow)] == {"context": "order.json", "root": "functions", "save": ".div/runner/flows/order.yml.context.json",
-                                                     "output": ""}
+                                                     "output": "", "approved": ""}
         await pilot.press("escape")
         app.raise_window(app.window_for(flow))
         await pilot.pause(0.2)
@@ -439,6 +439,83 @@ async def test_a_run_shows_what_it_changed_in_the_output_folder(project):
         await wait(pilot, lambda: "1 deleted, 3 unchanged" in output(), "the second run was not compared")
         windows = [w for w in app.windows() if isinstance(w, OutputDiffWindow)]
         assert len(windows) == 1
+
+
+@needs_runner
+async def test_a_run_compared_with_the_approved_output_and_accepted(project):
+    """H3: after a run the output folder is compared with the approved one (.div/outputs.json's "approved", or
+    the dialog's); Run > Approved differences shows how they differ, and Run > Accept output as approved,
+    after a yes, makes the approved folder what the run wrote. Nothing is written there without it."""
+    from divide import config
+    from divide.app import CM_ACCEPT_OUTPUT, CM_APPROVED_DIFF, Divide
+    from divide.ui.dialogs import MessageBox
+    from divide.ui.flow import ApprovedDiffWindow, FlowDialog, OutputDiffWindow
+    from divide.ui.progress import ProgressScreen
+
+    function(project, "generate", GENERATE.split("declare(strict_types=1);\n\n", 1)[1])
+    flow = write(project, "flows/gen.yml", "id: gen\nblocks:\n  main:\n    steps:\n      generate:\n        activity: generate\n")
+    write(project, "build/page.txt", "title\nfirst version\n")
+    write(project, "build/old.txt", "old\n")
+    write(project, "approved/page.txt", "title\nfirst version\n")
+    write(project, "approved/old.txt", "old\n")
+    write(project, ".div/outputs.json", '{"folder": "build", "approved": "approved"}')
+    approved = lambda: sorted(p.relative_to(project / "approved").as_posix()  # noqa: E731
+                              for p in (project / "approved").rglob("*") if p.is_file())
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        app.run_command(CM_APPROVED_DIFF)  # nothing compared yet: said so, nothing opens
+        await pilot.pause(0.2)
+        assert not any(isinstance(w, ApprovedDiffWindow) for w in app.windows())
+
+        await pilot.press("ctrl+f9")
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
+        dialog = dialog_of(app, FlowDialog)
+        assert dialog.default_approved == "approved" and dialog.approved_folder_text() == "approved"
+        dialog.root_input.data = "functions"
+        dialog.approved_input.data = "build/approved"  # inside the output folder: refused, the dialog stays
+        await pilot.press("enter")
+        await pilot.pause(0.3)
+        assert dialog_of(app, FlowDialog) is dialog and (project / "build/old.txt").exists()
+        dialog.approved_input.data = ""  # the project's
+        await pilot.press("enter")
+        output = lambda: app.output_window().view.text if app.output_window() else ""  # noqa: E731
+        await wait(pilot, lambda: "State: done" in output(), "the run did not end")
+        report = output()
+        assert "── approved output approved ──" in report
+        assert "1 not approved yet, 1 differ, 1 missing, 0 as approved" in report
+        assert "+ build/sub/new.txt" in report and "M build/page.txt" in report and "- build/old.txt" in report
+        assert config.load()["flows"][str(flow)]["approved"] == ""
+        assert approved() == ["old.txt", "page.txt"]  # untouched by the run's comparison
+        await wait(pilot, lambda: not isinstance(app.screen, ProgressScreen), "the progress box stayed open")
+
+        app.run_command(CM_APPROVED_DIFF)
+        await wait(pilot, lambda: isinstance(app.active_window(), ApprovedDiffWindow), "no approved differences window")
+        rows = "\n".join(app.active_window().view.rows_text())
+        assert "build/page.txt" in rows and "second version" in rows and "first version" in rows
+        assert not any(type(w) is OutputDiffWindow for w in app.windows())  # its own window, not Output changes'
+
+        app.run_command(CM_ACCEPT_OUTPUT)
+        await wait(pilot, lambda: dialog_of(app, MessageBox), "accepting was not asked")
+        assert "2 file(s) will be written there and 1 deleted" in str(dialog_of(app, MessageBox).query_one("Static").render())
+        await pilot.press("n")  # no: nothing written
+        await pilot.pause(0.3)
+        assert approved() == ["old.txt", "page.txt"]
+        app.run_command(CM_ACCEPT_OUTPUT)
+        await wait(pilot, lambda: dialog_of(app, MessageBox), "accepting was not asked")
+        await pilot.press("y")
+        await wait(pilot, lambda: approved() == ["page.txt", "sub/new.txt"], "the output was not accepted")
+        assert (project / "approved/page.txt").read_text(encoding="utf-8") == "title\nsecond version\n"
+        await pilot.pause(0.2)
+        assert app.approval is not None and not app.approval.changes.any
+
+        app.raise_window(app.window_for(flow.resolve()) or app.window_for(flow))
+        await pilot.pause(0.2)
+        write(project, "build/old.txt", "old\n")  # the Flow deletes it again
+        await pilot.press("ctrl+f9")
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
+        await pilot.press("enter")
+        await wait(pilot, lambda: "The output is the approved output (2 file(s))." in output(), "the second run was not compared")
 
 
 @needs_runner

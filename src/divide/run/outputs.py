@@ -15,6 +15,14 @@ What this observes, and nothing more: the difference between two looks at a fold
 program wrote a file (anything running at the same time may have), and it never writes, reverts or
 deletes anything in the folder: the looks are kept in memory, for the session.
 
+**Approved output** (H3): an approved folder, one of the project's too, holds the output a person accepted
+(``"approved"`` in ``.div/outputs.json``, or another given for a run). After a run the output folder is
+compared with it: files not approved yet, files that differ, approved files the run did not write. Only
+when asked (Run > Accept output as approved, after a confirmation) does divide write there: it makes the
+approved folder what the run wrote, and nothing else. It refuses when either folder changed since the
+comparison, when a file to accept is a symbolic link, could not be read or was not looked at (the file
+limit), and it never writes through a link. The approved folder must not overlap the output folder.
+
 Limits, so a large folder cannot exhaust memory: at most :data:`MAX_FILES` files are looked at; a file's
 content is kept to show its lines only up to :data:`KEEP_FILE` bytes, and :data:`KEEP_TOTAL` in all;
 beyond that a file is compared by its SHA-256 and shown without lines. Symbolic links are not followed:
@@ -39,8 +47,9 @@ KEEP_TOTAL = 32 * 1024 * 1024
 
 
 # ---------------------------------------------------------------- the folder
-def project_default(root: Path) -> str:
-    """The folder of ``.div/outputs.json`` (as written there), or "" when there is none or it cannot be read."""
+def project_default(root: Path, key: str = "folder") -> str:
+    """The output folder of ``.div/outputs.json`` (``key`` "approved": the approved one), as written there;
+    "" when there is none or it cannot be read."""
     path = root / FILE
     try:
         if path.is_symlink() or not path.is_file():
@@ -48,7 +57,7 @@ def project_default(root: Path) -> str:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError, ValueError):
         return ""
-    folder = data.get("folder") if isinstance(data, dict) else None
+    folder = data.get(key) if isinstance(data, dict) else None
     return folder.strip() if isinstance(folder, str) else ""
 
 
@@ -70,6 +79,30 @@ def check_folder(root: Path, text: str) -> tuple[Path | None, str | None]:
         return None, _("The output folder cannot be in .div: that is divide's own")
     if folder.exists() and not folder.is_dir():
         return None, _('The output folder is not a folder: {path}').format(path=text)
+    return folder, None
+
+
+def check_approved(root: Path, text: str, output: Path | None) -> tuple[Path | None, str | None]:
+    """The approved folder ``text`` names, resolved, or why it cannot be one: as an output folder, and
+    besides there must be an output folder to compare with it, and neither may hold the other."""
+    text = text.strip()
+    if not text:
+        return None, None
+    project = root.resolve()
+    given = Path(text).expanduser()
+    folder = (given if given.is_absolute() else project / given).resolve()
+    if not folder.is_relative_to(project):
+        return None, _('The approved folder must be inside the project: {path}').format(path=text)
+    if folder == project:
+        return None, _('The approved folder cannot be the whole project')
+    if folder.is_relative_to(project / ".div"):
+        return None, _("The approved folder cannot be in .div: that is divide's own")
+    if folder.exists() and not folder.is_dir():
+        return None, _('The approved folder is not a folder: {path}').format(path=text)
+    if output is None:
+        return None, _('An approved folder needs an output folder to compare with it')
+    if folder.is_relative_to(output) or output.is_relative_to(folder):
+        return None, _('The approved folder and the output folder cannot hold one another: {path}').format(path=text)
     return folder, None
 
 
@@ -214,3 +247,94 @@ def diff_text(changes: Changes, prefix: str = "") -> str:
         hunks = list(difflib.unified_diff(old_lines, new_lines, n=3, lineterm=""))
         out += hunks[2:]  # without difflib's own --- and +++ lines
     return "\n".join(out) + ("\n" if out else "")
+
+
+# ---------------------------------------------------------------- approved output (H3)
+@dataclass
+class Approval:
+    """The output folder compared with the approved one: ``changes.before`` is the approved folder's look,
+    ``changes.after`` the output's; added: not approved yet, changed: differ, deleted: approved, not written."""
+
+    approved: Path
+    shown: str  # the approved folder as the user reads it
+    changes: Changes
+
+
+def approval_summary(approval: Approval) -> str:
+    """``1 not approved yet, 2 differ, 1 missing, 14 as approved``."""
+    c = approval.changes
+    return _('{added} not approved yet, {changed} differ, {deleted} missing, {unchanged} as approved').format(
+        added=len(c.added), changed=len(c.changed), deleted=len(c.deleted), unchanged=c.unchanged)
+
+
+class AcceptError(Exception):
+    """Why the output cannot be accepted (nothing was written)."""
+
+
+def _same_look(a: Snapshot, b: Snapshot) -> bool:
+    return a.complete and b.complete and {p: (e.kind, e.digest) for p, e in a.entries.items()} == {
+        p: (e.kind, e.digest) for p, e in b.entries.items()}
+
+
+def _inside(path: Path, folder: Path) -> bool:
+    """``path``'s nearest existing folder, links followed, is ``folder`` or under it, so nothing is written
+    or deleted through a link (``path`` itself may be a link: it is replaced or deleted, not followed)."""
+    parent = path.parent
+    while not parent.exists() and parent != folder:
+        parent = parent.parent
+    if not parent.exists():
+        return True  # the folder itself is made (it was checked to be inside the project)
+    return parent.resolve().is_relative_to(folder.resolve())
+
+
+def accept(approval: Approval) -> tuple[int, int]:
+    """Make the approved folder what the output folder held when compared: write the files not approved yet
+    and those that differ, delete the approved files the run did not write. Returns (written, deleted).
+
+    Raises :class:`AcceptError`, before writing anything, when the comparison is incomplete, when either
+    folder changed since, or when a file to accept is a symbolic link or could not be read."""
+    changes = approval.changes
+    approved_look, output_look = changes.before, changes.after
+    assert approved_look is not None and output_look is not None
+    if not changes.complete:
+        raise AcceptError(_('Only the first {n} files were looked at: nothing accepted').format(n=MAX_FILES))
+    for path in changes.added + changes.changed:
+        entry = output_look.entries[path]
+        if entry.kind == "link":
+            raise AcceptError(_('{path} is a symbolic link: links are not accepted, nothing was').format(path=path))
+        if entry.digest is None:
+            raise AcceptError(_('{path} could not be read: nothing accepted').format(path=path))
+    if not _same_look(snapshot(approval.approved), approved_look) or not _same_look(snapshot(output_look.folder), output_look):
+        raise AcceptError(_('The folders changed since they were compared: run the Flow again, then accept'))
+    approved = approval.approved
+    for path in changes.added + changes.changed + changes.deleted:
+        if not _inside(approved / path, approved):
+            raise AcceptError(_('{path} is under a symbolic link in the approved folder: nothing accepted').format(path=path))
+    approved.mkdir(parents=True, exist_ok=True)
+    written = deleted = 0
+    # deletes first: a path that is a folder on one side and a file on the other
+    for path in changes.deleted:
+        target = approved / path
+        if target.is_symlink() or target.is_file():
+            target.unlink()
+            deleted += 1
+        parent = target.parent
+        while parent != approved and parent.is_relative_to(approved):
+            try:
+                parent.rmdir()  # only when empty
+            except OSError:
+                break
+            parent = parent.parent
+    for path in changes.added + changes.changed:
+        source, target = output_look.folder / path, approved / path
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != output_look.entries[path].digest:
+            raise AcceptError(_('{path} changed while accepting: run the Flow again').format(path=path))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_symlink():
+            target.unlink()
+        temporary = target.with_name(target.name + ".divide-accept")
+        temporary.write_bytes(data)
+        os.replace(temporary, target)
+        written += 1
+    return written, deleted
