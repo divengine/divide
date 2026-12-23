@@ -1,6 +1,6 @@
 # Function simulation: feasibility and decision (#15)
 
-**Status:** approved (#15), with the five decisions of its review. **Engine:** `divide.run.funcsim` (#21),
+**Status:** approved (#15), with the five decisions of its review; the spike #24 is in §11. **Engine:** `divide.run.funcsim` (#21),
 tested by `tests/test_funcsim.py`. **Line trace:** `divide.run.functrace` (#22), tested by
 `tests/test_functrace.py`. **UI:** `divide.ui.funcsim` and the static scan `divide.run.funcscan` (#23), tested by
 `tests/test_funcsim_ui.py` and `tests/test_funcscan.py`; its help is the page Function Mock Simulation (EN, ES).
@@ -207,7 +207,7 @@ Consumers ignore unknown fields and event types, as for Runner's trace. The read
 
 ## 9. Follow-up issues
 
-#21, #22 and #23 shipped in 0.10.0 (2026-11-26); #24 is open. The plan as it was decided, with its
+#21, #22 and #23 shipped in 0.10.0 (2026-11-26); #24 is answered in §11. The plan as it was decided, with its
 estimates for one developer who knows divide, with tests:
 
 1. **Function Mock Simulation engine** (`divide.run.funcsim`), #21. About 3 days. It promotes the PoC harness and driver:
@@ -247,3 +247,92 @@ estimates for one developer who knows divide, with tests:
   - arrays over 1,000 items are truncated;
   - depth is limited to 16;
   - objects are shown as their class and public properties.
+
+## 11. Spike #24: stronger isolation, class doubles and determinism (2026-12-23)
+
+Measured on Linux 7.0 (Ubuntu, `kernel.apparmor_restrict_unprivileged_userns = 1`), bubblewrap 0.11.1, PHP 8.5.4, with
+small probe scripts outside the repo. It also answers what a Flow run that generates twice (F3b) can rely on.
+
+### 11.1 Stronger isolation
+
+**Linux, bubblewrap: works without root, and is worth building.** The probe ran PHP as:
+
+```
+bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --ro-bind <project> <project>
+      --bind <temp output> <project>/build --unshare-all --die-with-parent --new-session --chdir <project> php gen.php
+```
+
+| Inside the sandbox | Result |
+|---|---|
+| write the output folder (`build/`) | written, into the temporary folder bound there; the project's `build/` stayed empty |
+| write a project file | refused (read-only) |
+| write the home folder | refused |
+| write `/tmp` | written to a private tmpfs, gone after the run |
+| TCP connection, DNS | both fail (`--unshare-all` gives a network namespace with no interface) |
+
+- `--ro-bind` of the project must come after `--tmpfs /tmp`, or a project under `/tmp` disappears.
+- With the AppArmor restriction on, bwrap still runs because the distribution ships a profile for it
+  (`bwrap-userns-restrict`). Where unprivileged user namespaces are off and there is no such profile, bwrap fails:
+  divide must try `bwrap ... true` first and fall back to "not isolated", never assume. Whether GitHub's Ubuntu
+  runners allow it is not verified yet.
+- **Start-up cost:** 20 runs of an empty script took 46 to 97 ms each bare and 65 to 197 ms in bwrap. The VM had a
+  load of 9.5 on 2 CPUs, so the numbers are noisy: tens of milliseconds, small against a Flow or a simulation.
+- A sandboxed run cannot reach a database, a mail server or an API over the network, nor write outside the bound
+  folders: a Function or Flow that needs them fails there. That failure is information, not a bug, and divide must
+  say it was the sandbox.
+- **Docker / podman:** podman is not installed here and Docker needs its daemon and group (this user is not in it).
+  Heavier, and not available to every user: not chosen.
+- **Windows and macOS: nothing comparable that divide can rely on.** AppContainer has no command-line launcher and
+  needs native code; macOS's `sandbox-exec` is deprecated. Neither was tested here. On them, the honest label stays
+  **not a sandbox**.
+- **How divide says it:** the run's report and the trace name the isolation the run had: `bubblewrap: project
+  read-only, no network, private /tmp` or `none`. Without bubblewrap, the "MOCK SIMULATION: real PHP runs" label is
+  unchanged.
+
+### 11.2 Class doubles
+
+**Feasible, with one silent trap.** An autoloader registered with `prepend = true` before the project's defines a
+generated class under the real name (here by `eval`). Measured with a `final` class that implements an interface and
+has a constant and a static method:
+
+- `instanceof`, typed parameters and the interface check pass: the double *is* the class, under the same name, so
+  `final` does not matter;
+- static calls and constants are the double's, so the double must declare every one the code uses;
+- an interface or parent class the double names is loaded for real (it has no behaviour, but it is project code);
+- **a class already loaded runs for real, silently.** When the project loaded the class first, the double was never
+  asked for and the real `send()` wrote its file. The harness must check `class_exists($name, false)` for every
+  doubled class before the Function runs and refuse, naming the class, rather than run the real one;
+- not covered: Composer's `files` autoload (required at start), opcache preloading, classes built by a factory from
+  a string, enums.
+
+### 11.3 Determinism
+
+| Source | `mt_srand(seed)` in an `auto_prepend_file` | Namespaced shadow (`namespace App; function time()`) |
+|---|---|---|
+| `rand()`, `mt_rand()`, `shuffle()`, `str_shuffle()`, `array_rand()`, Div's `_index_random` (`mt_rand`) | **pinned** (the same values in two runs) | not needed |
+| `time()` | no | only unqualified calls in namespaced code: not `\time()`, not `call_user_func('time')`, not global code |
+| `date()` without a timestamp, `microtime()`, `uniqid()` | no | `date()` does not call `time()`, so a shadow of `time()` does not reach it |
+| `random_int()`, `random_bytes()`, `lcg_value()` (deprecated in 8.4) | no | no |
+| Div formulas and conditions | no | no: Div evaluates them with `eval`, whose code is in the global namespace |
+
+- Div itself is namespaced (`divengine`): a shadow `divengine\time()` would pin `div.now`, but
+  **`divengine\uniqid()` would break Div**, which uses `uniqid()` for its internal placeholders. Putting functions in
+  Div's namespace is rejected: fragile, and it changes how the engine behaves without changing its code.
+- `libfaketime` (an `LD_PRELOAD` clock) is not installed here and exists only on Linux: not relied upon.
+- **The honest answer for clocks and the CSPRNG is "not controlled"**. A seed pins only the Mersenne Twister.
+
+### 11.4 Decision
+
+1. **Build** an optional bubblewrap isolation on Linux for runs divide starts (Mock Simulation first; Flow runs that
+   generate twice, below). It is detected, never assumed; the report says which isolation a run had; elsewhere the
+   "not a sandbox" label stays.
+2. **Build** class doubles only with the loaded-class check, and say that interfaces and parents are real.
+3. **Do not pin clocks.** Offer at most a fixed `mt_srand` seed, said as such, and keep the static warnings of F1.
+4. **For F3b (generate twice and compare):** pinning would hide exactly what it should find, so neither run is
+   pinned. A Flow's effects (its output, its checkpoint, a database, mail) happen on each run. On Linux with
+   bubblewrap, both runs can write their output into temporary folders, with the project read-only and no network,
+   and a Flow that needs more fails there and says so. Without it, the runs are real, so they need a test
+   environment the owner names (a copy, a test database), or an explicit confirmation that the Flow runs twice with
+   all its effects.
+
+New issues only after the owner's review of this note.
