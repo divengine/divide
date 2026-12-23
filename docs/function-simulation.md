@@ -336,3 +336,8 @@ has a constant and a static method:
    all its effects.
 
 New issues only after the owner's review of this note.
+
+**Built (F3b):** the owner chose bubblewrap for generating twice. Run > Generate twice and compare runs a Flow two
+times in bubblewrap (`divide.run.sandbox`, tested by `tests/test_sandbox.py` and `tests/test_flow.py`), each run's
+output folder bound to an empty temporary folder, and compares the two outputs; without bubblewrap it runs nothing.
+Mock Simulation still runs without it.

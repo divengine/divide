@@ -16,6 +16,7 @@
 | Runner 0.2+ (0.3+ to simulate a Flow) | Ctrl+F9 on a Runner Flow, Test Function; Flow Simulation (Shift+F9) needs 0.3.0 or newer | optional; `composer require divengine/runner` in the project (`vendor/divengine/runner/bin/run.php`) |
 | PHP 8 | template data providers (Run > Refresh template data) | a project's own PHP script, run only when asked and trusted: not a sandbox |
 | PHP 8.1+ | Function Mock Simulation | runs the Function's real PHP with its declared dependencies doubled: not a sandbox; Runner is not needed for it |
+| bubblewrap (`bwrap`) | Run > Generate twice and compare: two runs of a Flow in a sandbox (Linux only) | optional; the distribution's package (`apt install bubblewrap`); it needs unprivileged user namespaces, or a profile that allows them for it |
 | Composer | Tools > Composer packages | optional; `$DIVIDE_COMPOSER`, Options, a `composer.phar` in the project or `composer` on `PATH` |
 
 ## 2. Installation

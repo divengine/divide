@@ -628,6 +628,10 @@ msgstr "Bloques"
 msgid "Books"
 msgstr "Libros"
 
+#, python-brace-format
+msgid "Both runs wrote the same output ({n} file(s))."
+msgstr "Las dos ejecuciones escribieron la misma salida ({n} archivo(s))."
+
 msgid "Branch"
 msgstr "Rama"
 
@@ -1049,6 +1053,9 @@ msgstr "Ahora los dialectos se completan con el dialecto por defecto de Div"
 msgid "Dialects are now completed with the project's dialect"
 msgstr "Ahora los dialectos se completan con el dialecto del proyecto"
 
+msgid "Different output"
+msgstr "Salida distinta"
+
 msgid "Div"
 msgstr "Div"
 
@@ -1240,6 +1247,9 @@ msgstr "D~e~scripción"
 
 msgid "ENTRY"
 msgstr "ENTRADA"
+
+msgid "Each run started from an empty output folder, and nothing was saved."
+msgstr "Cada ejecución empezó con la carpeta de salida vacía, y no se guardó nada."
 
 msgid "Edit as ~J~SON"
 msgstr "Editar como ~J~SON"
@@ -1496,6 +1506,9 @@ msgstr "Archivo: {path}"
 msgid "Fin~d~ in files..."
 msgstr "Buscar en arc~h~ivos..."
 
+msgid "First run"
+msgstr "Primera ejecución"
+
 #, python-brace-format
 msgid ""
 "Fix the JSON in the code editor first:\n"
@@ -1609,6 +1622,34 @@ msgstr "Functions: {flow}"
 msgid "F~l~ow designer"
 msgstr "D~i~señador del Flow"
 
+msgid "Generate Twice"
+msgstr "Generar dos veces"
+
+msgid "Generate twice and compare..."
+msgstr "Generar dos veces y comparar..."
+
+msgid "Generate twice runs a Flow: open one (a YAML file with blocks) first"
+msgstr ""
+"Generar dos veces ejecuta un Flow: abre uno primero (un archivo YAML con "
+"blocks)"
+
+#, python-brace-format
+msgid "Generated twice: first run -> second run ({folder})"
+msgstr "Generado dos veces: primera ejecución -> segunda ({folder})"
+
+msgid "Generating Twice"
+msgstr "Generando dos veces"
+
+msgid ""
+"Generating twice needs an output folder: each run's output goes to a "
+"temporary folder in its place"
+msgstr ""
+"Generar dos veces necesita una carpeta de salida: la salida de cada "
+"ejecución va a una carpeta temporal en su lugar"
+
+msgid "Generating twice needs bubblewrap, which is Linux only"
+msgstr "Generar dos veces necesita bubblewrap, que solo existe en Linux"
+
 msgid ""
 "Give the doubles file (Edit doubles writes one with a double for each "
 "function)."
@@ -1683,6 +1724,15 @@ msgstr ""
 
 msgid "Import tags"
 msgstr "Importar etiquetas"
+
+msgid ""
+"In the sandbox the project is read-only and there is no network: a Flow "
+"that writes outside its output folder, or needs a database or a server, "
+"fails there."
+msgstr ""
+"En el sandbox el proyecto es de solo lectura y no hay red: un Flow que "
+"escribe fuera de su carpeta de salida, o necesita una base de datos o un "
+"servidor, falla ahí."
 
 msgid "Include begin"
 msgstr "Inicio de include"
@@ -2724,6 +2774,9 @@ msgstr "Script ~e~nrutador (opcional: recibe todas las peticiones)"
 msgid "Ro~u~ter..."
 msgstr "Enru~t~ador..."
 
+msgid "Run"
+msgstr "Ejecución"
+
 msgid ""
 "Run > Approved differences shows how; Run > Accept output as approved "
 "makes it the approved one."
@@ -2870,6 +2923,13 @@ msgstr "DESACTUALIZADO: el archivo cambió desde la fijación ({sha}): Refijar"
 msgid "Said"
 msgstr "Dicho"
 
+msgid "Same output"
+msgstr "Misma salida"
+
+#, python-brace-format
+msgid "Sandbox: {what}"
+msgstr "Sandbox: {what}"
+
 msgid "Save as scenario"
 msgstr "Guardar como escenario"
 
@@ -2951,6 +3011,9 @@ msgstr "Buscar en la ayuda"
 #, python-brace-format
 msgid "Searching Packagist for {query}..."
 msgstr "Buscando {query} en Packagist..."
+
+msgid "Second run"
+msgstr "Segunda ejecución"
 
 msgid "Segment"
 msgstr "Segmento"
@@ -3074,6 +3137,10 @@ msgid "Starting {name} in the debugger..."
 msgstr "Iniciando {name} en el depurador..."
 
 #, python-brace-format
+msgid "State: generated twice ({states})"
+msgstr "Estado: generado dos veces ({states})"
+
+#, python-brace-format
 msgid "State: {state}"
 msgstr "Estado: {state}"
 
@@ -3105,6 +3172,9 @@ msgstr "Detenido"
 
 msgid "Stopped after the time limit: PHP was ended."
 msgstr "Detenido al llegar al límite de tiempo: PHP se terminó."
+
+msgid "Stopped by you: PHP was killed; nothing was compared."
+msgstr "Detenido por ti: se mató PHP; no se comparó nada."
 
 #, python-brace-format
 msgid "Stopped by you: PHP was killed; nothing was saved{kept}."
@@ -3178,6 +3248,15 @@ msgstr "Suma"
 
 msgid "S~E~SSION"
 msgstr "S~E~SSION"
+
+msgid ""
+"TWICE, IN BUBBLEWRAP: two runs, the project read-only and no network; "
+"each one's output goes to a temporary folder, compared, then deleted. "
+"Nothing is saved."
+msgstr ""
+"DOS VECES, EN BUBBLEWRAP: dos ejecuciones, el proyecto de solo lectura y "
+"sin red; la salida de cada una va a una carpeta temporal, se compara y se"
+" borra. No se guarda nada."
 
 msgid "Tab next link · Enter go · Alt+F1 back · Shift+F1 index · Esc close"
 msgstr ""
@@ -3630,6 +3709,13 @@ msgstr ""
 "La carpeta de salida no puede ser todo el proyecto: indica la carpeta en "
 "la que escribe la ejecución"
 
+msgid ""
+"The output folder does not exist yet: run the Flow once first (generating"
+" twice binds a temporary folder there)"
+msgstr ""
+"La carpeta de salida aún no existe: ejecuta antes el Flow una vez "
+"(generar dos veces monta ahí una carpeta temporal)"
+
 #, python-brace-format
 msgid "The output folder is not a folder: {path}"
 msgstr "La carpeta de salida no es una carpeta: {path}"
@@ -3663,6 +3749,14 @@ msgstr ""
 " etiquetas que faltan en un archivo de dialecto son las suyas."
 
 #, python-brace-format
+msgid ""
+"The project's {folder} was not touched: both outputs were in temporary "
+"folders, now deleted."
+msgstr ""
+"No se tocó {folder} del proyecto: las dos salidas estaban en carpetas "
+"temporales, ya borradas."
+
+#, python-brace-format
 msgid "The remote {name} ({url}) is not on a forge divide knows."
 msgstr "El remoto {name} ({url}) no está en una forja que divide conozca."
 
@@ -3690,6 +3784,13 @@ msgstr ""
 #, python-brace-format
 msgid "The result was cut: over {size} bytes"
 msgstr "El resultado se cortó: más de {size} bytes"
+
+msgid ""
+"The same output twice is not proof that it is right: compare it with an "
+"approved output for that."
+msgstr ""
+"La misma salida dos veces no prueba que sea correcta: para eso, compárala"
+" con una salida aprobada."
 
 #, python-brace-format
 msgid "The scenario is for {name}: its function stays"
@@ -3753,6 +3854,11 @@ msgstr "No se puede leer la traza {name}: {error}"
 #, python-brace-format
 msgid "The trace {name} is not JSON: {error}"
 msgstr "La traza {name} no es JSON: {error}"
+
+msgid "The window Generated twice shows how, from the first run to the second."
+msgstr ""
+"La ventana Generado dos veces muestra cómo, de la primera ejecución a la "
+"segunda."
 
 #, python-brace-format
 msgid "The {count} comment(s) written in it go with it."
@@ -4230,8 +4336,22 @@ msgstr "Blocks"
 msgid "break the loop"
 msgstr "interrumpir el bucle"
 
+#, python-brace-format
+msgid "bubblewrap cannot run here: {error}"
+msgstr "bubblewrap no puede ejecutarse aquí: {error}"
+
+msgid ""
+"bubblewrap: the project read-only, the output folder in a temporary one, "
+"a private /tmp, no network"
+msgstr ""
+"bubblewrap: el proyecto de solo lectura, la carpeta de salida en una "
+"temporal, un /tmp privado, sin red"
+
 msgid "budget"
 msgstr "presupuesto"
+
+msgid "bwrap was not found in the PATH: install bubblewrap to generate twice"
+msgstr "bwrap no está en el PATH: instala bubblewrap para generar dos veces"
 
 msgid "called"
 msgstr "llamado"
@@ -4473,6 +4593,9 @@ msgstr "archivo"
 msgid "first Block: the Flow starts here"
 msgstr "primer Block: el Flow empieza aquí"
 
+msgid "first run"
+msgstr "primera ejecución"
+
 #, python-brace-format
 msgid "flow {flow}, calls {calls}"
 msgstr "flow {flow}, calls {calls}"
@@ -4522,6 +4645,9 @@ msgstr "function: {module}:{name} no es una referencia de Runner ({why})"
 
 msgid "functions"
 msgstr "functions"
+
+msgid "generated twice"
+msgstr "generado dos veces"
 
 msgid "goes on from there, does not return"
 msgstr "sigue desde allí, no vuelve"
@@ -4708,6 +4834,9 @@ msgstr "ninguno (Alt+F10 crea uno)"
 msgid "none yet"
 msgstr "ninguno todavía"
 
+msgid "not compared"
+msgstr "sin comparar"
+
 msgid "not connected"
 msgstr "sin conexión"
 
@@ -4881,6 +5010,9 @@ msgstr "dice paused pero no tiene _flow_state desde donde reanudar"
 
 msgid "scope"
 msgstr "ámbito"
+
+msgid "second run"
+msgstr "segunda ejecución"
 
 msgid ""
 "serve divide to a web browser on this address of this machine "
@@ -5070,6 +5202,9 @@ msgstr "la raíz no tiene padre"
 msgid "the run pauses after this Step"
 msgstr "la ejecución se pausa tras este Step"
 
+msgid "the same output twice"
+msgstr "la misma salida dos veces"
+
 msgid "the server stopped on its own"
 msgstr "el servidor se detuvo solo"
 
@@ -5103,6 +5238,9 @@ msgstr "el snapshot de {template} es un enlace simbólico: no se escribe"
 #, python-brace-format
 msgid "the snapshot of {template} is not one divide wrote"
 msgstr "el snapshot de {template} no lo escribió divide"
+
+msgid "the two runs differ"
+msgstr "las dos ejecuciones difieren"
 
 msgid "this cannot be read as YAML"
 msgstr "esto no se puede leer como YAML"
@@ -5269,6 +5407,14 @@ msgid ""
 msgstr ""
 "{added} sin aprobar aún, {changed} distintos, {deleted} ausentes, "
 "{unchanged} como los aprobados"
+
+#, python-brace-format
+msgid ""
+"{added} only in the second run, {changed} differ, {deleted} only in the "
+"first, {unchanged} the same"
+msgstr ""
+"{added} solo en la segunda ejecución, {changed} distintos, {deleted} solo"
+" en la primera, {unchanged} iguales"
 
 #, python-brace-format
 msgid "{address}: Address already in use (another server is listening there)"
@@ -6757,6 +6903,10 @@ msgstr "── salida aprobada {folder} ──"
 msgid "── context ──"
 msgstr "── contexto ──"
 
+#, python-brace-format
+msgid "── generated twice: output folder {folder} ──"
+msgstr "── generado dos veces: carpeta de salida {folder} ──"
+
 msgid "── local variables ──"
 msgstr "── variables locales ──"
 
@@ -6789,6 +6939,10 @@ msgstr "── prueba de {name}: {state} ──"
 #, python-brace-format
 msgid "── web server {address} ──"
 msgstr "── servidor web {address} ──"
+
+#, python-brace-format
+msgid "── {run}: {state} ──"
+msgstr "── {run}: {state} ──"
 
 #~ msgid "  (no packages)"
 #~ msgstr "  (sin paquetes)"

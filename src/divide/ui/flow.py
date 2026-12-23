@@ -29,6 +29,7 @@ from divide.i18n import _
 import asyncio
 import json
 import shutil
+import tempfile
 from pathlib import Path
 
 from rich.text import Text
@@ -41,7 +42,7 @@ from textual_vision.input_line import InputLine
 from textual_vision.label import Label
 
 from divide import config, themes
-from divide.run import outputs
+from divide.run import outputs, sandbox
 from divide.run.flowfunctions import load_settings, run_options
 from divide.run.flow import (FlowRun, Runner, Saved, check_context_file, check_context_text, default_checkpoint, find_runner,
                              is_managed, prepare_checkpoint, read_saved, run_flow)
@@ -56,6 +57,8 @@ CM_FLOW_BROWSE = Command.USER + 205
 HIDDEN_KEYS = ("_runner_logs",)  # shown apart, as the log
 REAL_RUN = _("REAL RUN: the Flow's Functions run, with their side effects (files, databases, network). "
              "To try it without them: Run > Simulate Flow with doubles (Shift+F9).")
+TWICE_RUN = _("TWICE, IN BUBBLEWRAP: two runs, the project read-only and no network; each one's output goes to a "
+              "temporary folder, compared, then deleted. Nothing is saved.")
 
 VERDICTS = {  # state -> (verdict word, ok)
     "done": (_("Done"), True),
@@ -143,9 +146,10 @@ class FlowDialog(TVDialog):
     """
 
     def __init__(self, flow: Path, project: Path, runner: Runner, settings: dict, default_root: str = "",
-                 default_output: str = "", default_approved: str = "") -> None:
-        super().__init__(title=_('Run Flow'))
+                 default_output: str = "", default_approved: str = "", twice: bool = False) -> None:
+        super().__init__(title=_('Generate Twice') if twice else _('Run Flow'))
         self.flow, self.project, self.runner = flow, project, runner
+        self.twice = twice  # Run > Generate twice and compare: two sandboxed runs, nothing resumed or saved
         self.default_root = default_root  # the project's .div/runner.json root
         self.default_output = default_output  # the project's .div/outputs.json folder
         self.default_approved = default_approved  # and its approved folder
@@ -189,7 +193,7 @@ class FlowDialog(TVDialog):
                  else _('~A~pproved output to compare it with (optional; relative to the project)'))
         yield Label(about, link=self.approved_input)
         yield self.approved_input
-        yield Static(Text(REAL_RUN, style=themes.current().token_styles()["diag.warning"]), classes="flow-real")
+        yield Static(Text(TWICE_RUN if self.twice else REAL_RUN, style=themes.current().token_styles()["diag.warning"]), classes="flow-real")
         with Horizontal(classes="dlg-buttons"):
             yield self.run_button
             yield self.resume_button
@@ -220,7 +224,7 @@ class FlowDialog(TVDialog):
     def show_saved(self) -> None:
         saved = self.saved()
         self.saved_line.update(_('Saved context: ') + saved_text(saved, saved is None or is_managed(saved.path, self.project)))
-        resumable = saved is not None and saved.resumable
+        resumable = saved is not None and saved.resumable and not self.twice
         self.resume_button.disabled = not resumable
         self.resume_button.is_default = resumable
         self.run_button.is_default = not resumable
@@ -281,6 +285,13 @@ class FlowDialog(TVDialog):
             output, problem = outputs.check_folder(self.project, self.output_folder_text())
             if problem is None:
                 problem = outputs.check_approved(self.project, self.approved_folder_text(), output)[1]
+            if problem is None and self.twice:
+                if output is None:
+                    problem = _("Generating twice needs an output folder: each run's output goes to a temporary "
+                                "folder in its place")
+                elif not output.is_dir():
+                    problem = _('The output folder does not exist yet: run the Flow once first (generating twice '
+                                'binds a temporary folder there)')
         if problem is None and choice == "resume":
             saved = read_saved(save) if save is not None else None
             if saved is None or not saved.resumable:
@@ -349,11 +360,14 @@ class FlowMixin:
         win = next((w for w in self.editor_windows() if w.path is not None and w.path.resolve() == flow), None)  # type: ignore[attr-defined]
         return win if win is not None else await self.open_file(flow)  # type: ignore[attr-defined]
 
-    async def flow_command(self) -> None:
+    async def flow_command(self, twice: bool = False) -> None:
         """Ctrl+F9 (or Run > Parameters) on a Flow (its code, its Flow window or the Output of its last run): the
-        Run Flow dialog, then the run."""
+        Run Flow dialog, then the run. ``twice``: Run > Generate twice and compare, the same dialog, then two
+        runs in bubblewrap, compared."""
         win = await self._flow_window()
         if win is None:
+            if twice:
+                self.notify(_('Generate twice runs a Flow: open one (a YAML file with blocks) first'), timeout=5)  # type: ignore[attr-defined]
             return
         if win.path is None:
             await self.run_dialog(information(_('Run Flow'), _('Save the Flow first (F2): Runner runs files.')))  # type: ignore[attr-defined]
@@ -369,11 +383,17 @@ class FlowMixin:
         if not runner.usable:
             await self.run_dialog(information(_('Run Flow'), runner.problem or ""))  # type: ignore[attr-defined]
             return
+        if twice and (problem := await asyncio.to_thread(sandbox.problem)) is not None:
+            await self.run_dialog(information(_('Generate Twice'), problem))  # type: ignore[attr-defined]
+            return
         dialog = FlowDialog(flow, project, runner, flow_settings(flow), load_settings(project).root,
-                            outputs.project_default(project), outputs.project_default(project, "approved"))
+                            outputs.project_default(project), outputs.project_default(project, "approved"), twice=twice)
         if await self.run_dialog(dialog) != Command.OK or dialog.choice is None:  # type: ignore[attr-defined]
             return
         save_flow_settings(flow, dialog.values)
+        if twice:
+            await self.twice_run(flow, project, runner, dialog)
+            return
         save = dialog.path_of(dialog.values["save"])
         if dialog.choice == "run" and save is not None:
             saved = read_saved(save)
@@ -388,8 +408,10 @@ class FlowMixin:
                     return
         await self.flow_run(flow, project, runner, dialog, save)
 
-    async def flow_run(self, flow: Path, project: Path, runner: Runner, dialog: FlowDialog, save: Path | None) -> FlowRun | None:
-        resume = dialog.choice == "resume"
+    def _run_inputs(self, project: Path, dialog: FlowDialog, save: Path | None,
+                    resume: bool) -> tuple[Path | None, str | None, Path | None, str]:
+        """The context file, the typed context, the function root and how the context is shown, from the
+        dialog and the project's .div/runner.json."""
         typed = dialog.values["context"] if not resume and dialog.values["context"].startswith("{") else None
         context = save if resume else (dialog.path_of(dialog.values["context"]) if dialog.values["context"] and typed is None else None)
         functions = dialog.path_of(dialog.values["root"])
@@ -407,6 +429,11 @@ class FlowMixin:
             mapped = data.get("_modules") if isinstance(data.get("_modules"), dict) else {}
             data["_modules"] = {**{k: str(dialog.path_of(v)) for k, v in extra.items()}, **mapped}
             typed, context = json.dumps(data), None
+        return context, typed, functions, shown
+
+    async def flow_run(self, flow: Path, project: Path, runner: Runner, dialog: FlowDialog, save: Path | None) -> FlowRun | None:
+        resume = dialog.choice == "resume"
+        context, typed, functions, shown = self._run_inputs(project, dialog, save, resume)
         box = ProgressDialog(_('Resuming Flow') if resume else _('Running Flow'), [
             (_('Flow'), dialog._rel(flow)),
             (_('Context'), shown),
@@ -451,6 +478,109 @@ class FlowMixin:
         self.approval = approval
         self.show_flow_result(run, project, save, changes, approval)
         return run
+
+    async def twice_run(self, flow: Path, project: Path, runner: Runner, dialog: FlowDialog) -> outputs.Changes | None:
+        """Run > Generate twice and compare: the Flow runs two times in bubblewrap (``divide.run.sandbox``), each
+        run's output folder bound to a temporary folder; the two outputs are compared, then deleted. The
+        project, its output folder and the saved context are left as they were."""
+        context, typed, functions, shown = self._run_inputs(project, dialog, None, False)
+        shown_output = dialog.output_folder_text()
+        folder = outputs.check_folder(project, shown_output)[0]
+        assert folder is not None and runner.bootstrap is not None  # the dialog checked it
+        box = ProgressDialog(_('Generating Twice'), [
+            (_('Flow'), dialog._rel(flow)),
+            (_('Context'), shown),
+            (_('Run'), "1 / 2"),
+            (_('Printed'), size_text(b"")),
+        ], width=60)
+
+        def progress(out: bytes, err: bytes) -> None:
+            box.set(_('Printed'), size_text(err))
+
+        work = Path(tempfile.mkdtemp(prefix="divide-twice-"))
+        given = typed if typed is not None else (str(context) if context is not None else "")
+        data = flow_context(given, project)
+        modules = data.get("_modules") if isinstance(data.get("_modules"), dict) else {}
+        named = [data.get("_root_folder"), *modules.values()]  # absolute ones under /tmp must be seen in the sandbox
+        visible = [runner.bootstrap, flow, *(Path(p) for p in named if isinstance(p, str) and Path(p).is_absolute())]
+        visible += [p for p in (context, functions) if p is not None]
+
+        async def both() -> tuple[list[FlowRun], list[outputs.Snapshot]]:
+            given_context = context
+            if typed is not None:
+                given_context = work / "context.json"
+                given_context.write_text(typed, encoding="utf-8")
+                visible.append(given_context)
+            runs: list[FlowRun] = []
+            looks: list[outputs.Snapshot] = []
+            for n in (1, 2):
+                box.set(_('Run'), f"{n} / 2")
+                target = work / f"run{n}"
+                target.mkdir()
+                run = await run_flow(runner, flow, cwd=project, context=given_context, functions=functions,
+                                     on_data=progress, wrapper=sandbox.arguments(project, folder, target, visible))
+                runs.append(run)
+                if run.state == "cancelled":
+                    break
+                looks.append(await asyncio.to_thread(outputs.snapshot, target))
+            return runs, looks
+
+        def verdict(result: tuple[list[FlowRun], list[outputs.Snapshot]]) -> tuple[str, bool, list[tuple[str, str]]]:
+            runs, looks = result
+            rows = [(_('First run') if n == 0 else _('Second run'), VERDICTS.get(r.state, (r.state, False))[0])
+                    for n, r in enumerate(runs)]
+            failed = next((r for r in runs if r.state != "done"), None)
+            if failed is not None:
+                return VERDICTS.get(failed.state, (failed.state, False))[0], False, rows
+            same = len(looks) == 2 and not outputs.compare(looks[0], looks[1], shown_output).any
+            return (_('Same output') if same else _('Different output')), same, rows
+
+        try:
+            result = await run_with_progress(self, box, both(), verdict)
+        except ScriptError as exc:
+            await self.run_dialog(information(_('Generate Twice'), str(exc)))  # type: ignore[attr-defined]
+            return None
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
+        if result is None:
+            return None
+        runs, looks = result
+        changes = None
+        if len(looks) == 2:
+            changes = outputs.compare(looks[0], looks[1], shown_output)
+            changes.folder = folder
+        self.show_twice_result(flow, runs, changes)
+        if changes is not None and changes.any:
+            try:
+                prefix = folder.relative_to(project.resolve()).as_posix()
+            except ValueError:
+                prefix = shown_output
+            title = _('Generated twice: first run -> second run ({folder})').format(folder=shown_output)
+            self._show_output_diff(TwiceDiffWindow, title, outputs.diff_text(changes, prefix))
+        return changes
+
+    def show_twice_result(self, flow: Path, runs: list[FlowRun], changes: outputs.Changes | None) -> None:
+        """The Output window's text for Generate twice: each run's state, the comparison, and what a failed run
+        said."""
+        from divide.ui.windows import OutputWindow
+
+        self.last_flow = flow
+        text = "\n".join(twice_lines(runs, changes)) + "\n"
+        states = " / ".join(_state_line(r) for r in runs)
+        summary = f"{flow.name} · {_('generated twice')} · {states} · {sum(r.seconds for r in runs):.2f}s"
+        output = self.output_window()  # type: ignore[attr-defined]
+        first = output is None
+        if output is None:
+            output = OutputWindow(number=self.free_number())  # type: ignore[attr-defined]
+            self.insert_window(output)  # type: ignore[attr-defined]
+        output.show(flow, text, summary)
+        if first:
+            self._render_layout(flow, output, None)  # type: ignore[attr-defined]
+        self.raise_window(output)  # type: ignore[attr-defined]
+        same = changes is not None and not changes.any and all(r.state == "done" for r in runs)
+        word = _('the same output twice') if same else _('the two runs differ') if changes is not None else _('not compared')
+        self.notify(f"{flow.name}: {word}", timeout=4, severity="information" if same else "error")  # type: ignore[attr-defined]
+        self.update_status()  # type: ignore[attr-defined]
 
     # ---------------------------------------------------------- results
     def flow_report(self, run: FlowRun, project: Path, save: Path | None, changes: outputs.Changes | None = None,
@@ -642,6 +772,49 @@ class OutputDiffWindow(DiffWindow):
 class ApprovedDiffWindow(OutputDiffWindow):
     """Run > Approved differences: from the approved folder to the last run's output; Enter opens the
     output's file."""
+
+
+class TwiceDiffWindow(OutputDiffWindow):
+    """Run > Generate twice and compare: from the first run's output to the second's; Enter opens the file of
+    the project's output folder (neither run wrote there)."""
+
+
+def twice_lines(runs: list[FlowRun], changes: outputs.Changes | None) -> list[str]:
+    """The Output's text for Generate twice."""
+    lines = [_('State: generated twice ({states})').format(states=" / ".join(_state_line(r) for r in runs)),
+             _('Sandbox: {what}').format(what=sandbox.DESCRIPTION),
+             _('Each run started from an empty output folder, and nothing was saved.')]
+    if changes is not None:
+        lines += ["", _('── generated twice: output folder {folder} ──').format(folder=changes.shown)]
+        if not changes.any:
+            lines.append(_('Both runs wrote the same output ({n} file(s)).').format(n=changes.unchanged))
+            lines.append(_('The same output twice is not proof that it is right: compare it with an approved output '
+                           'for that.'))
+        else:
+            lines.append(outputs.twice_summary(changes))
+            lines += [f"{mark} {changes.shown.rstrip('/')}/{path}" for mark, path in changes.paths()]
+            lines.append(_('The window Generated twice shows how, from the first run to the second.'))
+        if not changes.complete:
+            lines.append(_('Only the first {n} files were looked at.').format(n=outputs.MAX_FILES))
+        lines.append(_("The project's {folder} was not touched: both outputs were in temporary folders, now "
+                       "deleted.").format(folder=changes.shown))
+    elif runs and runs[-1].state == "cancelled":
+        lines.append(_('Stopped by you: PHP was killed; nothing was compared.'))
+    if any(r.state not in ("done", "cancelled") for r in runs):
+        lines += ["", _('In the sandbox the project is read-only and there is no network: a Flow that writes '
+                        'outside its output folder, or needs a database or a server, fails there.')]
+    for n, run in enumerate(runs):
+        if run.state == "done" and not run.stderr.strip():
+            continue
+        name = _('first run') if n == 0 else _('second run')
+        lines += ["", _('── {run}: {state} ──').format(run=name, state=_state_line(run))]
+        error = (run.context or {}).get("_runner_error")
+        if error:
+            lines.append(_('Error: {error}').format(error=error))
+        lines += ["runner: " + d for d in run.diagnostics]
+        if run.stderr.strip():
+            lines.append(run.stderr.rstrip())
+    return lines
 
 
 def approval_lines(approval: outputs.Approval) -> list[str]:

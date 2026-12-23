@@ -255,10 +255,12 @@ def flow_command(runner: Runner, flow: Path, *, context: Path | None = None, fun
 
 async def run_flow(runner: Runner, flow: Path, *, cwd: Path, context: Path | None = None, context_text: str | None = None,
                    functions: Path | None = None, save_to: Path | None = None, resumed: bool = False,
-                   php: str | None = None, on_data: Callable[[bytes, bytes], None] | None = None) -> FlowRun:
+                   php: str | None = None, on_data: Callable[[bytes, bytes], None] | None = None,
+                   wrapper: list[str] | None = None) -> FlowRun:
     """Run ``flow`` with Runner's bootstrap in ``cwd`` (the project). ``context_text`` is a context typed in
     divide (given to Runner as a temporary file); cancelling the task stops PHP: the run is ``cancelled``
-    and the context file is left as it was. ScriptError when there is no PHP."""
+    and the context file is left as it was. ScriptError when there is no PHP. ``wrapper`` goes before ``php``
+    (a sandboxed run: ``divide.run.sandbox``)."""
     assert runner.bootstrap is not None
     temp_dir = None
     if context_text is not None:
@@ -268,7 +270,8 @@ async def run_flow(runner: Runner, flow: Path, *, cwd: Path, context: Path | Non
     started = time.time()
     try:
         result: ScriptResult = await run_script(runner.bootstrap, flow_command(runner, flow, context=context,
-                                                functions=functions, save_to=save_to), cwd=cwd, php=php, on_data=on_data)
+                                                functions=functions, save_to=save_to), cwd=cwd, php=php, on_data=on_data,
+                                                wrapper=wrapper)
     finally:
         if temp_dir is not None:
             shutil.rmtree(temp_dir, ignore_errors=True)

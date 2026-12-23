@@ -127,12 +127,13 @@ async def run_script(
     ini: list[str] | None = None,
     on_data: Callable[[bytes, bytes], None] | None = None,
     limit: int = LIMIT,
+    wrapper: list[str] | None = None,
 ) -> ScriptResult:
     """Run ``script``; cancelling the task stops PHP (the result then says ``stopped``).
 
     ``on_data(stdout, stderr)`` sees what came so far, each time more comes; ``limit`` is the bytes
-    kept of each stream."""
-    argv = command(script, args or [], php=php, ini=ini)
+    kept of each stream. ``wrapper`` goes before ``php`` (bubblewrap's options: ``divide.run.sandbox``)."""
+    argv = [*(wrapper or []), *command(script, args or [], php=php, ini=ini)]
     started = time.monotonic()
     proc = await children.start(
         *argv,

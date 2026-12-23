@@ -518,6 +518,92 @@ async def test_a_run_compared_with_the_approved_output_and_accepted(project):
         await wait(pilot, lambda: "The output is the approved output (2 file(s))." in output(), "the second run was not compared")
 
 
+STAMP = """return function (array &$context): string {
+    $dir = getcwd() . '/build';
+    file_put_contents("$dir/page.txt", "title\\n");
+    if (WRITE_STAMP) { file_put_contents("$dir/stamp.txt", uniqid('', true)); }
+    if (ESCAPE && @file_put_contents(getcwd() . '/escape.txt', 'x') === false) {
+        throw new RuntimeException('escape.txt could not be written');
+    }
+    return 'written';
+};"""
+
+
+def stamp_function(project: Path, stamp: bool, escape: bool = False) -> None:
+    body = f"const WRITE_STAMP = {'true' if stamp else 'false'};\nconst ESCAPE = {'true' if escape else 'false'};\n\n{STAMP}"
+    function(project, "stamp", body)
+
+
+@needs_runner
+async def test_generate_twice_in_bubblewrap_and_compare(project):
+    """F3b: Run > Generate twice and compare runs the Flow two times in bubblewrap, each run's output folder
+    bound to a temporary folder; the Output compares the two outputs, a window shows how they differ, and the
+    project's output folder, its checkpoint and its files are left as they were."""
+    from test_sandbox import usable
+    if not usable():
+        pytest.skip("needs bubblewrap (Linux, user namespaces)")
+    from divide.app import CM_GENERATE_TWICE, Divide
+    from divide.ui.flow import FlowDialog, TwiceDiffWindow
+    from divide.ui.progress import ProgressScreen
+
+    stamp_function(project, stamp=True)
+    flow = write(project, "flows/gen.yml", "id: gen\nblocks:\n  main:\n    steps:\n      stamp:\n        activity: stamp\n")
+    write(project, "build/mine.txt", "the project's own\n")
+    files = lambda: sorted(p.relative_to(project).as_posix() for p in project.rglob("*")  # noqa: E731
+                           if p.is_file() and "vendor" not in p.parts and ".div" not in p.parts)
+    before = files()
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        output = lambda: app.output_window().view.text if app.output_window() else ""  # noqa: E731
+
+        app.run_command(CM_GENERATE_TWICE)
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Generate Twice dialog")
+        dialog = dialog_of(app, FlowDialog)
+        assert dialog.twice and dialog.resume_button.disabled
+        dialog.root_input.data = "functions"
+        await pilot.press("enter")  # no output folder: refused, the dialog stays
+        await pilot.pause(0.3)
+        assert dialog_of(app, FlowDialog) is dialog
+        dialog.output_input.data = "missing"  # one that does not exist: refused too
+        await pilot.press("enter")
+        await pilot.pause(0.3)
+        assert dialog_of(app, FlowDialog) is dialog
+        dialog.output_input.data = "build"
+        await pilot.press("enter")
+        await wait(pilot, lambda: "State: generated twice" in output(), "the two runs did not end", tries=800)
+        report = output()
+        assert "State: generated twice (done / done)" in report and "Sandbox: bubblewrap" in report
+        assert "Each run started from an empty output folder" in report
+        assert "0 only in the second run, 1 differ, 0 only in the first, 1 the same" in report
+        assert "M build/stamp.txt" in report
+        await wait(pilot, lambda: isinstance(app.active_window(), TwiceDiffWindow), "no differences window")
+        assert "build/stamp.txt" in "\n".join(app.active_window().view.rows_text())
+        assert files() == before  # nothing written in the project, its output folder included
+        assert not (project / ".div" / "runner").exists()  # nothing saved
+        await wait(pilot, lambda: not isinstance(app.screen, ProgressScreen), "the progress box stayed open")
+
+        stamp_function(project, stamp=False)  # the same each time
+        app.raise_window(app.output_window())  # from the Output of the last run, as Ctrl+F9
+        app.run_command(CM_GENERATE_TWICE)
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Generate Twice dialog")
+        await pilot.press("enter")
+        await wait(pilot, lambda: "Both runs wrote the same output (1 file(s))." in output(), "not the same output", tries=800)
+        assert "not proof that it is right" in output()
+        await wait(pilot, lambda: not isinstance(app.screen, ProgressScreen), "the progress box stayed open")
+
+        stamp_function(project, stamp=False, escape=True)  # writes outside its output folder: fails there
+        app.run_command(CM_GENERATE_TWICE)
+        await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Generate Twice dialog")
+        await pilot.press("enter")
+        await wait(pilot, lambda: "In the sandbox the project is read-only" in output(), "the failure was not explained",
+                   tries=800)
+        assert "State: generated twice (error / error)" in output() and "── first run: error ──" in output()
+        assert not (project / "escape.txt").exists()
+        await wait(pilot, lambda: not isinstance(app.screen, ProgressScreen), "the progress box stayed open")
+    assert children.running() == []
+
+
 @needs_runner
 async def test_resume_needs_a_paused_context(project):
     from divide.app import Divide

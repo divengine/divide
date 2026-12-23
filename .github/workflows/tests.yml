@@ -94,6 +94,21 @@ jobs:
       - name: divide and the tests' tools (the official MCP SDK's client among them)
         run: python -m pip install -e ".[dev]"
 
+      # Generate twice and compare runs a Flow in bubblewrap (tests/test_sandbox.py, test_flow.py). Ubuntu
+      # restricts unprivileged user namespaces with AppArmor; when bwrap cannot run under that, the step
+      # says so and lifts the restriction for this runner only, then checks again.
+      - name: bubblewrap, for runs in a sandbox (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          probe() { bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all --die-with-parent true; }
+          if ! probe; then
+            echo "bwrap cannot run with this runner's AppArmor user namespace restriction: lifting it for this job"
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+            probe
+          fi
+
       - name: The command line
         shell: bash
         run: |
@@ -113,6 +128,7 @@ jobs:
         env:
           DIVIDE_DIV_PHP: ${{ github.workspace }}/examples/shop/vendor/autoload.php
           DIVIDE_TEST_EVIDENCE: ${{ runner.temp }}/test-evidence  # a wait that runs out saves the screen there (#47)
+          DIVIDE_REQUIRE_SANDBOX: ${{ runner.os == 'Linux' && '1' || '' }}  # on Linux a missing bubblewrap fails, not skips
         # A test that hangs is named, shown and stopped instead of silencing the job until
         # timeout-minutes (#30). -v prints each test's name before it runs. faulthandler_timeout
         # dumps every thread's traceback once a test has run 60 s (it neither fails nor stops it).

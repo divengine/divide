@@ -191,6 +191,7 @@ CM_HELP_FULLTEXT = Command.USER + 96  # Help > Search
 CM_OUTPUT_CHANGES = Command.USER + 97  # Run > Output changes (Shift+F5): what the last Flow run changed in its output folder
 CM_APPROVED_DIFF = Command.USER + 98  # Run > Approved differences: the last run's output against the approved one
 CM_ACCEPT_OUTPUT = Command.USER + 99  # Run > Accept output as approved
+CM_GENERATE_TWICE = Command.USER + 100  # Run > Generate twice and compare: two sandboxed runs of a Flow
 
 DEBUG_STEPS = {CM_TRACE: "step_into", CM_STEP: "step_over", CM_STEP_OUT: "step_out", CM_GOTO_CURSOR: "cursor"}
 # the debugger's keys in the Simulation window: through the playback, never running anything
@@ -220,6 +221,7 @@ COMMANDS: dict[str, int] = {
     "OUTPUT_CHANGES": CM_OUTPUT_CHANGES,
     "APPROVED_DIFF": CM_APPROVED_DIFF,
     "ACCEPT_OUTPUT": CM_ACCEPT_OUTPUT,
+    "GENERATE_TWICE": CM_GENERATE_TWICE,
     "DATA_TREE": CM_DATA_TREE,
     "FLOW_MODEL": CM_FLOW_MODEL,
     "FLOW_FUNCTIONS": CM_FLOW_FUNCTIONS,
@@ -392,6 +394,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     MenuItem(_('Output changes'), CM_OUTPUT_CHANGES, "Shift+F5"),
                     MenuItem(_('Approved differences'), CM_APPROVED_DIFF),
                     MenuItem(_('Accept output as approved...'), CM_ACCEPT_OUTPUT),
+                    MenuItem(_('Generate twice and compare...'), CM_GENERATE_TWICE),
                     Separator(),
                     MenuItem(_('~D~ata file...'), CM_DATA_FILE),
                     MenuItem(_('Refres~h~ template data'), CM_DATA_REFRESH),
@@ -1010,6 +1013,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 self.show_approved_differences()
             case _ if command == CM_ACCEPT_OUTPUT:
                 await self.accept_output()
+            case _ if command == CM_GENERATE_TWICE:
+                await self.flow_command(twice=True)
             case _ if command == CM_OUTPUT:
                 output = self.output_window()
                 if output is not None:

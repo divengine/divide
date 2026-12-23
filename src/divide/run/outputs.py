@@ -267,6 +267,13 @@ def approval_summary(approval: Approval) -> str:
         added=len(c.added), changed=len(c.changed), deleted=len(c.deleted), unchanged=c.unchanged)
 
 
+def twice_summary(changes: Changes) -> str:
+    """Two runs' outputs compared (F3b; ``changes.before`` is the first run's look): ``1 only in the second run,
+    2 differ, 0 only in the first, 14 the same``."""
+    return _('{added} only in the second run, {changed} differ, {deleted} only in the first, {unchanged} the same').format(
+        added=len(changes.added), changed=len(changes.changed), deleted=len(changes.deleted), unchanged=changes.unchanged)
+
+
 class AcceptError(Exception):
     """Why the output cannot be accepted (nothing was written)."""
 
