@@ -18,7 +18,22 @@ divide verifica tu plantilla en cada edición, con su dialecto, y te dice con qu
 **Avisos** (sobre marrón):
 
 - includes que Div no puede resolver (ver más abajo);
-- JSON mal formado en una variable de plantilla, `{= shipping: {"days": } =}`, en el carácter exacto.
+- JSON mal formado en una variable de plantilla, `{= shipping: {"days": } =}`, en el carácter exacto;
+- entradas que cambian de un render a otro (ver más abajo).
+
+## Entradas que cambian de un render a otro
+
+Un generador debería escribir la misma salida con las mismas entradas. Una plantilla con `{$div.now}` en su cabecera escribe un archivo distinto cada vez, así que un manifiesto cambia siempre y "nada cambió" nunca se cumple. divide avisa donde la plantilla usa una de estas:
+
+- `div.now`, la hora del render (también en `{/div.now:Y-m-d/}`);
+- `div.get`, `div.post`, `div.server` y `div.session`, que vienen de la petición de PHP, no de los datos;
+- `_index_random` en un bucle;
+- `rand()`, `mt_rand()`, `uniqid()`, `time()`, `microtime()`, `lcg_value()` y `str_shuffle()` en fórmulas y condiciones;
+- `date()`, `gmdate()`, `idate()`, `strftime()`, `gmstrftime()`, `mktime()` y `gmmktime()` sin su marca de tiempo: `date('Y')` avisa, `date('Y', $when)` no.
+
+Estos avisos son una heurística, no una prueba. Una plantilla sin ellos puede diferir entre ejecuciones (sus datos, su código PHP), y una con ellos puede ser así a propósito: una página web lee `div.get` adrede. Los valores de petición de la [[configuración de Div|Div Setup]] del proyecto solo se aplican a los renders de divide, no a los del generador, así que `div.get` avisa igualmente. No se avisa de nada dentro de un comentario Div, ni de nombres parecidos como `div.version` o `$date`.
+
+Para ver qué cambió de verdad una ejecución, consulta [[Ejecutar Flows|Running Flows]].
 
 ## Cómo verlos
 

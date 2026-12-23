@@ -18,7 +18,22 @@ divide checks your template on every edit, with its dialect, and tells you what 
 **Warnings** (on brown):
 
 - includes that Div cannot resolve (see below);
-- malformed JSON in a template variable, `{= shipping: {"days": } =}`, at the exact character.
+- malformed JSON in a template variable, `{= shipping: {"days": } =}`, at the exact character;
+- inputs that change from one render to the next (see below).
+
+## Inputs that change from one render to the next
+
+A generator should write the same output from the same inputs. A template with `{$div.now}` in its header writes another file every time, so a manifest always changes and "nothing changed" never holds. divide warns where the template uses one of these:
+
+- `div.now`, the time of the render (also in `{/div.now:Y-m-d/}`);
+- `div.get`, `div.post`, `div.server` and `div.session`, which come from the PHP request, not from the data;
+- `_index_random` in a loop;
+- `rand()`, `mt_rand()`, `uniqid()`, `time()`, `microtime()`, `lcg_value()` and `str_shuffle()` in formulas and conditions;
+- `date()`, `gmdate()`, `idate()`, `strftime()`, `gmstrftime()`, `mktime()` and `gmmktime()` without their timestamp: `date('Y')` is warned, `date('Y', $when)` is not.
+
+These warnings are a heuristic, not a proof. A template without them can still differ between runs (its data, its PHP code), and one with them may be meant so: a web page reads `div.get` on purpose. The request values of the project's [[Div Setup]] apply only to divide's own renders, not to the generator's, so `div.get` is warned anyway. Nothing inside a Div comment is warned, nor look-alikes such as `div.version` or `$date`.
+
+To see what a run actually changed, see [[Running Flows]].
 
 ## Seeing them
 
