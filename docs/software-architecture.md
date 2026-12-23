@@ -398,7 +398,7 @@ docs/                  this documentation
 ```
 
 Dependencies are declared in `pyproject.toml`: textual, textual-vision
-(pinned), TurboFrame (pinned to a release tag of divengine/turboframe, v0.5.3: its
+(pinned), TurboFrame (pinned to a release tag of divengine/turboframe, v0.7.0: its
 `turboframe.process` starts, tracks and ends the processes divide runs, git's
 included; `turboframe.ui` gives the filter line, the generic window pieces, the
 menu bar and status line and the Alt+key fix), tree-sitter with the grammars of PHP and the other file types, and

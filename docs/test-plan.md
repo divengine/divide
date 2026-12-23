@@ -39,6 +39,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | `test_complete.py`, `test_completion_ui.py` | completion logic and the popup |
 | `test_divjson.py`, `test_jsontree.py` | Div JSON and the tree editor |
 | `test_render.py` | render, includes, data files through Div |
+| `test_contract.py` | TurboFrame's interaction contract on the desktop (`turboframe.ui.contract`), at 80x24 and 120x34, in English and Spanish: every command reachable from the keyboard, no hotkey twice, no control only the mouse reaches, the focus visible, and no window lost after a resize |
 | `test_data_files.py` | the data file chosen for a template (Run > Data file) kept in `.div/data-files.json`: project paths only, read back when the project opens again, Default back to Div's convention, renames followed, a file of another shape never overwritten; the Default button's hotkey free and its label fitting in every language; `.div`, the file and the temporary writes never leading outside the project through a symbolic link |
 | `test_data_providers.py`, `test_data_providers_ui.py` | template data providers: a project's PHP script that prints a template's data, run only when asked and trusted (a witness file shows that nothing else runs it), its snapshot, a changed script shown before it runs again, a template with no valid snapshot never rendered with another file; Run > Refresh template data and Run > Template data provider |
 | `test_dialector.py` | the dialect assistant and translation, by Div |
