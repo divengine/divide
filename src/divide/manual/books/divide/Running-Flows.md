@@ -29,10 +29,11 @@ A Flow is a YAML file (`.yml`, `.yaml`) whose root has `blocks`. In one, **Ctrl+
 - **Function root**: the folder of the activity and condition files (Runner's `--root`). Empty: the context's `_root_folder`, else the project's `.div/runner.json` (the label then says which), else the project's folder. Modules are folders in it (`<root>/billing/total.php` for `module: billing`), or the `_modules` of the context or of `.div/runner.json`. See [[Flow Functions]], which also makes them.
 - **Save context to**: the file Runner writes the resulting context to (`--save-context`), by default one file per Flow in the project's `.div/runner/` folder (`flows/order.yml` saves to `.div/runner/flows/order.yml.context.json`). divide makes that folder, with a `.gitignore` that keeps the checkpoints out of Git. Any other file is yours to choose. Empty: nothing is saved, and a paused run cannot be resumed.
 - **Output folder to compare before and after**: the folder the Flow writes its files to (`build`, for instance). divide looks at it before and after the run and tells what changed there: see [What changed in the output folder](#what-changed-in-the-output-folder). Empty: the project's, from `.div/outputs.json` (the label then says which), else none.
+- **Approved output to compare it with**: a folder with the output you have approved (`tests/approved`, for instance). After the run, divide compares the output folder with it: see [The output against an approved one](#the-output-against-an-approved-one). It needs an output folder. Empty: the project's, `approved` in `.div/outputs.json`, else none.
 - Below, what that file holds now: nothing yet, a paused run (where it stopped), or the end of the last run.
 - **Run** starts the Flow. **Resume** continues the paused run saved in the file; it is the default button (Enter) when there is one. **Browse...** chooses a file or folder for the field you were in.
 
-The four fields are remembered per Flow. Relative paths are the project's: Runner runs in the project's folder, so the `_root_folder` and `_modules` of a context are taken from there too.
+The five fields are remembered per Flow. Relative paths are the project's: Runner runs in the project's folder, so the `_root_folder` and `_modules` of a context are taken from there too.
 
 ## While it runs
 
@@ -58,6 +59,7 @@ The **Output window** shows the report:
 - **Result** and, after an error, **Error**: Runner's `_runner_result` and `_runner_error`.
 - Where the context was saved, or why nothing was.
 - **── output folder build ──**: with an output folder, the files the run added (`+`), changed (`M`) and deleted (`-`) there, and how many stayed the same.
+- **── approved output tests/approved ──**: with an approved folder, whether the output is the approved one, or the files not approved yet (`+`), that differ (`M`) and that are missing (`-`).
 - **── log ──**: Runner's log of the run (each Step, call, return and pause).
 - **── context ──**: the resulting context, as JSON (with `_flow_state` and `_flow_stack` when paused).
 - **── stderr ──**: what the Flow printed and Runner's diagnostics. Runner's command line keeps them apart from the context.
@@ -114,6 +116,39 @@ What divide does and does not do here:
 - **It says what differs, not who wrote it.** Anything else writing into the folder during the run shows up too.
 - **The folder is the project's**: inside it (also after following links), not the whole project and not `.div`. It need not exist before a first run.
 - **Within limits**: up to 5,000 files are looked at (the report says when there were more). A file is shown line by line up to 1 MiB (32 MiB in all); larger files and binary ones are compared by their content's hash and shown without lines. Symbolic links are not followed: a link is compared by where it points.
+
+## The output against an approved one
+
+Refactoring a template, you want to know that what the generator writes stayed the same; changing it on purpose, you want to say that the new output is the right one. Name a folder with the output you approved in **Approved output** in Run Flow, or once for the project in `.div/outputs.json`:
+
+```json
+{"folder": "build", "approved": "tests/approved"}
+```
+
+After the run, divide compares the output folder with the approved one, the same way it compares the output folder before and after. The report says so:
+
+```
+── approved output tests/approved ──
+1 not approved yet, 1 differ, 1 missing, 0 as approved
+M build/page.txt
+- build/old.txt
++ build/sub/new.txt
+Run > Approved differences shows how; Run > Accept output as approved makes it the approved one.
+```
+
+or, when they match, `The output is the approved output (2 file(s)).`
+
+- **Run > Approved differences** shows how the output differs, from the approved folder to the output, in the same diff window as Output changes (a window of its own). **Enter** opens the output's file.
+- **Run > Accept output as approved...** makes the approved folder what the last run wrote. It asks first, with how many files will be written and deleted there, and does nothing on No. It is the only time divide writes in the approved folder. A first approval makes the folder.
+
+Accepting is careful:
+
+- **Both folders are looked at again first.** If either changed since the comparison, nothing is written: run the Flow again, then accept.
+- **Nothing is accepted** when a file to accept is a symbolic link or could not be read, when the file limit was reached, or when a path in the approved folder leads through a link.
+- **Each file is written whole** (a temporary file, then replaced), after checking that its content is the one compared. Files missing from the output are deleted first, and the folders left empty are removed.
+- **The approved folder is the project's**: inside it, not the whole project and not `.div`, and neither inside the output folder nor holding it.
+
+Generating twice and comparing the two outputs is not done yet: the approved folder says whether the output is the one you approved, not whether the Flow writes the same every time.
 
 ## Limits
 

@@ -29,10 +29,11 @@ Un Flow es un archivo YAML (`.yml`, `.yaml`) cuya raíz tiene `blocks`. En uno, 
 - **Raíz de funciones**: la carpeta de los archivos de actividades y condiciones (el `--root` de Runner). Vacío: el `_root_folder` del contexto, si no el `.div/runner.json` del proyecto (la etiqueta lo dice entonces), si no la carpeta del proyecto. Los módulos son carpetas dentro (`<raíz>/billing/total.php` para `module: billing`), o los `_modules` del contexto o de `.div/runner.json`. Ver [[Functions del Flow|Flow Functions]], que también los crea.
 - **Guardar el contexto en**: el archivo donde Runner escribe el contexto resultante (`--save-context`), por defecto un archivo por Flow en la carpeta `.div/runner/` del proyecto (`flows/order.yml` se guarda en `.div/runner/flows/order.yml.context.json`). divide crea esa carpeta, con un `.gitignore` que deja los checkpoints fuera de Git. Cualquier otro archivo lo eliges tú. Vacío: no se guarda nada, y una ejecución pausada no podrá reanudarse.
 - **Carpeta de salida que comparar antes y después**: la carpeta donde el Flow escribe sus archivos (`build`, por ejemplo). divide la mira antes y después de la ejecución y dice qué cambió en ella: ver [Qué cambió en la carpeta de salida](#qué-cambió-en-la-carpeta-de-salida). Vacío: la del proyecto, de `.div/outputs.json` (la etiqueta dice cuál), y si no hay, ninguna.
+- **Salida aprobada con la que compararla**: una carpeta con la salida que has aprobado (`tests/approved`, por ejemplo). Tras la ejecución, divide compara con ella la carpeta de salida: ver [La salida frente a una aprobada](#la-salida-frente-a-una-aprobada). Necesita una carpeta de salida. Vacío: la del proyecto, `approved` en `.div/outputs.json`, y si no hay, ninguna.
 - Debajo, lo que guarda ahora ese archivo: nada todavía, una ejecución pausada (dónde se detuvo) o el final de la última ejecución.
 - **Ejecutar** inicia el Flow. **Reanudar** continúa la ejecución pausada guardada en el archivo; es el botón por defecto (Intro) cuando hay una. **Examinar...** elige un archivo o carpeta para el campo en el que estabas.
 
-Los cuatro campos se recuerdan para cada Flow. Las rutas relativas son del proyecto: Runner se ejecuta en la carpeta del proyecto, así que el `_root_folder` y los `_modules` de un contexto también se toman desde ahí.
+Los cinco campos se recuerdan para cada Flow. Las rutas relativas son del proyecto: Runner se ejecuta en la carpeta del proyecto, así que el `_root_folder` y los `_modules` de un contexto también se toman desde ahí.
 
 ## Mientras se ejecuta
 
@@ -58,6 +59,7 @@ La **ventana Salida** muestra el informe:
 - **Resultado** y, tras un error, **Error**: el `_runner_result` y el `_runner_error` de Runner.
 - Dónde se guardó el contexto, o por qué no se guardó.
 - **── carpeta de salida build ──**: con una carpeta de salida, los archivos que la ejecución añadió (`+`), cambió (`M`) y borró (`-`) en ella, y cuántos quedaron igual.
+- **── salida aprobada tests/approved ──**: con una carpeta aprobada, si la salida es la aprobada, o los archivos sin aprobar aún (`+`), los distintos (`M`) y los ausentes (`-`).
 - **── registro ──**: el registro de Runner de la ejecución (cada Step, call, retorno y pausa).
 - **── contexto ──**: el contexto resultante, en JSON (con `_flow_state` y `_flow_stack` cuando está pausado).
 - **── stderr ──**: lo que imprimió el Flow y los diagnósticos de Runner. La línea de comandos de Runner los mantiene separados del contexto.
@@ -114,6 +116,39 @@ Lo que divide hace aquí, y lo que no:
 - **Dice qué difiere, no quién lo escribió.** Si otro programa escribe en la carpeta durante la ejecución, también aparece.
 - **La carpeta es del proyecto**: dentro de él (también siguiendo enlaces), no el proyecto entero y no `.div`. No hace falta que exista antes de la primera ejecución.
 - **Con límites**: se miran hasta 5.000 archivos (el informe avisa si había más). Un archivo se muestra línea a línea hasta 1 MiB (32 MiB en total); los más grandes y los binarios se comparan por el hash de su contenido y se muestran sin líneas. Los enlaces simbólicos no se siguen: un enlace se compara por adónde apunta.
+
+## La salida frente a una aprobada
+
+Al refactorizar una plantilla quieres saber que lo que escribe el generador sigue igual; al cambiarla a propósito, quieres decir que la salida nueva es la buena. Indica una carpeta con la salida que aprobaste en **Salida aprobada** de Ejecutar Flow, o una vez para todo el proyecto en `.div/outputs.json`:
+
+```json
+{"folder": "build", "approved": "tests/approved"}
+```
+
+Tras la ejecución, divide compara la carpeta de salida con la aprobada, igual que compara la carpeta de salida antes y después. El informe lo dice:
+
+```
+── salida aprobada tests/approved ──
+1 sin aprobar aún, 1 distintos, 1 ausentes, 0 como los aprobados
+M build/page.txt
+- build/old.txt
++ build/sub/new.txt
+Ejecutar > Diferencias con la aprobada muestra cómo; Ejecutar > Aceptar la salida como aprobada la convierte en la aprobada.
+```
+
+o, cuando coinciden, `La salida es la salida aprobada (2 archivo(s)).`
+
+- **Ejecutar > Diferencias con la aprobada** muestra en qué difiere la salida, de la carpeta aprobada a la salida, en la misma ventana de diff que Cambios en la salida (una ventana aparte). **Enter** abre el archivo de la salida.
+- **Ejecutar > Aceptar la salida como aprobada...** convierte la carpeta aprobada en lo que escribió la última ejecución. Pregunta antes, con cuántos archivos se escribirán y borrarán allí, y con No no hace nada. Es la única vez que divide escribe en la carpeta aprobada. Una primera aprobación crea la carpeta.
+
+Aceptar es cuidadoso:
+
+- **Antes vuelve a mirar las dos carpetas.** Si alguna cambió desde la comparación, no escribe nada: ejecuta el Flow otra vez y luego acepta.
+- **No se acepta nada** cuando un archivo que aceptar es un enlace simbólico o no se pudo leer, cuando se llegó al límite de archivos, o cuando una ruta de la carpeta aprobada pasa por un enlace.
+- **Cada archivo se escribe entero** (un archivo temporal que luego lo sustituye), tras comprobar que su contenido es el que se comparó. Primero se borran los archivos que faltan en la salida, y se quitan las carpetas que quedan vacías.
+- **La carpeta aprobada es del proyecto**: dentro de él, no todo el proyecto ni `.div`, y ni dentro de la carpeta de salida ni conteniéndola.
+
+Generar dos veces y comparar las dos salidas aún no se hace: la carpeta aprobada dice si la salida es la que aprobaste, no si el Flow escribe lo mismo cada vez.
 
 ## Límites
 
