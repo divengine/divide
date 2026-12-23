@@ -9,6 +9,7 @@ This page is the **real run**: the Flow's Functions run, with whatever they do (
 ## What you need
 
 - **PHP 8.1** or newer on the `PATH`.
+- To [generate twice](#generate-twice-and-compare): **bubblewrap** on Linux (optional).
 - **Runner 0.2.0** or newer installed in the project with Composer:
 
   ```bash
@@ -148,7 +149,41 @@ Accepting is careful:
 - **Each file is written whole** (a temporary file, then replaced), after checking that its content is the one compared. Files missing from the output are deleted first, and the folders left empty are removed.
 - **The approved folder is the project's**: inside it, not the whole project and not `.div`, and neither inside the output folder nor holding it.
 
-Generating twice and comparing the two outputs is not done yet: the approved folder says whether the output is the one you approved, not whether the Flow writes the same every time.
+The approved folder says whether the output is the one you approved, not whether the Flow writes the same every time: for that, [generate twice](#generate-twice-and-compare).
+
+## Generate twice and compare
+
+A Flow can write another output at each run: a date, a random order, an `uniqid()`. [[Checking Templates]] warns about some of them; **Run > Generate twice and compare...** shows it. It opens the same dialog, titled **Generate Twice**, and runs the Flow two times in a sandbox, then compares what the two runs wrote.
+
+- It needs an **output folder** that exists (run the Flow once first). **Resume** is off: both runs start over.
+- **Linux only, with bubblewrap** (`bwrap`, the distribution's `bubblewrap` package). Without it, divide says why and runs nothing.
+
+In the sandbox:
+
+- **The project is read-only**, and so is the rest of the system.
+- **Each run's output folder is an empty temporary folder**, bound in its place. The project's own output folder is not touched, and both temporary folders are deleted after the comparison.
+- **`/tmp` is private** and empty, and there is **no network**.
+- **Nothing is saved**: no context, no checkpoint.
+
+A Flow that writes anywhere else, or needs a database, a mail server or an API, fails there. The report says so and shows what each run said.
+
+The report in the Output window:
+
+```
+State: generated twice (done / done)
+Sandbox: bubblewrap: the project read-only, the output folder in a temporary one, a private /tmp, no network
+Each run started from an empty output folder, and nothing was saved.
+
+── generated twice: output folder build ──
+0 only in the second run, 1 differ, 0 only in the first, 1 the same
+M build/stamp.txt
+The window Generated twice shows how, from the first run to the second.
+The project's build was not touched: both outputs were in temporary folders, now deleted.
+```
+
+When they differ, the window **Generated twice** shows how, in the same diff window as Output changes. When they match, the report says `Both runs wrote the same output (1 file(s)).`, and that **the same output twice is not proof that it is right**: compare it with an [approved output](#the-output-against-an-approved-one) for that.
+
+Neither run is pinned: no fixed clock, no fixed random seed, since that would hide what this looks for. Because each run starts from an empty folder, a generator that reads its own earlier output can differ from a normal run.
 
 ## Limits
 

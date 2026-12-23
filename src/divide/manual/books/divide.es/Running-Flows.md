@@ -9,6 +9,7 @@ Esta página es la **ejecución real**: las Functions del Flow se ejecutan, con 
 ## Lo que necesitas
 
 - **PHP 8.1** o posterior en el `PATH`.
+- Para [generar dos veces](#generar-dos-veces-y-comparar): **bubblewrap** en Linux (opcional).
 - **Runner 0.2.0** o posterior instalado en el proyecto con Composer:
 
   ```bash
@@ -148,7 +149,41 @@ Aceptar es cuidadoso:
 - **Cada archivo se escribe entero** (un archivo temporal que luego lo sustituye), tras comprobar que su contenido es el que se comparó. Primero se borran los archivos que faltan en la salida, y se quitan las carpetas que quedan vacías.
 - **La carpeta aprobada es del proyecto**: dentro de él, no todo el proyecto ni `.div`, y ni dentro de la carpeta de salida ni conteniéndola.
 
-Generar dos veces y comparar las dos salidas aún no se hace: la carpeta aprobada dice si la salida es la que aprobaste, no si el Flow escribe lo mismo cada vez.
+La carpeta aprobada dice si la salida es la que aprobaste, no si el Flow escribe lo mismo cada vez: para eso, [genera dos veces](#generar-dos-veces-y-comparar).
+
+## Generar dos veces y comparar
+
+Un Flow puede escribir otra salida en cada ejecución: una fecha, un orden aleatorio, un `uniqid()`. [[Verificación de plantillas|Checking Templates]] avisa de algunos casos; **Ejecutar > Generar dos veces y comparar...** lo muestra. Abre el mismo diálogo, con el título **Generar dos veces**, ejecuta el Flow dos veces en un sandbox y compara lo que escribió cada ejecución.
+
+- Necesita una **carpeta de salida** que exista (ejecuta antes el Flow una vez). **Reanudar** queda desactivado: las dos ejecuciones empiezan de cero.
+- **Solo en Linux, con bubblewrap** (`bwrap`, el paquete `bubblewrap` de la distribución). Sin él, divide dice por qué y no ejecuta nada.
+
+En el sandbox:
+
+- **El proyecto es de solo lectura**, igual que el resto del sistema.
+- **La carpeta de salida de cada ejecución es una carpeta temporal vacía**, montada en su lugar. La carpeta de salida del proyecto no se toca, y las dos temporales se borran tras la comparación.
+- **`/tmp` es privado** y está vacío, y **no hay red**.
+- **No se guarda nada**: ni contexto ni checkpoint.
+
+Un Flow que escribe en otro sitio, o necesita una base de datos, un servidor de correo o una API, falla ahí. El informe lo dice y muestra lo que dijo cada ejecución.
+
+El informe en la ventana Salida:
+
+```
+Estado: generado dos veces (done / done)
+Sandbox: bubblewrap: el proyecto de solo lectura, la carpeta de salida en una temporal, un /tmp privado, sin red
+Cada ejecución empezó con la carpeta de salida vacía, y no se guardó nada.
+
+── generado dos veces: carpeta de salida build ──
+0 solo en la segunda ejecución, 1 distintos, 0 solo en la primera, 1 iguales
+M build/stamp.txt
+La ventana Generado dos veces muestra cómo, de la primera ejecución a la segunda.
+No se tocó build del proyecto: las dos salidas estaban en carpetas temporales, ya borradas.
+```
+
+Cuando difieren, la ventana **Generado dos veces** muestra cómo, en la misma ventana de diff que Cambios en la salida. Cuando coinciden, el informe dice `Las dos ejecuciones escribieron la misma salida (1 archivo(s)).` y que **la misma salida dos veces no prueba que sea correcta**: para eso, compárala con una [salida aprobada](#la-salida-frente-a-una-aprobada).
+
+Ninguna ejecución se fija: ni reloj fijo ni semilla aleatoria fija, porque ocultaría justo lo que se busca. Como cada ejecución empieza con la carpeta vacía, un generador que lee su propia salida anterior puede dar otra cosa que una ejecución normal.
 
 ## Límites
 
