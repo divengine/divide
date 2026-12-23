@@ -140,6 +140,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 **Goal:** see errors before rendering.
 1. While the developer types, the static checker reports unclosed or orphan blocks, conditions without a closer, broken JSON in definitions, and tags Div would leave as text.
 2. Includes are resolved by Div in the background, and the unresolvable ones are reported.
+- *Alt:* the template uses an input that changes from one render to the next (`div.now`, `div.get` / `post` / `server` / `session`, `_index_random`, `rand()`, `mt_rand()`, `uniqid()`, `time()`, `microtime()`, `lcg_value()`, `str_shuffle()`, or `date()` / `mktime()` without a timestamp), so it is warned that each generation can write a different output. The warning is heuristic: a template without these can still differ (its data, its PHP), and one with them may be meant so.
 3. Alt+F9 runs the check under the progress box. The Messages window lists the results and Alt+F8 / Alt+F7 walk through them.
 
 ### UC4 Render a template

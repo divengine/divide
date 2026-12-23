@@ -124,3 +124,39 @@ async def test_check_messages_and_navigation(tmp_path):
         await pilot.press("enter")
         await settle(pilot)
         assert app.focused is win.editor and win.editor.selected_text == "[$x]"
+
+
+def test_inputs_that_change_from_one_render_to_the_next():
+    text = (
+        "<time>{/div.now:Y-m-d/}</time> {$div.get.page}\n"  # 1
+        "?$div.session.user hi $div.session.user?\n"  # 2 named twice, one warning
+        "[$items]{$_index_random}[/$items]\n"  # 3
+        "(# mt_rand(1, 6) + uniqid() #) {?( rand () > 2 )?}x{/?}\n"  # 4
+        "(# date('Y') . date('Y', $when) . mktime(0, 0, 0) . mktime(0, 0, 0, 1, 1, 2020) #)\n"  # 5
+    )
+    got = [(where, sev, msg.split(" ", 1)[0]) for where, sev, msg in diags(text)]
+    assert got == [
+        ((1, 9), "warning", "div.now"),
+        ((1, 34), "warning", "div.get.page"),
+        ((2, 3), "warning", "div.session.user"),
+        ((3, 11), "warning", "_index_random"),
+        ((4, 4), "warning", "mt_rand()"),
+        ((4, 20), "warning", "uniqid()"),
+        ((4, 36), "warning", "rand()"),
+        ((5, 4), "warning", "date()"),
+        ((5, 35), "warning", "mktime()"),
+    ]
+    messages = dict((msg.split(" ", 1)[0], msg) for _, _, msg in diags(text))
+    assert messages["div.now"] == "div.now is the time of the render: each generation can write a different output"
+    assert "PHP request, not from the data" in messages["div.get.page"]
+    assert "without a timestamp uses the current time" in messages["date()"]
+
+
+def test_no_warning_for_look_alikes():
+    text = (
+        "{$div.version} {$div.nowhere} {$mydiv.now} {$date} {$rand}\n"
+        "rand() and time() in plain text\n"
+        "<!--{ {$div.now} (# rand() #) }-->\n"
+        "(# date('Y', $when) . mktime(1, 2, 3, 4, 5, 2020) #)\n"
+    )
+    assert diags(text) == []

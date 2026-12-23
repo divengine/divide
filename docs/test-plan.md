@@ -35,7 +35,7 @@ At 6568f9b: 873 tests in 70 files (`pytest --collect-only`).
 | File | Area |
 |---|---|
 | `test_lexer.py` | Div lexer: every construct, dialects, keyed blocks, nesting |
-| `test_diagnostics.py` | static checks of templates, Messages window, Alt+F8 |
+| `test_diagnostics.py` | static checks of templates, inputs that change from one render to the next and their look-alikes, Messages window, Alt+F8 |
 | `test_complete.py`, `test_completion_ui.py` | completion logic and the popup |
 | `test_divjson.py`, `test_jsontree.py` | Div JSON and the tree editor |
 | `test_render.py` | render, includes, data files through Div |

@@ -5509,6 +5509,14 @@ msgstr ""
 "está y simularlo?"
 
 #, python-brace-format
+msgid ""
+"{name} comes from the PHP request, not from the data: the output depends "
+"on how it is rendered"
+msgstr ""
+"{name} viene de la petición de PHP, no de los datos: la salida depende de"
+" cómo se renderice"
+
+#, python-brace-format
 msgid "{name} exists. Replace it?"
 msgstr "{name} ya existe. ¿Reemplazarlo?"
 
@@ -5537,6 +5545,12 @@ msgstr "{name} guarda una ejecución terminada, en un archivo que elegiste tú."
 #, python-brace-format
 msgid "{name} holds a paused run (Resume continues it)."
 msgstr "{name} guarda una ejecución pausada (Reanudar la continúa)."
+
+#, python-brace-format
+msgid "{name} is a random position: each generation can write a different output"
+msgstr ""
+"{name} es una posición al azar: cada generación puede escribir una salida"
+" distinta"
 
 #, python-brace-format
 msgid "{name} is not JSON"
@@ -5587,6 +5601,14 @@ msgid "{name} is still there"
 msgstr "{name} sigue ahí"
 
 #, python-brace-format
+msgid ""
+"{name} is the time of the render: each generation can write a different "
+"output"
+msgstr ""
+"{name} es la hora del render: cada generación puede escribir una salida "
+"distinta"
+
+#, python-brace-format
 msgid "{name} must be text"
 msgstr "{name} debe ser texto"
 
@@ -5605,6 +5627,22 @@ msgstr "{name} {strip} no tiene cierre {strip2}{where}"
 #, python-brace-format
 msgid "{name} · {path}"
 msgstr "{name} · {path}"
+
+#, python-brace-format
+msgid ""
+"{name}() gives another value at each run: each generation can write a "
+"different output"
+msgstr ""
+"{name}() da otro valor en cada ejecución: cada generación puede escribir "
+"una salida distinta"
+
+#, python-brace-format
+msgid ""
+"{name}() without a timestamp uses the current time: each generation can "
+"write a different output"
+msgstr ""
+"{name}() sin marca de tiempo usa la hora actual: cada generación puede "
+"escribir una salida distinta"
 
 #, python-brace-format
 msgid "{name}: no such Function file"

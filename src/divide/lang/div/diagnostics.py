@@ -12,7 +12,12 @@ reports what Div would trip over or silently leave as text:
   (``divide.run.render.resolve_includes``) and passes the answers in
   ``includes``; includes without an answer are not reported;
 - a broken ``@_DIALECT``;
-- malformed JSON in ``{= name: {...} =}``.
+- malformed JSON in ``{= name: {...} =}``;
+- inputs that change from one render to the next (``div.now``, the request's
+  ``div.get`` / ``post`` / ``server`` / ``session``, ``_index_random``,
+  ``rand()``, ``uniqid()``, ``date()`` without a timestamp ...). These are
+  heuristic warnings, not a proof: a template without them can still differ
+  between runs (its data, its PHP code), and one with them may be meant so.
 
 Positions are code-point offsets into the text.
 """
@@ -98,6 +103,7 @@ class _Checker:
         self.includes()
         self.dialect_error()
         self.tplvar_json()
+        self.changing_inputs()
         self.out.sort(key=lambda d: (d.start, d.severity != ERROR))
         return self.out
 
@@ -230,6 +236,88 @@ class _Checker:
         except divjson.DivJsonError as exc:
             at = offset + exc.offset
             self.add(at, min(at + 1, end), WARNING, _('JSON in template variable: {message}').format(message=exc.message))
+
+    def changing_inputs(self) -> None:
+        text, seen = self.text, set()
+        for tok in self.tokens:
+            name = text[tok.start : tok.end]
+            if tok.kind == "div.var.builtin":
+                message = _changing_var(name)
+            elif tok.kind == "div.function":
+                message = _changing_call(name, _arg_count(text, tok.end))
+            else:
+                continue
+            if message is None:
+                continue
+            line = text.count("\n", 0, tok.start)
+            if (line, name) in seen:
+                continue  # ?$x ... $x? names it twice
+            seen.add((line, name))
+            self.add(tok.start, tok.end, WARNING, message)
+
+
+# Values that change at every run, whatever the data.
+_RANDOM_CALLS = frozenset({"rand", "mt_rand", "uniqid", "lcg_value", "microtime", "time", "str_shuffle"})
+# Calls that use the current time when their timestamp is left out:
+# name -> how many arguments make them independent of it.
+_CLOCK_CALLS = {"date": 2, "gmdate": 2, "idate": 2, "strftime": 2, "gmstrftime": 2, "mktime": 6, "gmmktime": 6}
+_REQUEST = frozenset({"get", "post", "server", "session"})
+
+
+def _changing_var(name: str) -> str | None:
+    if name == "_index_random":
+        return _('{name} is a random position: each generation can write a different output').format(name=name)
+    parts = name.split(".")
+    if len(parts) < 2 or parts[0] != "div":
+        return None
+    if parts[1] == "now":
+        return _('{name} is the time of the render: each generation can write a different output').format(name=name)
+    if parts[1] in _REQUEST:
+        return _('{name} comes from the PHP request, not from the data: the output depends on how it is rendered').format(name=name)
+    return None
+
+
+def _changing_call(name: str, args: int | None) -> str | None:
+    if args is None:
+        return None  # not called here
+    if name in _RANDOM_CALLS:
+        return _('{name}() gives another value at each run: each generation can write a different output').format(name=name)
+    if name in _CLOCK_CALLS and args < _CLOCK_CALLS[name]:
+        return _('{name}() without a timestamp uses the current time: each generation can write a different output').format(name=name)
+    return None
+
+
+def _arg_count(text: str, pos: int) -> int | None:
+    """Arguments of the call whose ``(`` follows ``pos``; None when there is none."""
+    i, n = pos, len(text)
+    while i < n and text[i] in " \t":
+        i += 1
+    if i >= n or text[i] != "(":
+        return None
+    depth, commas, quote, empty = 0, 0, "", True
+    while i < n:
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == quote:
+                quote = ""
+        elif c in "'\"":
+            quote, empty = c, False
+        elif c in "([{":
+            depth += 1
+            if depth > 1:
+                empty = False
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                break
+        elif c == "," and depth == 1:
+            commas += 1
+        elif not c.isspace():
+            empty = False
+        i += 1
+    return 0 if empty and not commas else commas + 1
 
 
 def check(

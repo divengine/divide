@@ -5119,6 +5119,12 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{name} comes from the PHP request, not from the data: the output depends "
+"on how it is rendered"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} exists. Replace it?"
 msgstr ""
 
@@ -5146,6 +5152,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} holds a paused run (Resume continues it)."
+msgstr ""
+
+#, python-brace-format
+msgid "{name} is a random position: each generation can write a different output"
 msgstr ""
 
 #, python-brace-format
@@ -5193,6 +5203,12 @@ msgid "{name} is still there"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"{name} is the time of the render: each generation can write a different "
+"output"
+msgstr ""
+
+#, python-brace-format
 msgid "{name} must be text"
 msgstr ""
 
@@ -5210,6 +5226,18 @@ msgstr ""
 
 #, python-brace-format
 msgid "{name} · {path}"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name}() gives another value at each run: each generation can write a "
+"different output"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{name}() without a timestamp uses the current time: each generation can "
+"write a different output"
 msgstr ""
 
 #, python-brace-format
