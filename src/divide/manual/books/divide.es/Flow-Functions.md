@@ -121,6 +121,7 @@ La Function es la que cargaría una ejecución del Flow: la resuelve el propio i
 
 El diálogo:
 - **Contexto**: un objeto JSON, el contexto que recibe la Function, por referencia. **Editar...** lo abre como árbol o como texto JSON, el editor del contexto de un Step. La última entrada de cada Function se recuerda en tus propios ajustes, nunca en el proyecto.
+- **De una ejecución...**: el contexto que guardó una ejecución del Flow (ver [[Ejecutar Flows|Running Flows]]) como entrada. Abre un diálogo de archivos en el contexto guardado del Flow (**Guardar el contexto en** del diálogo Ejecutar Flow, `.div/runner/...` por defecto), ya elegido si existe; desde la ventana Functions, en `.div/runner/`. El contexto va al campo sin las claves propias de Runner (las que empiezan por `_`), y un aviso dice de qué ejecución es (terminó, falló o se pausó en un Step), sus claves y las que se dejaron fuera. Runner solo guarda ese contexto, con el que terminó o se pausó la ejecución: no es el contexto antes de otro Step. El archivo solo se lee.
 - **Escenario**: un nombre para esta entrada. **Guardar** lo escribe en el proyecto, en `.div/function-tests/<module>/<nombre>.json`, como fixture para el equipo; no se guarda nada ahí si no lo guardas. **Abajo** ofrece los guardados, y elegir uno rellena los campos.
 - **Valor devuelto esperado** (JSON) y **Contexto esperado después** (un objeto JSON: las claves que debe tener el contexto después, un subconjunto): comprobaciones opcionales.
 - **Límite de tiempo**, en segundos (30 por defecto): pasado, PHP se termina.

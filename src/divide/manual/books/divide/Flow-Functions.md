@@ -121,6 +121,7 @@ The Function is the one a run of the Flow would load: Runner's own importer reso
 
 The dialog:
 - **Context**: a JSON object, the context the Function gets, by reference. **Edit...** opens it as a tree or as JSON text, the editor of a Step's context. The last input of each Function is remembered in your own settings, never in the project.
+- **From a run...**: the context a run of the Flow saved (see [[Running Flows]]) as the input. It opens a file dialog on the Flow's saved context (the Run Flow dialog's **Save context to**, `.div/runner/...` by default), already chosen when it exists; from the Functions window, on `.div/runner/`. The context goes into the field without Runner's own keys (those starting with `_`), and a box says which run it is (it ended, failed or paused at a Step), its keys and the keys left out. Runner saves only that context, the one the run ended with or paused at: it is not the context before another Step. The file is only read.
 - **Scenario**: a name for this input. **Save** writes it in the project, in `.div/function-tests/<module>/<name>.json`, as a fixture the team can use; nothing is saved there unless you save it. **Down** offers the saved ones, and choosing one fills the fields.
 - **Expected return** (JSON) and **Expected context after** (a JSON object: the keys the context must hold afterwards, a subset): optional checks.
 - **Time limit**, in seconds (30 by default): past it, PHP is ended.
