@@ -44,12 +44,27 @@ def on_github(tmp_path: Path) -> Path:
     return root
 
 
+def state(app):
+    """For a failure's message: the windows (bottom to top), the active one, the focus and any dialog."""
+    return {"windows": [type(w).__name__ for w in app.windows()], "active": type(app.active_window()).__name__,
+            "focused": repr(app.focused), "dialog": type(getattr(app.screen, "dialog", None)).__name__}
+
+
+async def forge_window(app, pilot):
+    """The forge window, opened once the project window divide opens at start is on the desktop. Opened before
+    it, on a slow runner that window came later, on top, and took the keys meant for the forge window (#47)."""
+    await until(pilot, lambda: app.project_window() is not None, message=lambda: state(app))
+    await app.open_forge()
+    win = window(app, forgeui.ForgeWindow)
+    await until(pilot, lambda: win is not None and app.active_window() is win, message=lambda: state(app))
+    return win
+
+
 async def test_the_open_pull_requests_and_issues(tmp_path, gh):
     root = on_github(tmp_path)
     app = Divide(root, [])
     async with app.run_test(size=(120, 40)) as pilot:
-        await app.open_forge()
-        win = window(app, forgeui.ForgeWindow)
+        win = await forge_window(app, pilot)
         await until(pilot, lambda: "#7    Cards (draft)  ana" in rows(win), message=lambda: rows(win))
         assert rows(win) == ["Pull requests  1", "#7    Cards (draft)  ana", "Issues  1", "#3    Broken footer  bo"]
         assert win.title == "GitHub: me/site"
@@ -66,8 +81,7 @@ async def test_a_new_pull_request_pushes_the_branch_first(tmp_path, gh):
     sh(root, "commit", "-qm", "A footer")
     app = Divide(root, [])
     async with app.run_test(size=(120, 40)) as pilot:
-        await app.open_forge()
-        win = window(app, forgeui.ForgeWindow)
+        win = await forge_window(app, pilot)
         await bar_on(pilot, win, "#7    Cards (draft)  ana")
         await pilot.press("insert")
         await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), forgeui.NewItemDialog))
@@ -90,29 +104,30 @@ async def test_a_new_issue_and_a_merge(tmp_path, gh):
     root = on_github(tmp_path)
     app = Divide(root, [])
     async with app.run_test(size=(120, 40)) as pilot:
-        await app.open_forge()
-        win = window(app, forgeui.ForgeWindow)
+        win = await forge_window(app, pilot)
         await bar_on(pilot, win, "#3    Broken footer  bo")
         await pilot.press("insert")  # on the issues: a new issue
-        await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), forgeui.NewItemDialog))
+        await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), forgeui.NewItemDialog),
+                    message=lambda: state(app))
         assert app.screen.dialog.base_input is None
-        await until(pilot, lambda: app.focused is app.screen.dialog.title_input)
+        await until(pilot, lambda: app.focused is app.screen.dialog.title_input, message=lambda: state(app))
         await pilot.press(*"Header too", "enter")  # Enter in the title: the default button
-        await until(pilot, lambda: any(c["args"][:2] == ["issue", "create"] for c in gh()))
+        await until(pilot, lambda: any(c["args"][:2] == ["issue", "create"] for c in gh()),
+                    message=lambda: (state(app), gh()))
 
         await bar_on(pilot, win, "#7    Cards (draft)  ana")
         app.forge_action(win, "squash")
         await until(pilot, lambda: getattr(app.screen, "dialog", None) is not None
-                    and "squashed" in getattr(app.screen.dialog, "_text", ""))
+                    and "squashed" in getattr(app.screen.dialog, "_text", ""), message=lambda: state(app))
         await pilot.press("y")
-        await until(pilot, lambda: any(c["args"] == ["pr", "merge", "7", "--squash"] for c in gh()))
+        await until(pilot, lambda: any(c["args"] == ["pr", "merge", "7", "--squash"] for c in gh()),
+                    message=lambda: (state(app), gh()))
 
 
 async def test_without_a_forge_it_says_why(tmp_path, gh):
     root = repo(tmp_path / "site")  # no remote
     app = Divide(root, [])
     async with app.run_test(size=(120, 40)) as pilot:
-        await app.open_forge()
-        win = window(app, forgeui.ForgeWindow)
+        win = await forge_window(app, pilot)
         await until(pilot, lambda: rows(win) == ["No forge"], message=lambda: rows(win))
         assert "no remote" in str(win.info.render())
