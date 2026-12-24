@@ -50,6 +50,17 @@ def state(app):
             "focused": repr(app.focused), "dialog": type(getattr(app.screen, "dialog", None)).__name__}
 
 
+def asked_again(calls, after: str) -> bool:
+    """The window listed the issues again after ``after`` (a gh command, "issue create")."""
+    words = after.split()
+    done = next((i for i, c in enumerate(calls) if c["args"][:len(words)] == words), None)
+    return done is not None and any(c["args"][:2] == ["issue", "list"] for c in calls[done + 1:])
+
+
+def reloading(win) -> bool:
+    return any(w.group == "forge" and not w.is_finished for w in win.workers)
+
+
 async def forge_window(app, pilot):
     """The forge window, opened once the project window divide opens at start is on the desktop. Opened before
     it, on a slow runner that window came later, on top, and took the keys meant for the forge window (#47)."""
@@ -114,6 +125,9 @@ async def test_a_new_issue_and_a_merge(tmp_path, gh):
         await pilot.press(*"Header too", "enter")  # Enter in the title: the default button
         await until(pilot, lambda: any(c["args"][:2] == ["issue", "create"] for c in gh()),
                     message=lambda: (state(app), gh()))
+        # the new issue reloads the window: until it has asked again and rebuilt its rows, the bar may be
+        # on no pull request, and the merge below would find none to merge (#47)
+        await until(pilot, lambda: asked_again(gh(), "issue create") and not reloading(win), message=lambda: (state(app), gh()))
 
         await bar_on(pilot, win, "#7    Cards (draft)  ana")
         app.forge_action(win, "squash")
