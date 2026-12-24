@@ -287,7 +287,8 @@ async def test_run_pause_resume_in_the_ide(project):
         await pilot.press("ctrl+f9")  # Run again while a paused run is saved: asked, never silent
         await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
         dialog = dialog_of(app, FlowDialog)
-        assert not dialog.resume_button.disabled and dialog.resume_button.is_default and "Paused at approval.ask" in str(dialog.saved_line.render())
+        await wait(pilot, lambda: not dialog.resume_button.disabled, "Resume stays disabled")  # once the dialog has read the file
+        assert dialog.resume_button.is_default and "Paused at approval.ask" in str(dialog.saved_line.render())
         await pilot.press("alt+r")
         await wait(pilot, lambda: dialog_of(app, MessageBox), "starting over was not asked")
         checkpoint = saved.read_bytes()
@@ -341,7 +342,8 @@ async def test_ctrl_f9_in_the_output_of_a_run_runs_its_flow_again(project):
         await pilot.press("ctrl+f9")  # in the Output: the same Flow's Run Flow dialog, with what it was run with
         await wait(pilot, lambda: dialog_of(app, FlowDialog), "Ctrl+F9 in the Output opened no Run Flow dialog")
         again = dialog_of(app, FlowDialog)
-        assert again.context_input.data == "order.json" and not again.resume_button.disabled
+        await wait(pilot, lambda: not again.resume_button.disabled, "Resume stays disabled")  # once the dialog has read the file
+        assert again.context_input.data == "order.json"
         await pilot.press("escape")
         await wait(pilot, lambda: not app.dialog_open(), "the dialog did not close")
 
@@ -617,7 +619,8 @@ async def test_resume_needs_a_paused_context(project):
         await pilot.press("ctrl+f9")
         await wait(pilot, lambda: dialog_of(app, FlowDialog), "no Run Flow dialog")
         dialog = dialog_of(app, FlowDialog)
-        assert dialog.resume_button.disabled and "Nothing saved yet" in str(dialog.saved_line.render())
+        await wait(pilot, lambda: "Nothing saved yet" in str(dialog.saved_line.render()), "the dialog has not read the file")
+        assert dialog.resume_button.disabled
         assert not dialog._check("resume")  # a missing context is not a reason to start over
         assert not (project / ".div").exists()  # nothing made before a run
         write(project, "flows/order.context.json", '{"_runner_state": "done", "_flow_state": []}')

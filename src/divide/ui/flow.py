@@ -166,6 +166,7 @@ class FlowDialog(TVDialog):
         self.saved_line = Static("", classes="flow-saved", markup=False)
         self.run_button = Button(_('~R~un'), Command.OK, id="run")
         self.resume_button = Button(_('Res~u~me'), CM_FLOW_RESUME, id="resume")
+        self.resume_button.disabled = True  # until show_saved() (on mount) finds a paused run to resume
         self._browse_for: InputLine = self.context_input
         self.choice: str | None = None  # "run" | "resume"
         self.values: dict = {}
