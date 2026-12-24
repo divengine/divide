@@ -196,3 +196,39 @@ async def test_the_functions_window_tests_and_debugs_a_function(project):
         await pilot.press("ctrl+f9")
         await wait(pilot, lambda: app.session is None and "Function test: render:summary" in output(app), "no report after debugging", tries=400)
         assert "  + count = 2" in output(app)
+
+
+async def test_the_context_a_run_saved_is_the_input(project):
+    """From a run...: the Flow's checkpoint (Run Flow's default) offered first, Runner's own keys left out."""
+    from divide.app import Divide
+    from divide.ui.dialogs import FileDialog, MessageBox
+    from divide.ui.functest import FunctionTestDialog
+
+    saved = project / ".div/runner/flows/generate_php_dto.yml.context.json"
+    saved.parent.mkdir(parents=True)
+    saved.write_text(json.dumps({"problems": ["name twice"], "_runner_state": "done", "_runner_logs": []}), encoding="utf-8")
+    app = Divide(project, [project / FLOW])
+    async with app.run_test(size=(160, 44)) as pilot:
+        designer = await open_designer(app, pilot)
+        designer.select(("step", "validate", "reject"))
+        await pilot.pause(0.2)
+        await pilot.press("t")
+        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "no Test Function dialog")
+        dialog = dialog_of(app, FunctionTestDialog)
+        dialog.context_input.data = "{}"
+        await pilot.press("alt+f")
+        await wait(pilot, lambda: dialog_of(app, FileDialog), "no file dialog")
+        files = dialog_of(app, FileDialog)
+        assert files.directory.resolve() == saved.parent.resolve()
+        await pilot.press("enter")  # its name is already there
+        await wait(pilot, lambda: dialog_of(app, MessageBox), "no word on the context")
+        text = dialog_of(app, MessageBox)._text
+        assert "ended with (done): 1 key(s); Runner's own keys left out: _runner_logs, _runner_state." in text
+        assert "not the context before another Step" in text
+        await pilot.press("enter")
+        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "the Test Function dialog is gone")
+        assert json.loads(dialog.context_input.data) == {"problems": ["name twice"]}
+        await pilot.press("alt+r")
+        await wait(pilot, lambda: "Function test: validate:reject" in output(app), "no report")
+        assert "name twice" in output(app)
+        assert json.loads(saved.read_text(encoding="utf-8"))["_runner_state"] == "done"  # only read

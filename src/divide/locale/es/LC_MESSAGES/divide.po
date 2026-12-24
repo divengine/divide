@@ -867,6 +867,9 @@ msgstr "Cambios del contexto"
 msgid "Context changes (by reference)"
 msgstr "Cambios del contexto (por referencia)"
 
+msgid "Context from a run"
+msgstr "Contexto de una ejecución"
+
 msgid "Context not saved"
 msgstr "Contexto no guardado"
 
@@ -2841,6 +2844,13 @@ msgstr "Runner no está instalado: composer require divengine/runner"
 msgid "Runner recorded no events."
 msgstr "Runner no registró ningún evento."
 
+msgid ""
+"Runner saves only this one: it is not the context before another Step. "
+"Edit... shows it, and changes it before Run."
+msgstr ""
+"Runner solo guarda este: no es el contexto antes de otro Step. Editar... "
+"lo muestra, y lo cambia antes de Ejecutar."
+
 #, python-brace-format
 msgid ""
 "Runner trace version {version}: this divide reads version {expected}. "
@@ -2878,6 +2888,10 @@ msgstr "Runner {version}: el Flow compila."
 #, python-brace-format
 msgid "Runner {version}: {error}"
 msgstr "Runner {version}: {error}"
+
+#, python-brace-format
+msgid "Runner's own keys left out: {keys}"
+msgstr "claves propias de Runner que no se pasan: {keys}"
 
 msgid "Running"
 msgstr "Ejecutando"
@@ -3416,6 +3430,9 @@ msgstr ""
 
 msgid "The context"
 msgstr "El contexto"
+
+msgid "The context a run saved"
+msgstr "El contexto que guardó una ejecución"
 
 msgid "The context after the run (no PHP lines recorded)."
 msgstr "El contexto después de la ejecución (sin líneas PHP registradas)."
@@ -5108,6 +5125,20 @@ msgstr "el callable necesita {n} argumentos: Runner solo le pasa el contexto"
 msgid "the context after has {value}"
 msgstr "el contexto después tiene {value}"
 
+#, python-brace-format
+msgid "the context of the run saved in {path}, where it paused at Step {step}"
+msgstr ""
+"el contexto de la ejecución guardado en {path}, donde se pausó en el Step"
+" {step}"
+
+#, python-brace-format
+msgid "the context saved in {path}"
+msgstr "el contexto guardado en {path}"
+
+#, python-brace-format
+msgid "the context the run saved in {path} ended with ({state})"
+msgstr "el contexto con el que terminó la ejecución guardada en {path} ({state})"
+
 msgid "the context's _modules"
 msgstr "el _modules del contexto"
 
@@ -5489,6 +5520,10 @@ msgstr "{count} encontrados · ↓ para elegir"
 #, python-brace-format
 msgid "{count} include paths"
 msgstr "{count} rutas de inclusión"
+
+#, python-brace-format
+msgid "{count} key(s)"
+msgstr "{count} clave(s)"
 
 #, python-brace-format
 msgid "{count} packages have a newer version"
@@ -5981,6 +6016,10 @@ msgid "{path} could not be read: nothing accepted"
 msgstr "No se pudo leer {path}: no se aceptó nada"
 
 #, python-brace-format
+msgid "{path} does not exist: Run Flow saves a context there"
+msgstr "{path} no existe: Ejecutar Flow guarda ahí un contexto"
+
+#, python-brace-format
 msgid "{path} is a symbolic link: links are not accepted, nothing was"
 msgstr ""
 "{path} es un enlace simbólico: los enlaces no se aceptan, y no se aceptó "
@@ -6031,6 +6070,10 @@ msgid "{path} is under a symbolic link in the approved folder: nothing accepted"
 msgstr ""
 "{path} está bajo un enlace simbólico en la carpeta aprobada: no se aceptó"
 " nada"
+
+#, python-brace-format
+msgid "{path} {problem}"
+msgstr "{path} {problem}"
 
 #, python-brace-format
 msgid "{program} could not answer"
@@ -6453,6 +6496,9 @@ msgstr "Id del ~p~rimer Step"
 
 msgid "~F~low structure"
 msgstr "Estructura del ~F~low"
+
+msgid "~F~rom a run..."
+msgstr "De una ejecu~c~ión..."
 
 msgid "~F~rom dialect"
 msgstr "Dialecto de ~o~rigen"

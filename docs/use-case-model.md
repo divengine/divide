@@ -298,6 +298,7 @@ debugger (UC11). Each specification says the window its keys belong to.
 3. divide calls `$func($context)` in a PHP process, with the context by reference and `_importer` in it, under a time and a memory limit. The Function runs for real, with its real dependencies; no Flow or Step runs.
 4. The report goes to the Output window: how the call ended, the expectations, the returned value and its type, the context's changes, stdout and stderr. An error's place goes to the Messages window.
 - *Alt:* **Debug** makes the same call under the Xdebug debugger, debugged as in UC11; the report follows when it ends.
+- *Alt:* **From a run...** takes the context a run of the Flow saved (UC20; its checkpoint is offered first when the test comes from that Flow) as the input, without Runner's own keys (those starting with `_`). It is the context the run ended with, or where it paused; Runner saves no other Step's context. The file is only read.
 
 ### UC23 Simulate a Runner Flow
 

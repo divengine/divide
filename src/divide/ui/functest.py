@@ -41,6 +41,7 @@ from divide.ui.progress import ProgressDialog, run_with_progress
 CM_TEST_DEBUG = Command.USER + 224
 CM_TEST_EDIT = Command.USER + 225
 CM_TEST_SAVE = Command.USER + 226
+CM_TEST_FROM_RUN = Command.USER + 227
 WARNING = _('Runs the real PHP code of the project: it may write files, use a database or the network. '
             'Not a sandbox: only for code you trust.')
 
@@ -52,13 +53,16 @@ class FunctionTestDialog(TVDialog):
     FunctionTestDialog { width: 78; height: 22; }
     FunctionTestDialog InputLine { width: 1fr; }
     FunctionTestDialog .ft-about { height: 1; color: $text; background: $surface; }
-    FunctionTestDialog .ft-warning { height: 2; margin-top: 1; }
+    FunctionTestDialog .ft-warning { height: 2; }
+    FunctionTestDialog .ft-context { height: 2; }
+    FunctionTestDialog .ft-context Button { margin: 0 0 0 1; }
     """
 
     def __init__(self, request: ft.TestRequest, *, last: ft.Scenario, scenarios: dict[str, ft.Scenario],
-                 timeout: float = ft.TIMEOUT) -> None:
+                 timeout: float = ft.TIMEOUT, run_context: Path | None = None) -> None:
         super().__init__(title=_('Test Function {name}').format(name=request.qualified))
         self.request = request
+        self.run_context = run_context  # where the Flow's runs save their context, when the test comes from a Flow
         self.scenarios = scenarios
         self.context_input = InputLine(max_len=65536)
         self.context_input.data = last.context
@@ -78,7 +82,9 @@ class FunctionTestDialog(TVDialog):
         where = fm._shown(self.request.expected, self.request.project) if self.request.expected else _('(Runner\'s importer decides)')
         yield Static(_('{name} · {path}').format(name=self.request.qualified, path=where), classes="ft-about", markup=False)
         yield Label(_('Con~t~ext: a JSON object, passed by reference (Edit... as a tree or JSON)'), link=self.context_input)
-        yield self.context_input
+        with Horizontal(classes="ft-context"):
+            yield self.context_input
+            yield Button(_('~F~rom a run...'), CM_TEST_FROM_RUN, id="from-run")
         yield Label(_('~S~cenario (optional; Save keeps it in .div/function-tests/)'), link=self.scenario_input)
         yield HistoryInput(self.scenario_input, "function-test-scenario", offer=lambda: sorted(self.scenarios))
         yield Label(_('Expected ret~u~rn (JSON, optional)'), link=self.return_input)
@@ -122,6 +128,10 @@ class FunctionTestDialog(TVDialog):
             message.stop()
             message.prevent_default()
             self.run_worker(self._save(), exclusive=True)
+        elif message.command == CM_TEST_FROM_RUN:
+            message.stop()
+            message.prevent_default()
+            self.run_worker(self._from_run(), exclusive=True)
 
     def scenario(self) -> ft.Scenario:
         return ft.Scenario(self.context_input.data.strip(), self.return_input.data.strip(), self.expected_input.data.strip())
@@ -137,6 +147,30 @@ class FunctionTestDialog(TVDialog):
         dialog = ContextDialog(_('Context'), value)
         if await self.app.run_dialog(dialog) == Command.OK and dialog.result is not None:  # type: ignore[attr-defined]
             self.context_input.data = json.dumps(dialog.result, ensure_ascii=False)
+
+    async def _from_run(self) -> None:
+        """The context a Run Flow saved (its checkpoint) as the input: Runner's own keys left out."""
+        from divide.run.flow import CHECKPOINTS
+        from divide.ui.dialogs import FileDialog
+        project = self.request.project
+        start, name = project / CHECKPOINTS, ""
+        if self.run_context is not None and self.run_context.is_file():
+            start, name = self.run_context.parent, self.run_context.name
+        while not start.is_dir() and start != project and start.parent != start:
+            start = start.parent
+        dialog = FileDialog(_('The context a run saved'), start, name=name, pattern="*.json", ok_label=_('~O~K'),
+                            must_exist=True)
+        if await self.app.run_dialog(dialog) != Command.OK or not dialog.chosen:  # type: ignore[attr-defined]
+            return
+        try:
+            found = ft.context_from_run(Path(dialog.chosen))
+        except ft.TestError as exc:
+            self.app.notify(str(exc), severity="error", timeout=6)
+            return
+        self.context_input.data = json.dumps(found.context, ensure_ascii=False)
+        await self.app.run_dialog(information(_('Context from a run'), ft.from_run_text(found, project) + "\n\n" + _(  # type: ignore[attr-defined]
+            'Runner saves only this one: it is not the context before another Step. Edit... shows it, and changes it '
+            'before Run.')))
 
     async def _save(self) -> None:
         name = self.scenario_input.data.strip()
@@ -231,6 +265,17 @@ class FunctionTestMixin:
     async def _flow_test_function(self, source, module, name, role) -> None:
         await self.test_function(source, module, name, role)
 
+    def _run_context(self, source) -> Path | None:
+        """Where the source Flow's runs save their context (Run Flow's Save context to), if it is a Flow."""
+        from divide.ui.flow import default_save, flow_settings
+        path = getattr(source, "path", None)
+        if path is None or path.suffix.lower() not in (".yml", ".yaml"):
+            return None
+        flow = path.resolve()
+        project = self.root  # type: ignore[attr-defined]
+        target = Path(flow_settings(flow)["save"] or default_save(flow, project)).expanduser()
+        return (target if target.is_absolute() else project / target).resolve()
+
     async def test_function(self, source, module: str | None, name: str, role: str | None) -> None:
         """The Test Function dialog for ``module:name`` as ``source``'s Flow resolves it, then the run or the debug session."""
         project = self.root  # type: ignore[attr-defined]
@@ -250,7 +295,8 @@ class FunctionTestMixin:
             if other.dirty and other.path is not None and other.editor.lang == "php" and not await self.save(other):  # type: ignore[attr-defined]
                 return
         dialog = FunctionTestDialog(request, last=last_input(project, request.module, request.name),
-                                    scenarios=ft.load_scenarios(project, request.module, request.name))
+                                    scenarios=ft.load_scenarios(project, request.module, request.name),
+                                    run_context=self._run_context(source))
         if await self.run_dialog(dialog) != Command.OK:  # type: ignore[attr-defined]
             return
         remember_input(project, request.module, request.name, dialog.scenario())

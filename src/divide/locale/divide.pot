@@ -799,6 +799,9 @@ msgstr ""
 msgid "Context changes (by reference)"
 msgstr ""
 
+msgid "Context from a run"
+msgstr ""
+
 msgid "Context not saved"
 msgstr ""
 
@@ -2651,6 +2654,11 @@ msgstr ""
 msgid "Runner recorded no events."
 msgstr ""
 
+msgid ""
+"Runner saves only this one: it is not the context before another Step. "
+"Edit... shows it, and changes it before Run."
+msgstr ""
+
 #, python-brace-format
 msgid ""
 "Runner trace version {version}: this divide reads version {expected}. "
@@ -2679,6 +2687,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Runner {version}: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "Runner's own keys left out: {keys}"
 msgstr ""
 
 msgid "Running"
@@ -3179,6 +3191,9 @@ msgid ""
 msgstr ""
 
 msgid "The context"
+msgstr ""
+
+msgid "The context a run saved"
 msgstr ""
 
 msgid "The context after the run (no PHP lines recorded)."
@@ -4735,6 +4750,18 @@ msgstr ""
 msgid "the context after has {value}"
 msgstr ""
 
+#, python-brace-format
+msgid "the context of the run saved in {path}, where it paused at Step {step}"
+msgstr ""
+
+#, python-brace-format
+msgid "the context saved in {path}"
+msgstr ""
+
+#, python-brace-format
+msgid "the context the run saved in {path} ended with ({state})"
+msgstr ""
+
 msgid "the context's _modules"
 msgstr ""
 
@@ -5084,6 +5111,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{count} include paths"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} key(s)"
 msgstr ""
 
 #, python-brace-format
@@ -5540,6 +5571,10 @@ msgid "{path} could not be read: nothing accepted"
 msgstr ""
 
 #, python-brace-format
+msgid "{path} does not exist: Run Flow saves a context there"
+msgstr ""
+
+#, python-brace-format
 msgid "{path} is a symbolic link: links are not accepted, nothing was"
 msgstr ""
 
@@ -5585,6 +5620,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{path} is under a symbolic link in the approved folder: nothing accepted"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} {problem}"
 msgstr ""
 
 #, python-brace-format
@@ -5999,6 +6038,9 @@ msgid "~F~irst Step id"
 msgstr ""
 
 msgid "~F~low structure"
+msgstr ""
+
+msgid "~F~rom a run..."
 msgstr ""
 
 msgid "~F~rom dialect"

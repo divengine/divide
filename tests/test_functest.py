@@ -266,3 +266,30 @@ def test_render_php_class_from_the_context_load_model_leaves_with_its_real_side_
     assert result.resolved["file"] == str(project / "functions/render/php_class.php")
     assert (project / "build/src/PackageInfo.php").is_file()  # a real file, written by the real Function
     assert "Real PHP code ran: it may have written files" in ft.report(result, role="activity")
+
+
+def test_a_runs_saved_context_is_an_input_without_runners_own_keys(tmp_path):
+    done = tmp_path / "order.yml.context.json"
+    done.write_text(json.dumps({"dto": {"name": "Order"}, "inputs": [1], "_runner_state": "done",
+                                "_runner_logs": [], "_current_block_id": "main"}), encoding="utf-8")
+    found = ft.context_from_run(done)
+    assert found.context == {"dto": {"name": "Order"}, "inputs": [1]} and found.state == "done"
+    assert found.left_out == ["_current_block_id", "_runner_logs", "_runner_state"]
+    assert ft.from_run_text(found, tmp_path) == ("The context the run saved in order.yml.context.json ended with (done): "
+                                                 "2 key(s); Runner's own keys left out: _current_block_id, _runner_logs, "
+                                                 "_runner_state.")
+
+    paused = tmp_path / "paused.context.json"
+    paused.write_text(json.dumps({"model": {}, "_runner_state": "paused", "_current_step_id": "approve",
+                                  "_flow_state": {"block": "main"}}), encoding="utf-8")
+    found = ft.context_from_run(paused)
+    assert found.step == "approve" and ft.from_run_text(found, tmp_path).startswith(
+        "The context of the run saved in paused.context.json, where it paused at Step approve: 1 key(s)")
+
+    for text, why in (("[1, 2]", "is not a JSON object"), ("{", "is not JSON")):
+        bad = tmp_path / "bad.context.json"
+        bad.write_text(text, encoding="utf-8")
+        with pytest.raises(ft.TestError, match=why):
+            ft.context_from_run(bad)
+    with pytest.raises(ft.TestError, match="does not exist"):
+        ft.context_from_run(tmp_path / "none.context.json")

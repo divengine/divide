@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from divide.run import flowmodel as fm
-from divide.run.flow import find_runner, vendor_dir
+from divide.run.flow import find_runner, read_saved, vendor_dir
 from divide.run.script import ScriptError, ScriptMessage, php_messages, run_script
 
 HARNESS = Path(__file__).with_name("functest.php")
@@ -341,6 +341,48 @@ def save_scenario(project: Path, module: str | None, name: str, scenario_name: s
     tmp.write_text(json.dumps(data, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
     tmp.replace(path)
     return path
+
+
+# ---------------------------------------------------------------- a run's context as the input
+@dataclass(frozen=True)
+class FromRun:
+    """The context a Run Flow saved, as a test's input: the business keys only."""
+
+    path: Path
+    context: dict
+    left_out: list[str]  # Runner's own keys (those starting with _), not passed to the Function
+    state: str | None  # Runner's _runner_state: done, paused, error
+    step: str | None  # where a paused run stopped
+
+
+def context_from_run(path: Path) -> FromRun:
+    """The context a run saved in ``path`` (Run Flow's checkpoint, Runner's ``--save-context``), without
+    Runner's own keys: what a Function of that Flow finds after the run ended, or where it paused. It
+    is not the context before any other Step: Runner saves only that one."""
+    saved = read_saved(path)
+    if not saved.exists:
+        raise TestError(_('{path} does not exist: Run Flow saves a context there').format(path=path.name))
+    if saved.problem is not None:
+        raise TestError(_('{path} {problem}').format(path=path.name, problem=saved.problem))
+    data = json.loads(path.read_text(encoding="utf-8"))
+    left_out = sorted(str(key) for key in data if str(key).startswith("_"))
+    context = {key: value for key, value in data.items() if not str(key).startswith("_")}
+    return FromRun(path, context, left_out, saved.state, saved.step)
+
+
+def from_run_text(found: FromRun, project: Path) -> str:
+    """What the dialog says about a context taken from a run."""
+    where = fm._shown(found.path, project)
+    if found.state == "paused" and found.step:
+        what = _('the context of the run saved in {path}, where it paused at Step {step}').format(path=where, step=found.step)
+    elif found.state:
+        what = _('the context the run saved in {path} ended with ({state})').format(path=where, state=found.state)
+    else:
+        what = _('the context saved in {path}').format(path=where)
+    keys = _('{count} key(s)').format(count=len(found.context))
+    if found.left_out:
+        keys += "; " + _('Runner\'s own keys left out: {keys}').format(keys=", ".join(found.left_out))
+    return f"{what[0].upper()}{what[1:]}: {keys}."
 
 
 # ---------------------------------------------------------------- the report
