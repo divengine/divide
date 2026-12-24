@@ -53,7 +53,7 @@ class FunctionTestDialog(TVDialog):
     FunctionTestDialog { width: 78; height: 22; }
     FunctionTestDialog InputLine { width: 1fr; }
     FunctionTestDialog .ft-about { height: 1; color: $text; background: $surface; }
-    FunctionTestDialog .ft-warning { height: 2; }
+    FunctionTestDialog .ft-warning { height: auto; }
     FunctionTestDialog .ft-context { height: 2; }
     FunctionTestDialog .ft-context Button { margin: 0 0 0 1; }
     """

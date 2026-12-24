@@ -889,9 +889,7 @@ msgid "Context: unchanged"
 msgstr "Contexto: sin cambios"
 
 msgid "Con~t~ext: a JSON object, passed by reference (Edit... as a tree or JSON)"
-msgstr ""
-"Con~t~exto: un objeto JSON, pasado por referencia (Editar... como árbol o"
-" JSON)"
+msgstr "Con~t~exto: un objeto JSON, por referencia (Editar... como árbol o JSON)"
 
 #, python-brace-format
 msgid "Con~t~ext: set these values, a mapping {key: value, ...}"
