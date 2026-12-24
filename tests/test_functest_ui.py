@@ -232,3 +232,54 @@ async def test_the_context_a_run_saved_is_the_input(project):
         await wait(pilot, lambda: "Function test: validate:reject" in output(app), "no report")
         assert "name twice" in output(app)
         assert json.loads(saved.read_text(encoding="utf-8"))["_runner_state"] == "done"  # only read
+
+
+async def test_the_context_before_a_step_from_the_runs_trace_is_the_input(project):
+    """From a run... on the run's trace: its Steps, the one of the Function under test chosen, the context before it."""
+    from divide.app import Divide
+    from divide.ui.dialogs import FileDialog, MessageBox
+    from divide.ui.functest import FunctionTestDialog, TraceStepDialog
+
+    folder = project / ".div/runner/flows"
+    folder.mkdir(parents=True)
+    saved = folder / "generate_php_dto.yml.context.json"
+    saved.write_text(json.dumps({"problems": ["name twice"], "_runner_state": "error"}), encoding="utf-8")
+    events = [{"seq": 1, "type": "run.start", "flow_depth": 0, "context": {"model": {"name": "Order"}}, "checkpoint": {}},
+              {"seq": 2, "type": "step.start", "flow_depth": 0, "block": "main", "step": "load", "index": 1},
+              {"seq": 3, "type": "activity.start", "flow_depth": 0, "block": "main", "step": "load", "function": "load_model"},
+              {"seq": 4, "type": "activity.end", "flow_depth": 0, "block": "main", "step": "load",
+               "changes": [{"key": "problems", "op": "added", "after": ["name twice"]}]},
+              {"seq": 5, "type": "step.start", "flow_depth": 0, "block": "validate", "step": "reject", "index": 3},
+              {"seq": 6, "type": "activity.start", "flow_depth": 0, "block": "validate", "step": "reject",
+               "function": "validate:reject"},
+              {"seq": 7, "type": "run.end", "flow_depth": 0, "state": "error", "context": {}}]
+    trace = folder / "generate_php_dto.yml.trace.json"
+    trace.write_text(json.dumps({"protocol": "divengine.runner.trace", "version": 1, "mode": "run", "events": events}),
+                     encoding="utf-8")
+    app = Divide(project, [project / FLOW])
+    async with app.run_test(size=(160, 44)) as pilot:
+        designer = await open_designer(app, pilot)
+        designer.select(("step", "validate", "reject"))
+        await pilot.pause(0.2)
+        await pilot.press("t")
+        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "no Test Function dialog")
+        dialog = dialog_of(app, FunctionTestDialog)
+        dialog.context_input.data = "{}"
+        await pilot.press("alt+f")
+        await wait(pilot, lambda: dialog_of(app, FileDialog), "no file dialog")
+        files = dialog_of(app, FileDialog)
+        files.input.data = trace.name
+        await pilot.press("enter")
+        await wait(pilot, lambda: dialog_of(app, TraceStepDialog), "no list of Steps")
+        steps = dialog_of(app, TraceStepDialog)
+        await wait(pilot, lambda: steps.steps.items, "the Steps are not listed")
+        assert steps.steps.items == ["main.load · load_model", "validate.reject · validate:reject"]
+        assert steps.steps.focused == 1  # the Function under test
+        await pilot.press("enter")
+        await wait(pilot, lambda: dialog_of(app, MessageBox), "no word on the context")
+        text = dialog_of(app, MessageBox)._text
+        assert ("The context before Step validate.reject (validate:reject), rebuilt from the trace "
+                ".div/runner/flows/generate_php_dto.yml.trace.json of a run: 2 key(s).") in text
+        await pilot.press("enter")
+        await wait(pilot, lambda: dialog_of(app, FunctionTestDialog), "the Test Function dialog is gone")
+        assert json.loads(dialog.context_input.data) == {"model": {"name": "Order"}, "problems": ["name twice"]}

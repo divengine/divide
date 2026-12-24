@@ -3,7 +3,7 @@
 divide does not run a Flow itself: it starts the official bootstrap of the
 project's Composer installation,
 
-    php vendor/divengine/runner/bin/run.php FLOW --json [--context C] [--root R] [--save-context S]
+    php vendor/divengine/runner/bin/run.php FLOW --json [--context C] [--root R] [--save-context S] [--trace T]
 
 in the project's folder (relative paths in a context, ``_root_folder`` and
 ``_modules``, are Runner's to resolve from there), and reads what Runner
@@ -12,7 +12,11 @@ persistence error), the resulting context on stdout (``--json``) and the
 diagnostics and what the Flow printed on stderr. Runner parses the YAML,
 runs the Blocks and Steps, follows ``call`` and ``jump``, pauses, and
 writes the context (atomically) only when the run ends: a run stopped
-before that leaves the saved context as it was.
+before that leaves the saved context as it was. With a context divide saves
+under ``.div/runner/`` (Runner 0.3.0 or later), it also asks Runner for the
+run's trace beside it (``--trace``: what each Step changed, its values capped
+and secrets redacted), one file per run or resume: Test Function takes the
+context before a Step from it.
 
 Flows are trusted PHP code, not a sandbox.
 """
@@ -37,6 +41,7 @@ from divide.run.script import ScriptMessage, ScriptResult, php_messages, run_scr
 PACKAGE = "divengine/runner"
 BOOTSTRAP = Path("divengine") / "runner" / "bin" / "run.php"
 MIN_VERSION = (0, 2, 0)
+TRACE_VERSION = (0, 3, 0)  # Runner writes the trace of a real run (--trace) since 0.3.0
 FLOW_SUFFIXES = (".yml", ".yaml")
 STATES = ("done", "paused", "error")
 _FLOW_ROOT = re.compile(r"^blocks[ \t]*:[ \t]*(#.*)?$", re.MULTILINE)
@@ -150,6 +155,43 @@ def prepare_checkpoint(path: Path, project: Path) -> None:
         ignore.write_text(_IGNORE, encoding="utf-8")
 
 
+def can_trace(runner: Runner) -> bool:
+    """This Runner writes the trace of a real run (``--trace``)."""
+    numbers = version_tuple(runner.version) if runner.version else None
+    return numbers is not None and numbers >= TRACE_VERSION
+
+
+def trace_file(save: Path, segment: int = 1) -> Path:
+    """The trace divide keeps beside a checkpoint: ``order.yml.context.json`` -> ``order.yml.trace.json``
+    for the run, ``order.yml.trace-2.json``... for each resume after it."""
+    suffix = ".context.json"
+    stem = save.name[:-len(suffix)] if save.name.endswith(suffix) and len(save.name) > len(suffix) else save.name
+    return save.with_name(stem + (".trace.json" if segment == 1 else f".trace-{segment}.json"))
+
+
+def trace_files(save: Path) -> list[Path]:
+    """The traces kept beside ``save``, in order: the run's, then each resume's, while they follow
+    one another."""
+    found: list[Path] = []
+    while (path := trace_file(save, len(found) + 1)).is_file():
+        found.append(path)
+    return found
+
+
+def remove_resume_traces(save: Path, project: Path) -> None:
+    """After a new run's trace, the traces of the last run's resumes (``...trace-2.json``...) go:
+    divide's own files beside a checkpoint it manages (nothing outside ``.div/runner/`` is touched)."""
+    if not is_managed(save, project):
+        return
+    stem = trace_file(save).name[:-len(".trace.json")]
+    try:
+        for path in save.parent.glob(f"{stem}.trace-*.json"):
+            if path.is_file() and path.name[len(stem) + len(".trace-"):-len(".json")].isdigit():
+                os.unlink(path)
+    except OSError:
+        pass
+
+
 @dataclass(frozen=True)
 class Saved:
     """What a context file holds, for the IDE to say and to decide whether a resume is possible."""
@@ -226,6 +268,7 @@ class FlowRun:
     stdout: str = ""
     stderr: str = ""
     saved_to: Path | None = None  # the context file Runner wrote
+    traced_to: Path | None = None  # the trace Runner wrote (--trace)
     messages: list[ScriptMessage] = field(default_factory=list)
     diagnostics: list[str] = field(default_factory=list)  # Runner's "runner: ..." lines
 
@@ -241,7 +284,7 @@ class FlowRun:
 
 
 def flow_command(runner: Runner, flow: Path, *, context: Path | None = None, functions: Path | None = None,
-                 save_to: Path | None = None) -> list[str]:
+                 save_to: Path | None = None, trace_to: Path | None = None) -> list[str]:
     """The bootstrap's arguments (after ``php run.php``)."""
     args = ["--json"]
     if context is not None:
@@ -250,17 +293,21 @@ def flow_command(runner: Runner, flow: Path, *, context: Path | None = None, fun
         args += ["--root", str(functions)]
     if save_to is not None:
         args += ["--save-context", str(save_to)]
+    if trace_to is not None:
+        args += ["--trace", str(trace_to)]
     return [*args, "--", str(flow)]
 
 
 async def run_flow(runner: Runner, flow: Path, *, cwd: Path, context: Path | None = None, context_text: str | None = None,
-                   functions: Path | None = None, save_to: Path | None = None, resumed: bool = False,
+                   functions: Path | None = None, save_to: Path | None = None, trace_to: Path | None = None,
+                   resumed: bool = False,
                    php: str | None = None, on_data: Callable[[bytes, bytes], None] | None = None,
                    wrapper: list[str] | None = None) -> FlowRun:
     """Run ``flow`` with Runner's bootstrap in ``cwd`` (the project). ``context_text`` is a context typed in
     divide (given to Runner as a temporary file); cancelling the task stops PHP: the run is ``cancelled``
     and the context file is left as it was. ScriptError when there is no PHP. ``wrapper`` goes before ``php``
-    (a sandboxed run: ``divide.run.sandbox``)."""
+    (a sandboxed run: ``divide.run.sandbox``). ``trace_to``: Runner writes the run's trace there when it
+    ends (Runner 0.3.0 or later)."""
     assert runner.bootstrap is not None
     temp_dir = None
     if context_text is not None:
@@ -269,9 +316,8 @@ async def run_flow(runner: Runner, flow: Path, *, cwd: Path, context: Path | Non
         context.write_text(context_text, encoding="utf-8")
     started = time.time()
     try:
-        result: ScriptResult = await run_script(runner.bootstrap, flow_command(runner, flow, context=context,
-                                                functions=functions, save_to=save_to), cwd=cwd, php=php, on_data=on_data,
-                                                wrapper=wrapper)
+        args = flow_command(runner, flow, context=context, functions=functions, save_to=save_to, trace_to=trace_to)
+        result: ScriptResult = await run_script(runner.bootstrap, args, cwd=cwd, php=php, on_data=on_data, wrapper=wrapper)
     finally:
         if temp_dir is not None:
             shutil.rmtree(temp_dir, ignore_errors=True)
@@ -288,8 +334,16 @@ async def run_flow(runner: Runner, flow: Path, *, cwd: Path, context: Path | Non
             run.context = None
         if save_to is not None and run.context is not None:
             run.saved_to = save_to
-    if run.state == "cancelled" and save_to is not None:
-        _remove_partial_saves(save_to, started)
+    if trace_to is not None and run.state != "cancelled":
+        try:
+            if trace_to.stat().st_mtime >= started - 1:
+                run.traced_to = trace_to
+        except OSError:
+            pass
+    if run.state == "cancelled":
+        for target in (save_to, trace_to):
+            if target is not None:
+                _remove_partial_saves(target, started)
     return run
 
 

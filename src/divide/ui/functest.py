@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from divide.i18n import _
 
+import asyncio
 import json
 import shutil
 from pathlib import Path
@@ -29,6 +30,7 @@ from textual_vision.button import Button
 from textual_vision.constants import Command
 from textual_vision.input_line import InputLine
 from textual_vision.label import Label
+from textual_vision.list_box import ListBox
 
 from divide import config, themes
 from divide.run import flowmodel as fm
@@ -37,6 +39,7 @@ from divide.run.script import ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.history import HistoryInput
 from divide.ui.progress import ProgressDialog, run_with_progress
+from divide.ui.windows import WheelList
 
 CM_TEST_DEBUG = Command.USER + 224
 CM_TEST_EDIT = Command.USER + 225
@@ -149,8 +152,9 @@ class FunctionTestDialog(TVDialog):
             self.context_input.data = json.dumps(dialog.result, ensure_ascii=False)
 
     async def _from_run(self) -> None:
-        """The context a Run Flow saved (its checkpoint) as the input: Runner's own keys left out."""
-        from divide.run.flow import CHECKPOINTS
+        """A run's context as the input, Runner's own keys left out: the one it saved (its checkpoint),
+        or, from its trace, the one before a Step."""
+        from divide.run.flow import CHECKPOINTS, trace_files
         from divide.ui.dialogs import FileDialog
         project = self.request.project
         start, name = project / CHECKPOINTS, ""
@@ -158,19 +162,46 @@ class FunctionTestDialog(TVDialog):
             start, name = self.run_context.parent, self.run_context.name
         while not start.is_dir() and start != project and start.parent != start:
             start = start.parent
-        dialog = FileDialog(_('The context a run saved'), start, name=name, pattern="*.json", ok_label=_('~O~K'),
-                            must_exist=True)
+        dialog = FileDialog(_('A run\'s saved context, or its trace'), start, name=name, pattern="*.json",
+                            ok_label=_('~O~K'), must_exist=True)
         if await self.app.run_dialog(dialog) != Command.OK or not dialog.chosen:  # type: ignore[attr-defined]
             return
+        path = Path(dialog.chosen)
+        if ft.is_trace(path):
+            await self._from_trace(path)
+            return
         try:
-            found = ft.context_from_run(Path(dialog.chosen))
+            found = ft.context_from_run(path)
         except ft.TestError as exc:
             self.app.notify(str(exc), severity="error", timeout=6)
             return
         self.context_input.data = json.dumps(found.context, ensure_ascii=False)
-        await self.app.run_dialog(information(_('Context from a run'), ft.from_run_text(found, project) + "\n\n" + _(  # type: ignore[attr-defined]
-            'Runner saves only this one: it is not the context before another Step. Edit... shows it, and changes it '
-            'before Run.')))
+        traces = trace_files(path)
+        more = (_('Runner saves only this one. For the context before another Step, choose the run\'s trace beside it, '
+                  '{name}.').format(name=traces[0].name) if traces
+                else _('Runner saves only this one: it is not the context before another Step.'))
+        await self.app.run_dialog(information(_('Context from a run'), ft.from_run_text(found, project) + "\n\n" + more  # type: ignore[attr-defined]
+                                              + " " + _('Edit... shows it, and changes it before Run.')))
+
+    async def _from_trace(self, path: Path) -> None:
+        """The context before a Step the user chooses, rebuilt from the run's trace (read only)."""
+        try:
+            run = await asyncio.to_thread(ft.read_run_trace, path)
+        except ft.TestError as exc:
+            self.app.notify(str(exc), severity="error", timeout=6)
+            return
+        if not run.steps:
+            self.app.notify(_('No Step of the run called a Function in this trace (nested Flows are not counted).'),
+                            severity="error", timeout=6)
+            return
+        picker = TraceStepDialog(run, run.matching(self.request.qualified))
+        if await self.app.run_dialog(picker) != Command.OK or picker.chosen is None:  # type: ignore[attr-defined]
+            return
+        found = ft.context_before(run, run.steps[picker.chosen])
+        self.context_input.data = json.dumps(found.context, ensure_ascii=False)
+        await self.app.run_dialog(information(_('Context from a trace'), ft.from_trace_text(found, self.request.project)  # type: ignore[attr-defined]
+                                              + "\n\n" + _('The trace is only read. Edit... shows the context, and '
+                                                            'changes it before Run.')))
 
     async def _save(self) -> None:
         name = self.scenario_input.data.strip()
@@ -228,6 +259,57 @@ def remember_input(project: Path, module: str | None, name: str, scenario: ft.Sc
     saved[_last_key(project, module, name)] = {"context": scenario.context, "return": scenario.returned, "expected": scenario.expected}
     settings["function_tests"] = saved
     config.save(settings)
+
+
+class TraceStepList(WheelList, ListBox):
+    """The Steps of a run's trace; Enter (or a double click) chooses one."""
+
+    def __init__(self, dialog: "TraceStepDialog") -> None:
+        super().__init__([])
+        self._dialog = dialog
+
+    def select_item(self, item: int) -> None:
+        super().select_item(item)
+        self._dialog.end_modal(Command.OK)
+
+
+class TraceStepDialog(TVDialog):
+    """Which Step's context: the Steps whose Functions a run's trace saw called, in order."""
+
+    DEFAULT_CSS = """
+    TraceStepDialog { width: 74; height: 18; }
+    TraceStepDialog .ts-about { height: auto; color: $text; background: $surface; }
+    TraceStepDialog .ts-list { height: 1fr; }
+    """
+
+    def __init__(self, run: ft.RunTrace, start: int = 0) -> None:
+        super().__init__(title=_('The context before a Step'))
+        self.trace_run = run
+        self.first = start
+        self.steps = TraceStepList(self)
+        self.steps.add_class("ts-list")
+        self.chosen: int | None = None
+
+    def compose_content(self) -> ComposeResult:
+        runs = len(self.trace_run.paths)
+        about = (_('Rebuilt from the trace, not saved by Runner: values capped, secrets redacted.') + " "
+                 + (_('{n} traces: the run and its resumes.').format(n=runs) if runs > 1 else ""))
+        yield Static(about.strip(), classes="ts-about", markup=False)
+        yield Label(_('~S~teps that called a Function, in the order they ran'), link=self.steps)
+        yield self.steps
+        with Horizontal(classes="dlg-buttons"):
+            yield Button(_('~O~K'), Command.OK, is_default=True, id="ok")
+            yield Button(_('Cancel'), Command.CANCEL, id="cancel")
+
+    def on_mount(self) -> None:
+        self.steps.set_list([step.label for step in self.trace_run.steps])
+        self.steps.focus_item(self.first)
+        self.steps.focus()
+
+    def end_modal(self, command: Command) -> None:
+        if command == Command.OK:
+            self.chosen = self.steps.focused
+        super().end_modal(command)
 
 
 class FunctionTestMixin:

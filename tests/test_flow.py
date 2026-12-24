@@ -17,8 +17,8 @@ from pathlib import Path
 import pytest
 
 from turboframe import process as children
-from divide.run.flow import (Runner, check_context_file, check_context_text, find_runner, is_flow, read_saved, run_flow,
-                             version_tuple)
+from divide.run.flow import (Runner, can_trace, check_context_file, check_context_text, find_runner, is_flow, read_saved,
+                             remove_resume_traces, run_flow, trace_file, trace_files, version_tuple)
 from divide.run.script import ScriptError
 from waiting import wait
 
@@ -139,6 +139,44 @@ async def test_pause_and_resume_across_processes_through_nested_calls(project):
     assert second.context["_flow_stack"] == [] and not second.context["_flow_state"]
     assert read_saved(state).state == "done" and not read_saved(state).resumable
 
+
+
+@needs_runner
+async def test_a_run_and_its_resume_leave_traces_and_the_context_before_each_step(project):
+    from divide.run import functest as ft
+    runner, flow = runner_of(project), project / "flows/order.yml"
+    assert can_trace(runner)
+    save = project / ".div/runner/flows/order.yml.context.json"
+    save.parent.mkdir(parents=True)
+    first = await run_flow(runner, flow, cwd=project, context=project / "order.json", functions=project / "functions",
+                           save_to=save, trace_to=trace_file(save))
+    assert first.state == "paused" and first.traced_to == project / ".div/runner/flows/order.yml.trace.json"
+    second = await run_flow(runner, flow, cwd=project, context=save, save_to=save, trace_to=trace_file(save, 2), resumed=True)
+    assert second.state == "done" and second.traced_to.name == "order.yml.trace-2.json"
+    assert trace_files(save) == [first.traced_to, second.traced_to]
+
+    run = ft.read_run_trace(second.traced_to)  # either trace: the run's and its resume's, in order
+    assert run.paths == [first.traced_to, second.traced_to] and not run.simulated and not run.truncated
+    assert [(s.block, s.step, s.function, s.segment) for s in run.steps] == [
+        ("main", "total", "compute_total", 1), ("review", "check", "mark_reviewed", 1),
+        ("approval", "record", "record_approval", 2), ("main", "receipt", "format_receipt", 2)]
+    assert run.matching("\\Format_Receipt") == 3 and run.matching("nowhere") == 0
+
+    before = ft.context_before(run, run.steps[0])
+    assert before.context == json.loads((project / "order.json").read_text(encoding="utf-8"))
+    receipt = ft.context_before(run, run.steps[3])
+    assert receipt.context["trail"] == ["total", "check", "record"] and receipt.context["approved"] is True
+    assert "receipt" not in receipt.context and not any(k.startswith("_") for k in receipt.context)
+    assert not receipt.approximate and receipt.markers == []
+    text = ft.from_trace_text(receipt, project)
+    assert text.startswith("The context before Step main.receipt (format_receipt), rebuilt from the trace "
+                           ".div/runner/flows/order.yml.trace-2.json of a run: ")
+
+    again = await run_flow(runner, flow, cwd=project, context=project / "order.json", functions=project / "functions",
+                           save_to=save, trace_to=trace_file(save))
+    assert again.traced_to is not None
+    remove_resume_traces(save, project)  # a new run: the last run's resume traces go, its own stays
+    assert trace_files(save) == [first.traced_to] and len(ft.read_run_trace(first.traced_to).steps) == 2
 
 @needs_runner
 async def test_module_qualified_functions(project):
@@ -278,6 +316,8 @@ async def test_run_pause_resume_in_the_ide(project):
         saved = project / ".div/runner/flows/order.yml.context.json"
         assert read_saved(saved).resumable
         assert (project / ".div/runner/.gitignore").read_text(encoding="utf-8").splitlines()[-1] == "*"  # out of Git
+        trace = project / ".div/runner/flows/order.yml.trace.json"  # the run's trace, beside its context
+        assert trace.is_file() and "Trace of the run in .div/runner/flows/order.yml.trace.json" in output()
         assert config.load()["flows"][str(flow)] == {"context": "order.json", "root": "functions", "save": ".div/runner/flows/order.yml.context.json",
                                                      "output": "", "approved": ""}
         await pilot.press("escape")
@@ -303,6 +343,7 @@ async def test_run_pause_resume_in_the_ide(project):
         await wait(pilot, lambda: "State: resumed, done" in output(), "the run did not resume")
         report = output()
         assert '"total",\n    "check",\n    "record",\n    "receipt"' in report and "Total: 25.00 (approved)" in report
+        assert trace_files(saved) == [trace, trace.with_name("order.yml.trace-2.json")]  # and the resume's
         await pilot.press("escape")
         app.raise_window(app.window_for(flow))
         await pilot.pause(0.2)
@@ -313,6 +354,7 @@ async def test_run_pause_resume_in_the_ide(project):
         await pilot.press("alt+r")
         await wait(pilot, lambda: "State: paused at approval.ask" in output() or dialog_of(app, MessageBox), "the run did not start")
         assert dialog_of(app, MessageBox) is None and read_saved(saved).resumable
+        assert trace_files(saved) == [trace]  # a new run: the last one's resume trace went
         await pilot.press("escape")
 
 

@@ -36,7 +36,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from divide.run import flowmodel as fm
-from divide.run.flow import find_runner, read_saved, vendor_dir
+from divide.run.flow import find_runner, read_saved, trace_files, vendor_dir
 from divide.run.script import ScriptError, ScriptMessage, php_messages, run_script
 
 HARNESS = Path(__file__).with_name("functest.php")
@@ -383,6 +383,150 @@ def from_run_text(found: FromRun, project: Path) -> str:
     if found.left_out:
         keys += "; " + _('Runner\'s own keys left out: {keys}').format(keys=", ".join(found.left_out))
     return f"{what[0].upper()}{what[1:]}: {keys}."
+
+
+# ---------------------------------------------------------------- the context before a Step
+@dataclass(frozen=True)
+class TraceStep:
+    """A Step's Function called in a run's trace (the run's own Blocks, not a nested Flow's): Test
+    Function takes the context the Function got there."""
+
+    index: int  # the activity.start event, in the run's events (every trace one after the other)
+    segment: int  # 1 the run, 2... its resumes
+    block: str
+    step: str
+    function: str
+    time: int  # 1 the first time this Step ran, 2...
+
+    @property
+    def label(self) -> str:
+        again = _(' (time {n})').format(n=self.time) if self.time > 1 else ""
+        return f"{self.block}.{self.step}{again} · {self.function}"
+
+
+@dataclass
+class RunTrace:
+    """A run's traces (the run's, then each resume's) and the Steps whose Functions were called."""
+
+    paths: list[Path]
+    playback: object  # divide.run.simulate.Playback
+    steps: list[TraceStep]
+    simulated: bool  # a Flow Simulation's trace: the Functions were test doubles
+    truncated: bool  # Runner stopped recording before the run ended
+
+    def matching(self, qualified: str) -> int:
+        """The first Step that called this Function, else 0."""
+        name = qualified.lstrip("\\").lower()
+        return next((i for i, s in enumerate(self.steps) if s.function.lstrip("\\").lower() == name), 0)
+
+
+@dataclass(frozen=True)
+class FromTrace:
+    """The context before a Step, rebuilt from a run's trace: the business keys only (Runner's own
+    keys, those starting with _, are not in a trace)."""
+
+    run: RunTrace
+    step: TraceStep
+    context: dict
+    approximate: bool  # a value was cut by the trace's caps
+    markers: list[str]  # keys holding a marker in place of their value (redacted, cut, not JSON)
+
+
+_TRACE_NAME = re.compile(r"^(?P<stem>.+)\.trace(?:-(?P<n>\d+))?\.json$")
+
+
+def trace_segments(path: Path) -> list[Path]:
+    """The traces of the run ``path`` belongs to, in order: beside a checkpoint (``order.yml.trace.json``,
+    ``order.yml.trace-2.json``...) the run's and its resumes'; any other trace alone."""
+    match = _TRACE_NAME.match(path.name)
+    if match is not None:
+        found = trace_files(path.with_name(match["stem"] + ".context.json"))
+        if path in found:
+            return found
+    return [path]
+
+
+def is_trace(path: Path) -> bool:
+    """``path`` holds a Runner trace (its protocol), not a context."""
+    from divide.run.simulate import PROTOCOL
+
+    try:
+        with path.open(encoding="utf-8") as handle:
+            head = handle.read(4096)
+    except (OSError, UnicodeDecodeError):
+        return False
+    return re.search(r'"protocol"\s*:\s*"' + re.escape(PROTOCOL) + '"', head) is not None
+
+
+def read_run_trace(path: Path, flow_text: str = "") -> RunTrace:
+    """The run whose trace is ``path`` (with the other traces of the same run), and the Steps whose
+    Functions it called. TestError when a trace cannot be read or another protocol or version."""
+    from divide.run import simulate as sim
+
+    paths = trace_segments(path)
+    traces = []
+    for one in paths:
+        try:
+            traces.append(sim.read_trace(one))
+        except sim.SimulationError as exc:
+            raise TestError(str(exc)) from exc
+    playback = sim.Playback(traces, fm.parse(flow_text))
+    steps: list[TraceStep] = []
+    times: dict = {}
+    current: tuple[str, str] | None = None
+    for i, event in enumerate(playback.events):
+        if event.depth != 0:
+            continue
+        if event.type == "step.start" and event.key() is not None:
+            current = (str(event.block), str(event.step))
+            times[current] = times.get(current, 0) + 1
+        elif event.type == "activity.start" and event.key() is not None:
+            where = (str(event.block), str(event.step))
+            if where != current:  # resumed inside this Step (its start is in an earlier trace, or none)
+                current = where
+                times[where] = times.get(where, 0) + 1
+            steps.append(TraceStep(i, event.segment, where[0], where[1], str(event.data.get("function") or "?"),
+                                   times[where]))
+    return RunTrace(paths, playback, steps, any(t.data.get("mode") == "simulate" for t in traces),
+                    any(t.truncated for t in traces))
+
+
+def _markers(value: object) -> bool:
+    if isinstance(value, dict):
+        return "$type" in value or any(_markers(v) for v in value.values())
+    if isinstance(value, list):
+        return any(_markers(v) for v in value)
+    return False
+
+
+def context_before(run: RunTrace, step: TraceStep) -> FromTrace:
+    """The context ``step``'s Function got, rebuilt from the trace up to its call (Flow Simulation's
+    inspector does the same): approximate when the trace's caps cut a value."""
+    view = run.playback.view(step.index)  # type: ignore[attr-defined]
+    context = {str(k): v for k, v in view.context.items() if not str(k).startswith("_")}
+    markers = sorted(k for k, v in context.items() if _markers(v))
+    return FromTrace(run, step, context, view.approximate or bool(markers), markers)
+
+
+def from_trace_text(found: FromTrace, project: Path) -> str:
+    """What the dialog says about a context rebuilt from a trace."""
+    run, step = found.run, found.step
+    where = fm._shown(run.paths[step.segment - 1], project)
+    of = (_('of a Flow Simulation (the Functions before it were test doubles)') if run.simulated
+          else _('of a run'))
+    lines = [_('The context before Step {step} ({function}), rebuilt from the trace {path} {of}: {count} key(s).').format(
+        step=f"{step.block}.{step.step}", function=step.function, path=where, of=of, count=len(found.context))]
+    if step.time > 1:
+        lines.append(_('That Step ran more than once: this is time {n}.').format(n=step.time))
+    if found.markers:
+        lines.append(_('Not the values the run had: {keys} hold a marker in their place (a secret redacted, a value '
+                       'cut by the trace\'s caps, or one JSON cannot hold). Edit them before Run.').format(
+                           keys=", ".join(found.markers)))
+    elif found.approximate:
+        lines.append(_('Approximate: the trace cut some changes (its caps); keys may be missing.'))
+    if run.truncated:
+        lines.append(_('The trace is truncated: Runner stopped recording before the run ended.'))
+    return "\n".join(lines)
 
 
 # ---------------------------------------------------------------- the report

@@ -293,3 +293,46 @@ def test_a_runs_saved_context_is_an_input_without_runners_own_keys(tmp_path):
             ft.context_from_run(bad)
     with pytest.raises(ft.TestError, match="does not exist"):
         ft.context_from_run(tmp_path / "none.context.json")
+
+
+def test_the_context_before_a_step_from_a_trace_says_what_is_not_the_runs(tmp_path):
+    def event(seq, kind, **data):
+        return {"seq": seq, "type": kind, "flow_depth": 0, **data}
+
+    events = [
+        event(1, "run.start", context={"order": {"id": 7}, "token": {"$type": "redacted"}}, checkpoint={}),
+        event(2, "step.start", block="main", step="load", index=1),
+        event(3, "activity.start", block="main", step="load", function="load_order"),
+        event(4, "activity.end", block="main", step="load",
+              changes=[{"key": "lines", "op": "added", "after": {"$type": "truncated"}}, {"$type": "more", "count": 3}]),
+        event(5, "step.start", block="main", step="load", index=1),
+        event(6, "activity.start", block="main", step="load", function="load_order"),
+        {"seq": 7, "type": "activity.start", "flow_depth": 1, "block": "inner", "step": "x", "function": "nested"},
+        event(8, "run.end", state="done", context={}),
+    ]
+    trace = tmp_path / "sim" / "trace-1.json"
+    trace.parent.mkdir()
+    trace.write_text(json.dumps({"protocol": "divengine.runner.trace", "version": 1, "mode": "simulate",
+                                 "events": events, "truncated": {"reason": "max_events"}}), encoding="utf-8")
+    assert ft.is_trace(trace) and not ft.is_trace(tmp_path / "none.json")
+    assert ft.trace_segments(trace) == [trace]  # not beside a checkpoint: alone
+
+    run = ft.read_run_trace(trace)
+    assert run.simulated and run.truncated
+    assert [s.label for s in run.steps] == ["main.load · load_order", "main.load (time 2) · load_order"]  # not the nested one
+    found = ft.context_before(run, run.steps[1])
+    assert found.markers == ["lines", "token"] and found.approximate
+    text = ft.from_trace_text(found, tmp_path)
+    assert "of a Flow Simulation (the Functions before it were test doubles): 3 key(s)." in text
+    assert "That Step ran more than once: this is time 2." in text
+    assert "lines, token hold a marker in their place" in text and "The trace is truncated" in text
+
+    context = tmp_path / "order.yml.context.json"
+    context.write_text("{}", encoding="utf-8")
+    assert not ft.is_trace(context)
+    for bad, why in (({"protocol": "other"}, "Not a Runner trace"), ({"protocol": "divengine.runner.trace", "version": 9},
+                                                                     "version 9")):
+        wrong = tmp_path / "wrong.trace.json"
+        wrong.write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(ft.TestError, match=why):
+            ft.read_run_trace(wrong)

@@ -48,6 +48,10 @@ msgid " (no Xdebug: not debugged)"
 msgstr " (sin Xdebug: sin depurar)"
 
 #, python-brace-format
+msgid " (time {n})"
+msgstr " (vez {n})"
+
+#, python-brace-format
 msgid " ({count} names that are not Div tags are left out)"
 msgstr " (se omiten {count} nombres que no son etiquetas de Div)"
 
@@ -419,6 +423,9 @@ msgstr "Una carpeta en {root}"
 msgid "A program is being debugged: Ctrl+F2 ends it first."
 msgstr "Se está depurando un programa: Ctrl+F2 lo termina primero."
 
+msgid "A run's saved context, or its trace"
+msgstr "El contexto que guardó una ejecución, o su traza"
+
 msgid "A scenario is a JSON object"
 msgstr "Un escenario es un objeto JSON"
 
@@ -521,6 +528,11 @@ msgstr "Diferencias con la aprobada: {approved} -> {output}"
 
 msgid "Approved output"
 msgstr "Salida aprobada"
+
+msgid "Approximate: the trace cut some changes (its caps); keys may be missing."
+msgstr ""
+"Aproximado: la traza recortó algunos cambios (sus límites); pueden faltar"
+" claves."
 
 #, python-brace-format
 msgid "Arguments: {args}"
@@ -869,6 +881,9 @@ msgstr "Cambios del contexto (por referencia)"
 
 msgid "Context from a run"
 msgstr "Contexto de una ejecución"
+
+msgid "Context from a trace"
+msgstr "Contexto de una traza"
 
 msgid "Context not saved"
 msgstr "Contexto no guardado"
@@ -1260,6 +1275,9 @@ msgstr "Editar dobles"
 
 msgid "Edit item"
 msgstr "Editar elemento"
+
+msgid "Edit... shows it, and changes it before Run."
+msgstr "Editar... lo muestra, y lo cambia antes de Ejecutar."
 
 msgid "Else"
 msgstr "Si no"
@@ -2114,6 +2132,13 @@ msgstr "Nuevo co~m~poser.json..."
 msgid "No Function to test"
 msgstr "No hay Function que probar"
 
+msgid ""
+"No Step of the run called a Function in this trace (nested Flows are not "
+"counted)."
+msgstr ""
+"En esta traza ningún Step de la ejecución llamó a una Function (los Flows"
+" anidados no cuentan)."
+
 msgid "No Xdebug: it serves, but requests cannot be debugged"
 msgstr "Sin Xdebug: sirve las páginas, pero las peticiones no se pueden depurar"
 
@@ -2250,6 +2275,16 @@ msgstr "No está en marcha: {error}"
 
 msgid "Not saved: a paused run cannot be resumed."
 msgstr "No se guarda: una ejecución pausada no podrá reanudarse."
+
+#, python-brace-format
+msgid ""
+"Not the values the run had: {keys} hold a marker in their place (a secret"
+" redacted, a value cut by the trace's caps, or one JSON cannot hold). "
+"Edit them before Run."
+msgstr ""
+"No son los valores que tuvo la ejecución: {keys} tienen una marca en su "
+"lugar (un secreto ocultado, un valor recortado por los límites de la "
+"traza, o uno que JSON no puede guardar). Edítalos antes de Ejecutar."
 
 #, python-brace-format
 msgid "Not {protocol} version {version}"
@@ -2639,6 +2674,13 @@ msgstr ""
 "Se ejecutó PHP real; solo se reemplazaron las dependencias declaradas. No"
 " es un sandbox."
 
+msgid ""
+"Rebuilt from the trace, not saved by Runner: values capped, secrets "
+"redacted."
+msgstr ""
+"Reconstruido a partir de la traza, no guardado por Runner: valores "
+"recortados, secretos ocultados."
+
 msgid "Recent files"
 msgstr "Archivos recientes"
 
@@ -2842,12 +2884,16 @@ msgstr "Runner no está instalado: composer require divengine/runner"
 msgid "Runner recorded no events."
 msgstr "Runner no registró ningún evento."
 
+#, python-brace-format
 msgid ""
-"Runner saves only this one: it is not the context before another Step. "
-"Edit... shows it, and changes it before Run."
+"Runner saves only this one. For the context before another Step, choose "
+"the run's trace beside it, {name}."
 msgstr ""
-"Runner solo guarda este: no es el contexto antes de otro Step. Editar... "
-"lo muestra, y lo cambia antes de Ejecutar."
+"Runner solo guarda este. Para el contexto antes de otro Step, elige la "
+"traza de la ejecución que está al lado, {name}."
+
+msgid "Runner saves only this one: it is not the context before another Step."
+msgstr "Runner solo guarda este: no es el contexto antes de otro Step."
 
 #, python-brace-format
 msgid ""
@@ -3313,6 +3359,10 @@ msgid "Testing Function"
 msgstr "Probando la Function"
 
 #, python-brace-format
+msgid "That Step ran more than once: this is time {n}."
+msgstr "Ese Step se ejecutó más de una vez: esta es la vez {n}."
+
+#, python-brace-format
 msgid "The Flow already has a Block '{block}'"
 msgstr "El Flow ya tiene un Block '{block}'"
 
@@ -3429,14 +3479,22 @@ msgstr ""
 msgid "The context"
 msgstr "El contexto"
 
-msgid "The context a run saved"
-msgstr "El contexto que guardó una ejecución"
-
 msgid "The context after the run (no PHP lines recorded)."
 msgstr "El contexto después de la ejecución (sin líneas PHP registradas)."
 
 msgid "The context as JSON: an object. Alt+R the tree"
 msgstr "El contexto como JSON: un objeto. Alt+R el árbol"
+
+#, python-brace-format
+msgid ""
+"The context before Step {step} ({function}), rebuilt from the trace "
+"{path} {of}: {count} key(s)."
+msgstr ""
+"El contexto antes del Step {step} ({function}), reconstruido a partir de "
+"la traza {path} {of}: {count} clave(s)."
+
+msgid "The context before a Step"
+msgstr "El contexto antes de un Step"
 
 #, python-brace-format
 msgid ""
@@ -3859,6 +3917,18 @@ msgstr "La traza no tiene una lista de eventos."
 msgid "The trace is not a JSON object."
 msgstr "La traza no es un objeto JSON."
 
+msgid ""
+"The trace is only read. Edit... shows the context, and changes it before "
+"Run."
+msgstr ""
+"La traza solo se lee. Editar... muestra el contexto, y lo cambia antes de"
+" Ejecutar."
+
+msgid "The trace is truncated: Runner stopped recording before the run ended."
+msgstr ""
+"La traza está truncada: Runner dejó de registrar antes de que terminara "
+"la ejecución."
+
 msgid "The trace stopped at limits.lines: the run did not finish"
 msgstr "La traza se detuvo en limits.lines: la ejecución no terminó"
 
@@ -3941,6 +4011,15 @@ msgid "Trace cut ({reason}): {dropped} event(s) dropped, {compacted} compacted."
 msgstr ""
 "Traza recortada ({reason}): {dropped} evento(s) descartado(s), "
 "{compacted} compactado(s)."
+
+#, python-brace-format
+msgid ""
+"Trace of the run in {path}: Test Function's From a run... takes the "
+"context before a Step from it (values capped, secrets redacted)."
+msgstr ""
+"Traza de la ejecución en {path}: De una ejecución... de Probar Function "
+"toma de ella el contexto antes de un Step (valores recortados, secretos "
+"ocultados)."
 
 msgid "Tracing"
 msgstr "Trazando"
@@ -4890,6 +4969,12 @@ msgstr "a ningún sitio: no está en el Flow"
 
 msgid "number format"
 msgstr "formato de número"
+
+msgid "of a Flow Simulation (the Functions before it were test doubles)"
+msgstr "de una simulación del Flow (las Functions anteriores eran dobles)"
+
+msgid "of a run"
+msgstr "de una ejecución"
 
 msgid "on its first line"
 msgstr "en su primera línea"
@@ -5996,6 +6081,10 @@ msgid "{n} time(s) run · {state}"
 msgstr "{n} ejecución(es) · {state}"
 
 #, python-brace-format
+msgid "{n} traces: the run and its resumes."
+msgstr "{n} trazas: la ejecución y sus reanudaciones."
+
+#, python-brace-format
 msgid "{n} warning"
 msgid_plural "{n} warnings"
 msgstr[0] "{n} aviso"
@@ -6830,6 +6919,9 @@ msgstr "~I~niciar"
 
 msgid "~S~tep over"
 msgstr "~P~asar por encima"
+
+msgid "~S~teps that called a Function, in the order they ran"
+msgstr "~S~teps que llamaron a una Function, en el orden en que se ejecutaron"
 
 msgid "~S~top server"
 msgstr "~D~etener el servidor"
@@ -8109,4 +8201,18 @@ msgstr "── {run}: {state} ──"
 
 #~ msgid "{name} knows nothing about {this}"
 #~ msgstr "{name} no sabe nada de {this}"
+
+#~ msgid ""
+#~ "Runner saves only this one: it is"
+#~ " not the context before another Step."
+#~ " Edit... shows it, and changes it "
+#~ "before Run."
+#~ msgstr ""
+#~ "Runner solo guarda este: no es el"
+#~ " contexto antes de otro Step. "
+#~ "Editar... lo muestra, y lo cambia "
+#~ "antes de Ejecutar."
+
+#~ msgid "The context a run saved"
+#~ msgstr "El contexto que guardó una ejecución"
 

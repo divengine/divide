@@ -45,7 +45,8 @@ from divide import config, themes
 from divide.run import outputs, sandbox
 from divide.run.flowfunctions import load_settings, run_options
 from divide.run.flow import (FlowRun, Runner, Saved, check_context_file, check_context_text, default_checkpoint, find_runner,
-                             is_managed, prepare_checkpoint, read_saved, run_flow)
+                             can_trace, is_managed, prepare_checkpoint, read_saved, remove_resume_traces, run_flow,
+                             trace_file, trace_files)
 from divide.run.script import ScriptError, ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, browse_into, confirm, information
 from divide.ui.git import DiffWindow
@@ -435,12 +436,15 @@ class FlowMixin:
     async def flow_run(self, flow: Path, project: Path, runner: Runner, dialog: FlowDialog, save: Path | None) -> FlowRun | None:
         resume = dialog.choice == "resume"
         context, typed, functions, shown = self._run_inputs(project, dialog, save, resume)
-        box = ProgressDialog(_('Resuming Flow') if resume else _('Running Flow'), [
-            (_('Flow'), dialog._rel(flow)),
-            (_('Context'), shown),
-            (_('Save to'), dialog._rel(save) if save is not None else _('(not saved)')),
-            (_('Printed'), size_text(b"")),
-        ], width=60)
+        trace = None  # beside a checkpoint divide manages: the run's trace, then one per resume
+        if save is not None and is_managed(save, project) and can_trace(runner):
+            trace = trace_file(save, len(trace_files(save)) + 1 if resume else 1)
+        rows = [(_('Flow'), dialog._rel(flow)), (_('Context'), shown),
+                (_('Save to'), dialog._rel(save) if save is not None else _('(not saved)'))]
+        if trace is not None:
+            rows.append((_('Trace'), dialog._rel(trace)))
+        box = ProgressDialog(_('Resuming Flow') if resume else _('Running Flow'), [*rows, (_('Printed'), size_text(b""))],
+                             width=60)
 
         def progress(out: bytes, err: bytes) -> None:
             box.set(_('Printed'), size_text(err))  # what the Flow printed and Runner said: stderr
@@ -450,6 +454,8 @@ class FlowMixin:
             rows = [(_('Exit code'), str(run.exit_code))]
             if run.saved_to is not None:
                 rows.append((_('Saved to'), run.saved_to.name))
+            if run.traced_to is not None:
+                rows.append((_('Trace'), run.traced_to.name))
             return word, ok, rows
 
         if save is not None:
@@ -460,7 +466,7 @@ class FlowMixin:
         approved = outputs.check_approved(project, shown_approved, folder)[0]
         before = await asyncio.to_thread(outputs.snapshot, folder) if folder is not None else None
         job = run_flow(runner, flow, cwd=project, context=context, context_text=typed, functions=functions,
-                       save_to=save, resumed=resume, on_data=progress)
+                       save_to=save, trace_to=trace, resumed=resume, on_data=progress)
         try:
             run = await run_with_progress(self, box, job, verdict)
         except ScriptError as exc:
@@ -468,6 +474,8 @@ class FlowMixin:
             return None
         if run is None:
             return None
+        if run.traced_to is not None and not resume and save is not None:
+            remove_resume_traces(save, project)  # they followed the last run's trace, now replaced
         changes = approval = None
         if folder is not None and before is not None:
             after = await asyncio.to_thread(outputs.snapshot, folder)
@@ -609,6 +617,9 @@ class FlowMixin:
                 kept=_(', {name} is as it was').format(name=rel(save)) if save is not None and save.exists() else ""))
         elif save is None and run.state == "paused":
             lines.append(_('The context was not saved: give a file in Save context to resume this run.'))
+        if run.traced_to is not None:
+            lines.append(_('Trace of the run in {path}: Test Function\'s From a run... takes the context before a '
+                           'Step from it (values capped, secrets redacted).').format(path=rel(run.traced_to)))
         if run.state == "paused" and run.saved_to is not None:
             lines.append(_('Ctrl+F9, Resume: continues the Flow from the saved context.'))
         for diagnostic in run.diagnostics:

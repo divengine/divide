@@ -44,6 +44,10 @@ msgid " (no Xdebug: not debugged)"
 msgstr ""
 
 #, python-brace-format
+msgid " (time {n})"
+msgstr ""
+
+#, python-brace-format
 msgid " ({count} names that are not Div tags are left out)"
 msgstr ""
 
@@ -381,6 +385,9 @@ msgstr ""
 msgid "A program is being debugged: Ctrl+F2 ends it first."
 msgstr ""
 
+msgid "A run's saved context, or its trace"
+msgstr ""
+
 msgid "A scenario is a JSON object"
 msgstr ""
 
@@ -474,6 +481,9 @@ msgid "Approved differences: {approved} -> {output}"
 msgstr ""
 
 msgid "Approved output"
+msgstr ""
+
+msgid "Approximate: the trace cut some changes (its caps); keys may be missing."
 msgstr ""
 
 #, python-brace-format
@@ -800,6 +810,9 @@ msgid "Context changes (by reference)"
 msgstr ""
 
 msgid "Context from a run"
+msgstr ""
+
+msgid "Context from a trace"
 msgstr ""
 
 msgid "Context not saved"
@@ -1171,6 +1184,9 @@ msgid "Edit doubles"
 msgstr ""
 
 msgid "Edit item"
+msgstr ""
+
+msgid "Edit... shows it, and changes it before Run."
 msgstr ""
 
 msgid "Else"
@@ -1970,6 +1986,11 @@ msgstr ""
 msgid "No Function to test"
 msgstr ""
 
+msgid ""
+"No Step of the run called a Function in this trace (nested Flows are not "
+"counted)."
+msgstr ""
+
 msgid "No Xdebug: it serves, but requests cannot be debugged"
 msgstr ""
 
@@ -2096,6 +2117,13 @@ msgid "Not running: {error}"
 msgstr ""
 
 msgid "Not saved: a paused run cannot be resumed."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Not the values the run had: {keys} hold a marker in their place (a secret"
+" redacted, a value cut by the trace's caps, or one JSON cannot hold). "
+"Edit them before Run."
 msgstr ""
 
 #, python-brace-format
@@ -2460,6 +2488,11 @@ msgstr ""
 msgid "Real PHP ran; only the declared dependencies were replaced. Not a sandbox."
 msgstr ""
 
+msgid ""
+"Rebuilt from the trace, not saved by Runner: values capped, secrets "
+"redacted."
+msgstr ""
+
 msgid "Recent files"
 msgstr ""
 
@@ -2654,9 +2687,13 @@ msgstr ""
 msgid "Runner recorded no events."
 msgstr ""
 
+#, python-brace-format
 msgid ""
-"Runner saves only this one: it is not the context before another Step. "
-"Edit... shows it, and changes it before Run."
+"Runner saves only this one. For the context before another Step, choose "
+"the run's trace beside it, {name}."
+msgstr ""
+
+msgid "Runner saves only this one: it is not the context before another Step."
 msgstr ""
 
 #, python-brace-format
@@ -3091,6 +3128,10 @@ msgid "Testing Function"
 msgstr ""
 
 #, python-brace-format
+msgid "That Step ran more than once: this is time {n}."
+msgstr ""
+
+#, python-brace-format
 msgid "The Flow already has a Block '{block}'"
 msgstr ""
 
@@ -3193,13 +3234,19 @@ msgstr ""
 msgid "The context"
 msgstr ""
 
-msgid "The context a run saved"
-msgstr ""
-
 msgid "The context after the run (no PHP lines recorded)."
 msgstr ""
 
 msgid "The context as JSON: an object. Alt+R the tree"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"The context before Step {step} ({function}), rebuilt from the trace "
+"{path} {of}: {count} key(s)."
+msgstr ""
+
+msgid "The context before a Step"
 msgstr ""
 
 #, python-brace-format
@@ -3546,6 +3593,14 @@ msgstr ""
 msgid "The trace is not a JSON object."
 msgstr ""
 
+msgid ""
+"The trace is only read. Edit... shows the context, and changes it before "
+"Run."
+msgstr ""
+
+msgid "The trace is truncated: Runner stopped recording before the run ended."
+msgstr ""
+
 msgid "The trace stopped at limits.lines: the run did not finish"
 msgstr ""
 
@@ -3618,6 +3673,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Trace cut ({reason}): {dropped} event(s) dropped, {compacted} compacted."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"Trace of the run in {path}: Test Function's From a run... takes the "
+"context before a Step from it (values capped, secrets redacted)."
 msgstr ""
 
 msgid "Tracing"
@@ -4524,6 +4585,12 @@ msgid "nowhere: not in the Flow"
 msgstr ""
 
 msgid "number format"
+msgstr ""
+
+msgid "of a Flow Simulation (the Functions before it were test doubles)"
+msgstr ""
+
+msgid "of a run"
 msgstr ""
 
 msgid "on its first line"
@@ -5553,6 +5620,10 @@ msgid "{n} time(s) run · {state}"
 msgstr ""
 
 #, python-brace-format
+msgid "{n} traces: the run and its resumes."
+msgstr ""
+
+#, python-brace-format
 msgid "{n} warning"
 msgid_plural "{n} warnings"
 msgstr[0] ""
@@ -6370,6 +6441,9 @@ msgid "~S~tart"
 msgstr ""
 
 msgid "~S~tep over"
+msgstr ""
+
+msgid "~S~teps that called a Function, in the order they ran"
 msgstr ""
 
 msgid "~S~top server"
