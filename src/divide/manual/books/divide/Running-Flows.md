@@ -28,7 +28,7 @@ A Flow is a YAML file (`.yml`, `.yaml`) whose root has `blocks`. In one, **Ctrl+
 
 - **Initial context**: the context the Flow starts with (Runner's `--context`): a JSON file, or a JSON object typed in the field (`{"name": "Ana"}`). Empty: an empty context. It must be a JSON object; divide checks it before running.
 - **Function root**: the folder of the activity and condition files (Runner's `--root`). Empty: the context's `_root_folder`, else the project's `.div/runner.json` (the label then says which), else the project's folder. Modules are folders in it (`<root>/billing/total.php` for `module: billing`), or the `_modules` of the context or of `.div/runner.json`. See [[Flow Functions]], which also makes them.
-- **Save context to**: the file Runner writes the resulting context to (`--save-context`), by default one file per Flow in the project's `.div/runner/` folder (`flows/order.yml` saves to `.div/runner/flows/order.yml.context.json`). divide makes that folder, with a `.gitignore` that keeps the checkpoints out of Git. Any other file is yours to choose. Empty: nothing is saved, and a paused run cannot be resumed.
+- **Save context to**: the file Runner writes the resulting context to (`--save-context`), by default one file per Flow in the project's `.div/runner/` folder (`flows/order.yml` saves to `.div/runner/flows/order.yml.context.json`). divide makes that folder, with a `.gitignore` that keeps the checkpoints out of Git. Any other file is yours to choose. Empty: nothing is saved, and a paused run cannot be resumed. With Runner 0.3.0 or newer, a run saved in `.div/runner/` also leaves its trace beside the checkpoint: see [The run's trace](#the-runs-trace).
 - **Output folder to compare before and after**: the folder the Flow writes its files to (`build`, for instance). divide looks at it before and after the run and tells what changed there: see [What changed in the output folder](#what-changed-in-the-output-folder). Empty: the project's, from `.div/outputs.json` (the label then says which), else none.
 - **Approved output to compare it with**: a folder with the output you have approved (`tests/approved`, for instance). After the run, divide compares the output folder with it: see [The output against an approved one](#the-output-against-an-approved-one). It needs an output folder. Empty: the project's, `approved` in `.div/outputs.json`, else none.
 - Below, what that file holds now: nothing yet, a paused run (where it stopped), or the end of the last run.
@@ -38,7 +38,7 @@ The five fields are remembered per Flow. Relative paths are the project's: Runne
 
 ## While it runs
 
-A progress box tells the Flow, the context, where it is saved and how much the Flow has printed. **Esc** stops it: PHP is killed.
+A progress box tells the Flow, the context, where it is saved, where its trace goes (when there is one) and how much the Flow has printed. **Esc** stops it: PHP is killed.
 
 When it ends, the box gives the verdict:
 
@@ -58,7 +58,7 @@ The **Output window** shows the report:
 
 - **State**: `done`, `paused at approval.ask (inside 2 call(s))`, `error`... and, for a resumed run, `resumed, done`.
 - **Result** and, after an error, **Error**: Runner's `_runner_result` and `_runner_error`.
-- Where the context was saved, or why nothing was.
+- Where the context was saved, or why nothing was, and where the run's trace is.
 - **── output folder build ──**: with an output folder, the files the run added (`+`), changed (`M`) and deleted (`-`) there, and how many stayed the same.
 - **── approved output tests/approved ──**: with an approved folder, whether the output is the approved one, or the files not approved yet (`+`), that differ (`M`) and that are missing (`-`).
 - **── log ──**: Runner's log of the run (each Step, call, return and pause).
@@ -89,6 +89,12 @@ divide keeps a paused run safe:
 - **Starting over asks.** **Run** while the file holds a paused run asks first, and so does Run on a file you chose (outside `.div/runner/`) that already exists. A finished or failed run in divide's own checkpoint is replaced without asking. Either way, the file is replaced only when the new run ends.
 - **A stopped run changes nothing.** Runner writes the context only when the run ends, replacing the file at once; a run you stop with Esc leaves the saved context as it was, so the paused run can still be resumed.
 - **A context that cannot be saved is said**, and the file keeps the last good one.
+
+### The run's trace
+
+Runner saves only the context a run ends or pauses with. To see the context before any other Step, divide asks Runner (0.3.0 or newer) for the run's trace (`--trace`) when the checkpoint is divide's own, in `.div/runner/`: `order.yml.context.json` gets `order.yml.trace.json` beside it, and each resume adds the next one (`order.yml.trace-2.json`, `order.yml.trace-3.json`...). A new run replaces them: it writes the first trace and deletes the resumes' ones. A checkpoint you chose elsewhere gets no trace, and a run you stop leaves none.
+
+The trace is Runner's record of the run: the Steps in order, the Functions they called and how each changed the context. Runner caps its values and redacts secrets (passwords, tokens and the like), so it is not a copy of the context. It stays out of Git with the checkpoints. [[Flow Functions]]' **Test Function** takes the context before a Step from it.
 
 ## What changed in the output folder
 

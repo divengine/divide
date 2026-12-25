@@ -28,7 +28,7 @@ Un Flow es un archivo YAML (`.yml`, `.yaml`) cuya raíz tiene `blocks`. En uno, 
 
 - **Contexto inicial**: el contexto con el que empieza el Flow (el `--context` de Runner): un archivo JSON, o un objeto JSON escrito en el campo (`{"name": "Ana"}`). Vacío: un contexto vacío. Tiene que ser un objeto JSON; divide lo comprueba antes de ejecutar.
 - **Raíz de funciones**: la carpeta de los archivos de actividades y condiciones (el `--root` de Runner). Vacío: el `_root_folder` del contexto, si no el `.div/runner.json` del proyecto (la etiqueta lo dice entonces), si no la carpeta del proyecto. Los módulos son carpetas dentro (`<raíz>/billing/total.php` para `module: billing`), o los `_modules` del contexto o de `.div/runner.json`. Ver [[Functions del Flow|Flow Functions]], que también los crea.
-- **Guardar el contexto en**: el archivo donde Runner escribe el contexto resultante (`--save-context`), por defecto un archivo por Flow en la carpeta `.div/runner/` del proyecto (`flows/order.yml` se guarda en `.div/runner/flows/order.yml.context.json`). divide crea esa carpeta, con un `.gitignore` que deja los checkpoints fuera de Git. Cualquier otro archivo lo eliges tú. Vacío: no se guarda nada, y una ejecución pausada no podrá reanudarse.
+- **Guardar el contexto en**: el archivo donde Runner escribe el contexto resultante (`--save-context`), por defecto un archivo por Flow en la carpeta `.div/runner/` del proyecto (`flows/order.yml` se guarda en `.div/runner/flows/order.yml.context.json`). divide crea esa carpeta, con un `.gitignore` que deja los checkpoints fuera de Git. Cualquier otro archivo lo eliges tú. Vacío: no se guarda nada, y una ejecución pausada no podrá reanudarse. Con Runner 0.3.0 o posterior, una ejecución guardada en `.div/runner/` deja también su traza junto al checkpoint: ver [La traza de la ejecución](#la-traza-de-la-ejecuci%C3%B3n).
 - **Carpeta de salida que comparar antes y después**: la carpeta donde el Flow escribe sus archivos (`build`, por ejemplo). divide la mira antes y después de la ejecución y dice qué cambió en ella: ver [Qué cambió en la carpeta de salida](#qué-cambió-en-la-carpeta-de-salida). Vacío: la del proyecto, de `.div/outputs.json` (la etiqueta dice cuál), y si no hay, ninguna.
 - **Salida aprobada con la que compararla**: una carpeta con la salida que has aprobado (`tests/approved`, por ejemplo). Tras la ejecución, divide compara con ella la carpeta de salida: ver [La salida frente a una aprobada](#la-salida-frente-a-una-aprobada). Necesita una carpeta de salida. Vacío: la del proyecto, `approved` en `.div/outputs.json`, y si no hay, ninguna.
 - Debajo, lo que guarda ahora ese archivo: nada todavía, una ejecución pausada (dónde se detuvo) o el final de la última ejecución.
@@ -38,7 +38,7 @@ Los cinco campos se recuerdan para cada Flow. Las rutas relativas son del proyec
 
 ## Mientras se ejecuta
 
-Un cuadro de progreso dice el Flow, el contexto, dónde se guarda y cuánto ha impreso el Flow. **Esc** lo detiene: PHP se termina.
+Un cuadro de progreso dice el Flow, el contexto, dónde se guarda, dónde va su traza (cuando la hay) y cuánto ha impreso el Flow. **Esc** lo detiene: PHP se termina.
 
 Cuando acaba, el cuadro da el veredicto:
 
@@ -58,7 +58,7 @@ La **ventana Salida** muestra el informe:
 
 - **Estado**: `done`, `pausado en approval.ask (dentro de 2 call(s))`, `error`... y, para una ejecución reanudada, `reanudado, done`.
 - **Resultado** y, tras un error, **Error**: el `_runner_result` y el `_runner_error` de Runner.
-- Dónde se guardó el contexto, o por qué no se guardó.
+- Dónde se guardó el contexto, o por qué no se guardó, y dónde está la traza de la ejecución.
 - **── carpeta de salida build ──**: con una carpeta de salida, los archivos que la ejecución añadió (`+`), cambió (`M`) y borró (`-`) en ella, y cuántos quedaron igual.
 - **── salida aprobada tests/approved ──**: con una carpeta aprobada, si la salida es la aprobada, o los archivos sin aprobar aún (`+`), los distintos (`M`) y los ausentes (`-`).
 - **── registro ──**: el registro de Runner de la ejecución (cada Step, call, retorno y pausa).
@@ -89,6 +89,12 @@ divide protege una ejecución pausada:
 - **Empezar de nuevo pregunta.** **Ejecutar** cuando el archivo guarda una ejecución pausada pregunta antes, y también sobre un archivo que elegiste tú (fuera de `.div/runner/`) y que ya existe. Una ejecución terminada o fallida en el checkpoint propio de divide se reemplaza sin preguntar. En cualquier caso, el archivo solo se reemplaza cuando termina la nueva ejecución.
 - **Una ejecución detenida no cambia nada.** Runner escribe el contexto solo cuando la ejecución termina, reemplazando el archivo de una vez; una ejecución que detienes con Esc deja el contexto guardado como estaba, así que la ejecución pausada todavía puede reanudarse.
 - **Un contexto que no puede guardarse se dice**, y el archivo conserva el último bueno.
+
+### La traza de la ejecución
+
+Runner solo guarda el contexto con el que una ejecución termina o se pausa. Para ver el contexto antes de cualquier otro Step, divide pide a Runner (0.3.0 o posterior) la traza de la ejecución (`--trace`) cuando el checkpoint es el propio de divide, en `.div/runner/`: junto a `order.yml.context.json` queda `order.yml.trace.json`, y cada reanudación añade la siguiente (`order.yml.trace-2.json`, `order.yml.trace-3.json`...). Una ejecución nueva las reemplaza: escribe la primera traza y borra las de las reanudaciones. Un checkpoint que elegiste en otro sitio no tiene traza, y una ejecución que detienes no deja ninguna.
+
+La traza es el registro de Runner de la ejecución: los Steps en orden, las Functions que llamaron y cómo cambió cada una el contexto. Runner recorta sus valores y oculta los secretos (contraseñas, tokens y similares), así que no es una copia del contexto. Queda fuera de Git con los checkpoints. **Probar Function** de [[Functions de Flows|Flow Functions]] toma de ella el contexto antes de un Step.
 
 ## Qué cambió en la carpeta de salida
 
