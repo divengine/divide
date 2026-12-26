@@ -41,3 +41,14 @@ Each entry shows its type on the right: `string`, `number`, `bool`, `array[3]`, 
 Snippets that open something keep going: choosing the loop writes `[$` and lists the lists; choosing the include writes `{% ` and lists the templates; choosing a folder lists what is in it.
 
 ![include paths](images/completion-includes.png)
+
+## JSON files with a schema
+
+A JSON file with a [[JSON Schema|Data Files#against-a-json-schema]] (named in `.div/schemas.json` or by its own `"$schema"`) completes from it:
+
+| You type | You get |
+|---|---|
+| `"` where a key goes | the object's properties not written yet, with their type and *required* |
+| `"` where a value goes, or a word there | the values of an `enum` or a `const`, and `true`, `false`, `null` |
+
+**Ctrl+Space** opens the list anywhere in the file and writes the quotes: `"fields": `, `"int"`. A JSON file with no schema has no list.

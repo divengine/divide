@@ -41,3 +41,14 @@ Cada entrada muestra su tipo a la derecha: `string`, `number`, `bool`, `array[3]
 Los fragmentos que abren algo siguen adelante: elegir el bucle escribe `[$` y lista las listas; elegir el include escribe `{% ` y lista las plantillas; elegir una carpeta lista lo que contiene.
 
 ![rutas de include](images/completion-includes.png)
+
+## Archivos JSON con esquema
+
+Un archivo JSON con un [[JSON Schema|Data Files#contra-un-json-schema]] (nombrado en `.div/schemas.json` o con su propio `"$schema"`) se completa a partir de él:
+
+| Escribes | Obtienes |
+|---|---|
+| `"` donde va una clave | las propiedades del objeto que aún no están escritas, con su tipo y si son *obligatorias* |
+| `"` donde va un valor, o una palabra ahí | los valores de un `enum` o un `const`, y `true`, `false`, `null` |
+
+**Ctrl+Space** abre la lista en cualquier sitio del archivo y escribe las comillas: `"fields": `, `"int"`. Un archivo JSON sin esquema no tiene lista.

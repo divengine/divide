@@ -53,6 +53,16 @@ model/package_info.json(9,39): Error: fields[3].type: 'integer' is not one of ['
 
 **Alt+F9** comprueba en el acto, y **Alt+F8** va al siguiente problema. Guardar un esquema o `.div/schemas.json` vuelve a comprobar los archivos JSON abiertos. `.div/schemas.json` también se comprueba mientras lo editas: un patrón absoluto o que sale del proyecto, o un esquema que no existe.
 
+El esquema también completa el archivo mientras escribes:
+
+- Escribe `"` donde va una clave y la lista ofrece las propiedades del objeto, cada una con su tipo y si es *obligatoria*. Las claves que el objeto ya tiene no aparecen.
+- Escribe `"` donde va un valor, o empieza una palabra ahí, y la lista ofrece los valores que el esquema permite: los de un `enum` o un `const`, y `true`, `false` y `null` cuando el tipo los admite.
+- **Ctrl+Space** abre la lista en cualquier sitio y escribe las comillas por ti.
+- Funciona aunque el texto todavía no sea JSON válido, y sigue `$ref`, `allOf`, `anyOf`, `oneOf`, `items` y `patternProperties`.
+- Un archivo de más de 64 KiB solo se completa con Ctrl+Space.
+
+Consulta también [[Compleción|Completion#archivos-json-con-esquema]].
+
 Qué lee y qué no:
 
 - Solo los archivos del proyecto, de hasta 1 MiB cada uno. Un esquema fuera del proyecto, también a través de un enlace, se rechaza, y no se escribe nada.

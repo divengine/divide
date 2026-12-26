@@ -53,6 +53,16 @@ model/package_info.json(9,39): Error: fields[3].type: 'integer' is not one of ['
 
 **Alt+F9** checks at once, and **Alt+F8** goes to the next problem. Saving a schema or `.div/schemas.json` checks the open JSON files again. `.div/schemas.json` is checked as you edit it too: a pattern that is absolute or goes out of the project, or a schema that does not exist.
 
+The schema also completes the file as you type:
+
+- Type `"` where a key goes and the list offers the object's properties, each with its type and *required*. Keys the object already has are left out.
+- Type `"` where a value goes, or start a word there, and the list offers the values the schema allows: those of an `enum` or a `const`, and `true`, `false` and `null` when the type allows them.
+- **Ctrl+Space** opens the list anywhere and writes the quotes for you.
+- It works while the text is not valid JSON yet, and follows `$ref`, `allOf`, `anyOf`, `oneOf`, `items` and `patternProperties`.
+- A file over 64 KiB is completed only on Ctrl+Space.
+
+See also [[Completion|Completion#json-files-with-a-schema]].
+
 What it reads, and what it does not:
 
 - Only the project's files, each up to 1 MiB. A schema outside the project, through a link too, is refused, and nothing is written.
