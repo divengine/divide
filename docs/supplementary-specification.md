@@ -102,7 +102,8 @@ The requirements that are not use cases: qualities (FURPS+) and constraints.
 
 - Python with Textual 8.2, textual-vision 0.0.1 (pinned) and TurboFrame
   (pinned to a release tag, used through its public names only),
-  tree-sitter and tree-sitter-php, and pygls for LSP.
+  tree-sitter and tree-sitter-php, pygls for LSP, and jsonschema for a JSON
+  file's JSON Schema.
 - One process for the UI. External work goes to subprocesses (PHP, servers)
   or threads (file searches), never blocking the event loop.
 - Configuration is a single JSON file under `$XDG_CONFIG_HOME/divide`.

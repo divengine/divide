@@ -119,7 +119,8 @@ class DivEditor(CodeEditor):
         self.engine_dialects: dict[str, Dialect] = {}  # @_DIALECT value -> the dialect as Div loads it
         self._guess: tuple[str, Dialect] | None = None
         self._text_cache: str | None = None  # PHP: the text last sent to be checked
-        self.lint_diagnostics: list[Diagnostic] = []  # from php -l
+        self.lint_diagnostics: list[Diagnostic] = []  # from php -l, or a JSON file's schema
+        self.schema_checked = False  # a JSON file the app checks against its JSON Schema (divide.run.schemas)
         self.server_diagnostics: list = []  # from the language server
         self._diagnostic_spans: dict = {}
         self._mark_spans: dict = {}
@@ -147,7 +148,7 @@ class DivEditor(CodeEditor):
         return self.language is not None
 
     def on_mount(self) -> None:
-        if self.lang == "php" or self.is_flow:
+        if self.lang in ("php", "json") or self.is_flow:
             self.post_message(self.CheckRequested(self))
 
     @property
@@ -169,9 +170,10 @@ class DivEditor(CodeEditor):
 
     @property
     def checked(self) -> bool:
-        """Its errors are listed in the Messages window (Div, PHP, a Runner Flow)."""
+        """Its errors are listed in the Messages window (Div, PHP, a Runner Flow, JSON with a schema)."""
         info = languages.language(self.lang)
-        return bool(info and info.checked) or div_setup.is_setup_file(self.path) or self.is_flow
+        return (bool(info and info.checked) or div_setup.is_setup_file(self.path) or self.is_flow
+                or self.schema_checked)
 
     @property
     def is_flow(self) -> bool:
@@ -225,7 +227,8 @@ class DivEditor(CodeEditor):
             self.diagnostics = []
             self.lint_diagnostics, self.server_diagnostics = [], []
             self._set_language()
-            if lang == "php" and self.is_mounted:
+            self.schema_checked = False
+            if lang in ("php", "json") and self.is_mounted:
                 self.post_message(self.CheckRequested(self))
         self._build_highlight_map()
         self.refresh()
@@ -258,6 +261,10 @@ class DivEditor(CodeEditor):
         elif self.lang == "json":
             tokens = divjson.tokenize(text)
             self._check_json(text, tokens)
+            if self._text_cache != text:
+                self._text_cache = text
+                if self.is_mounted:
+                    self.post_message(self.CheckRequested(self))  # its schema, if it has one (the app looks)
             if div_setup.is_setup_file(self.path):  # a Div setup: what divide would leave out
                 found = []
                 for problem in div_setup.check_text(self.path, text):

@@ -1,0 +1,32 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "A DTO model",
+    "description": "What validate.schema checks when the Flow runs, for the editor: the class, its namespace and its fields.",
+    "type": "object",
+    "required": ["namespace", "class", "fields"],
+    "properties": {
+        "$schema": {"type": "string"},
+        "namespace": {"type": "string", "minLength": 1, "description": "The PHP namespace of the class"},
+        "class": {"type": "string", "minLength": 1, "description": "The class name"},
+        "description": {"type": "string", "description": "The class's docblock"},
+        "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/field"}
+        }
+    },
+    "additionalProperties": false,
+    "$defs": {
+        "field": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+                "name": {"type": "string", "description": "The property name"},
+                "type": {"enum": ["string", "int", "float", "bool"], "description": "Its PHP type"},
+                "nullable": {"type": "boolean", "description": "It may be null"},
+                "description": {"type": "string", "description": "The property's docblock"}
+            },
+            "additionalProperties": false
+        }
+    }
+}

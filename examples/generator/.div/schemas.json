@@ -1,0 +1,5 @@
+{
+  "schemas": {
+    "model/*.json": "schemas/model.schema.json"
+  }
+}

@@ -24,6 +24,10 @@ for grammar in ("tree_sitter_php", "tree_sitter_html", "tree_sitter_css", "tree_
     hiddenimports.append(grammar)
     datas += collect_data_files(grammar)
 
+# jsonschema reads its meta-schemas (the drafts) from data files.
+for package in ("jsonschema", "jsonschema_specifications"):
+    datas += collect_data_files(package)
+
 a = Analysis(
     ["divide_main.py"],
     binaries=binaries,

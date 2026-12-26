@@ -5,7 +5,7 @@
 | Component | Needed for | Notes |
 |---|---|---|
 | Python 3.11+ | divide from a checkout | developed on 3.14; the standalone binaries bring their own |
-| textual 8.2, textual-vision 0.0.1, TurboFrame (a release tag of divengine/turboframe, v0.7.0), tree-sitter, tree-sitter-php, pygls 2, watchdog 6+ | divide itself | installed by pip from `pyproject.toml` (TurboFrame from its Git tag); watchdog brings the system's file notifications (the project window follows outside changes); the standalone binaries include it |
+| textual 8.2, textual-vision 0.0.1, TurboFrame (a release tag of divengine/turboframe, v0.7.0), tree-sitter, tree-sitter-php, pygls 2, watchdog 6+, jsonschema 4.18+ | divide itself | installed by pip from `pyproject.toml` (TurboFrame from its Git tag); watchdog brings the system's file notifications (the project window follows outside changes); the standalone binaries include it |
 | A terminal with 16+ colours | display | truecolour preferred; any font with CP437 box characters |
 | PHP 8 CLI | render, checks of PHP, scripts, web server | `php` on `PATH` |
 | Div 6.x | render, include resolution, dialects, trace, translate | a Composer `vendor/autoload.php` in the project, or a `div.php`; Options > Div engine |

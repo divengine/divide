@@ -103,6 +103,11 @@ msgstr ""
 msgid "\"root\" must be a path (a string)"
 msgstr ""
 
+msgid ""
+"\"schemas\" must be an object: a pattern of files -> the schema they "
+"follow"
+msgstr ""
+
 #, python-brace-format
 msgid "\"timeout_seconds\" must be a number from 1 to {most:.0f}"
 msgstr ""
@@ -210,6 +215,9 @@ msgid "(outside: read-only)"
 msgstr ""
 
 msgid "(read-only)"
+msgstr ""
+
+msgid "(root)"
 msgstr ""
 
 #, python-brace-format
@@ -463,6 +471,9 @@ msgid "An empty field: Div's default (or the user's setup)."
 msgstr ""
 
 msgid "An empty line removes the attribute. Only what you change is written."
+msgstr ""
+
+msgid "An empty pattern matches no file"
 msgstr ""
 
 msgid "Another id renames the Block and the calls and jumps that name it."
@@ -2127,6 +2138,10 @@ msgid ""
 msgstr ""
 
 #, python-brace-format
+msgid "Not valid JSON: {error}"
+msgstr ""
+
+#, python-brace-format
 msgid "Not {protocol} version {version}"
 msgstr ""
 
@@ -2840,6 +2855,10 @@ msgstr ""
 msgid "Scenario"
 msgstr ""
 
+#, python-brace-format
+msgid "Schema of .div/schemas.json: {message}"
+msgstr ""
+
 msgid "Script"
 msgstr ""
 
@@ -3499,6 +3518,14 @@ msgstr ""
 msgid "The output of the last run is the approved output in {folder}"
 msgstr ""
 
+#, python-brace-format
+msgid "The pattern {pattern} cannot go out of the project (..)"
+msgstr ""
+
+#, python-brace-format
+msgid "The pattern {pattern} must be relative to the project, with /"
+msgstr ""
+
 msgid "The port is a number from 1 to 65535 (8765 by default)."
 msgstr ""
 
@@ -3549,6 +3576,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "The scenario is for {name}: its function stays"
+msgstr ""
+
+#, python-brace-format
+msgid "The schema of {pattern} must be a path"
 msgstr ""
 
 msgid ""
@@ -4794,6 +4825,12 @@ msgid "text block"
 msgstr ""
 
 #, python-brace-format
+msgid ""
+"the $ref {ref} does not resolve: divide reads only files of the project, "
+"never a URL"
+msgstr ""
+
+#, python-brace-format
 msgid "the Blocks would read back as {got}"
 msgstr ""
 
@@ -5182,6 +5219,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{count} key(s)"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} more problem(s) not listed"
 msgstr ""
 
 #, python-brace-format
@@ -5642,6 +5683,10 @@ msgid "{path} could not be read: nothing accepted"
 msgstr ""
 
 #, python-brace-format
+msgid "{path} does not exist"
+msgstr ""
+
+#, python-brace-format
 msgid "{path} does not exist: Run Flow saves a context there"
 msgstr ""
 
@@ -5662,11 +5707,19 @@ msgid "{path} is in a hidden folder"
 msgstr ""
 
 #, python-brace-format
+msgid "{path} is larger than {size} KiB"
+msgstr ""
+
+#, python-brace-format
 msgid "{path} is not JSON: {error}"
 msgstr ""
 
 #, python-brace-format
 msgid "{path} is not JSON: {why}"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} is not a JSON Schema (an object)"
 msgstr ""
 
 #, python-brace-format
@@ -5686,7 +5739,19 @@ msgid "{path} is not a scenarios file"
 msgstr ""
 
 #, python-brace-format
+msgid "{path} is not a valid JSON Schema: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} is not valid JSON: {error}"
+msgstr ""
+
+#, python-brace-format
 msgid "{path} is outside the project: divide only reads it"
+msgstr ""
+
+#, python-brace-format
+msgid "{path} is outside the project: divide reads only its files"
 msgstr ""
 
 #, python-brace-format

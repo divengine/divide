@@ -50,6 +50,7 @@ flowchart LR
         UC8(UC8 Translate a template)
         UC9(UC9 Edit PHP)
         UC9b(UC9b Edit the other files of a project)
+        UC9c(UC9c Check a model against its JSON Schema)
         UC10(UC10 Run a PHP script)
         UC11(UC11 Debug PHP)
         UC12(UC12 Serve the project on the web)
@@ -69,7 +70,7 @@ flowchart LR
         UC26(UC26 Take a template's data from a provider)
     end
     Dev --- UC1 & UC2 & UC3 & UC4 & UC5 & UC6 & UC7 & UC8 & UC9 & UC10 & UC11 & UC12 & UC13 & UC14 & UC15 & UC16 & UC17 & UC18 & UC19
-    Dev --- UC9b & UC20 & UC21 & UC22 & UC23 & UC24 & UC25 & UC26
+    Dev --- UC9b & UC9c & UC20 & UC21 & UC22 & UC23 & UC24 & UC25 & UC26
     Mcp --- UC25
     UC25 --- Div
     UC26 --- PHP
@@ -189,6 +190,17 @@ debugger (UC11). Each specification says the window its keys belong to.
 **Goal:** read and edit the other files a generator uses or produces, besides its templates and its PHP.
 1. HTML, CSS, JavaScript, Markdown, SQL, XML (also `phpunit.xml.dist`, SVG), YAML, TOML, shell scripts and `.env`, INI (`php.ini`) and CSV files open highlighted in the palette's colours; the status line names the language.
 - *Alt:* a grammar package is missing, so the file opens as plain text.
+
+### UC9c Check a model against its JSON Schema
+
+**Goal:** find a mistake in a generator's model (a JSON file) while editing it, not when the Flow rejects it.
+1. The developer names the model's schema once: a pattern in `.div/schemas.json` (`{"schemas": {"model/*.json": "schemas/model.schema.json"}}`), or the model's own `"$schema"` with a path relative to it.
+2. Each time the typing pauses, divide validates the model against the schema (the `jsonschema` library, the draft the schema names, 2020-12 by default) and marks each problem on its value: `fields[3].type: 'integer' is not one of ['string', 'int', 'float', 'bool']`. The Messages window lists them, Alt+F9 checks at once, and Alt+F8 goes from one to the next.
+3. Saving a schema or `.div/schemas.json` checks the open JSON files again.
+- *Alt:* the schema cannot be used (missing, outside the project, not JSON, not a valid JSON Schema, a `$ref` to a URL): one problem says why, on the model's `"$schema"` or on its first line. divide reads only the project's files, never a URL, and writes nothing.
+- *Alt:* the file is not valid JSON: that is the one problem.
+- *Alt:* `.div/schemas.json` itself is checked as it is edited: a pattern that is absolute or goes out of the project, a schema that is not a path or does not exist.
+- *Alt:* a JSON file with no schema, or outside the project, is not checked, as before. The generator's own validation is not replaced.
 
 ### UC10 Run a PHP script
 

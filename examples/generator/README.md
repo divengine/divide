@@ -24,6 +24,8 @@ divide .
 | `.div/runner.json` | divide's project setting for Runner: the function root, `functions/`, so the Designer and a run find the Functions without typing it |
 | `tools/template-data.php` | The templates' data provider: prints, as JSON, the data `lib/generator.php` gives the templates for a model |
 | `.div/data-files.json` | divide's project setting for the templates' data: both templates take theirs from `tools/template-data.php` |
+| `schemas/model.schema.json` | The model's JSON Schema: what `validate.schema` checks when the Flow runs, for the editor |
+| `.div/schemas.json` | divide's project setting for JSON Schemas: the files in `model/` follow `schemas/model.schema.json` |
 | `build/` | The outputs, made by the generator and not kept in Git: `src/PackageInfo.php`, `README.md`, `manifest.json` and `report.json` |
 
 ## The Flow
@@ -72,6 +74,14 @@ name and gives every field all its keys. So the templates take their data from a
 `templates/dto.tpl` and use Run > Refresh template data: divide asks you to trust the script (it is real PHP), runs
 it once, and keeps what it printed. Ctrl+F9, the render trace and completion then use that data, and render the
 same class as the generator. Change the script and divide shows what changed before it runs it again.
+
+## The model's schema in divide
+
+`validate.schema` finds a mistake in the model only when the Flow runs. `schemas/model.schema.json` says the same as
+a JSON Schema, and `.div/schemas.json` gives it to the files in `model/`. In divide, open `model/package_info.json`
+and write `"integer"` as a type: once the typing pauses, the value is marked and the Messages window says
+`fields[3].type: 'integer' is not one of ['string', 'int', 'float', 'bool']`. The generator still validates the
+model itself; the schema is what divide checks while you edit.
 
 ## Determinism and safety
 

@@ -19,6 +19,7 @@ from turboframe.ui.desktop import SPINNER, DropMenuBar, HintStatusLine  # noqa: 
 fix_alt_keys()
 
 import argparse
+import asyncio
 import sys
 import os
 import re
@@ -109,10 +110,11 @@ from divide.run.script import size_text
 from turboframe import process as children
 from turboframe import web  # the web mode (#67): divide --web; it imports aiohttp only when it serves
 from divide.run import datafiles
+from divide.run import schemas
 from divide.run import setup as div_setup
 from divide.run import workbench
 from divide.lang import php
-from divide.lang.div.diagnostics import include_at, line_col
+from divide.lang.div.diagnostics import Diagnostic, include_at, line_col
 from divide.run.render import RenderMessage
 from divide.ui.windows import EditorWindow, LocationsWindow, MessageItem, MessagesWindow, OutputWindow, ProjectWindow
 
@@ -756,6 +758,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             view.refresh_view()
             view.check_now()
         self.recheck_includes()  # a template may now exist
+        self.recheck_schemas(win.path)  # a schema, or .div/schemas.json, changed
         self._rerender_after_save(win.path)
         project = self.project_window()
         if project is not None:
@@ -1301,8 +1304,14 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     @on(DivEditor.CheckRequested)
     def _check_requested(self, event: DivEditor.CheckRequested) -> None:
-        """PHP changed: ask PHP (``php -l``) once the typing pauses; a Runner Flow: ask Runner."""
+        """PHP changed: ask PHP (``php -l``) once the typing pauses; a Runner Flow: ask Runner; JSON: its schema."""
         ed = event.editor
+        if ed.lang == "json":
+            timer = self._include_timers.pop(("schema", id(ed)), None)
+            if timer is not None:
+                timer.stop()  # type: ignore[attr-defined]
+            self._include_timers[("schema", id(ed))] = self.set_timer(0.5, lambda: self.check_schema(ed))
+            return
         if ed.lang == "yaml":
             timer = self._include_timers.pop(("flow", id(ed)), None)
             if timer is not None:
@@ -1324,6 +1333,36 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         if found is not None and ed.text == text:
             ed.set_lint(found)
         self.update_status()
+
+    @work(group="schema")
+    async def check_schema(self, ed: DivEditor) -> None:
+        self._include_timers.pop(("schema", id(ed)), None)
+        await self._check_schema(ed)
+
+    async def _check_schema(self, ed: DivEditor) -> None:
+        """A JSON file against its JSON Schema (its own "$schema", else .div/schemas.json): the problems go
+        to the editor and the Messages window. A file with no schema, or outside the project, is left alone."""
+        if ed.lang != "json" or ed.path is None or self.folder is None or div_setup.is_setup_file(ed.path):
+            return
+        text = ed.text
+        found = await asyncio.to_thread(schemas.check, self.folder, ed.path, text)
+        if ed.text != text or ed.lang != "json":
+            return
+        was = ed.schema_checked
+        ed.schema_checked = found is not None
+        if found is not None or ed.lint_diagnostics:
+            ed.set_lint([Diagnostic(p.start, p.end, "error", p.text) for p in found.problems] if found else [])
+        if was != ed.schema_checked:
+            self.refresh_messages()
+        self.update_status()
+
+    def recheck_schemas(self, saved: Path) -> None:
+        """A JSON file was saved: it may be a schema, or .div/schemas.json; the open JSON files look again."""
+        if saved.suffix.lower() != ".json":
+            return
+        for win in self.editor_windows():
+            if win.editor.lang == "json" and win.path != saved:
+                self.check_schema(win.editor)
 
     def recheck_includes(self) -> None:
         """Files changed: ask Div again about every open template's dialect and includes."""
@@ -1584,6 +1623,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 found = await php.lint(text)
                 if found is not None and ed.text == text:
                     ed.set_lint(found)
+            elif ed.lang == "json":
+                await self._check_schema(ed)
             return list(ed.diagnostics)
 
         def verdict(diagnostics: list) -> tuple[str, bool, list[tuple[str, str]]]:
