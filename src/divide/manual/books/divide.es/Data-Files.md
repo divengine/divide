@@ -34,3 +34,30 @@ El diálogo de edición te deja cambiar el tipo además del valor: Texto, Númer
 ![edición de un elemento](images/data-tree-edit.png)
 
 El árbol y el código son un solo buffer: escribir en el código reconstruye el árbol (mientras el JSON está roto, se queda el último árbol bueno y se rechaza la edición hasta que se arregle), y cada edición del árbol es una sola edición del código (Ctrl+Z la deshace). **Enter** cambia solo ese elemento en el código: su valor, y su clave si la renombraste; el resto queda como lo escribiste, comentarios y formato incluidos. Añadir, borrar y mover reescriben el código como JSON estándar, manteniendo las referencias sin comillas; si el archivo usa comentarios, comillas simples o claves sin comillas, que una reescritura eliminaría, divide pregunta antes.
+
+## Contra un JSON Schema
+
+El modelo de un generador (`model/package_info.json`) es JSON que el generador valida cuando se ejecuta el Flow: un tipo que no existe solo se descubre entonces. Dale al modelo un [JSON Schema](https://json-schema.org/) y divide lo comprueba mientras escribes:
+
+```json
+{"schemas": {"model/*.json": "schemas/model.schema.json"}}
+```
+
+Eso es `.div/schemas.json`, en el proyecto. Cada patrón es relativo al proyecto, con `/`: `*` y `?` se quedan dentro de una carpeta, y `**/` cruza cualquier número de carpetas. El primer patrón que coincide con un archivo nombra su esquema, una ruta relativa al proyecto. Un archivo también puede nombrar su propio esquema con `"$schema"`, como ruta relativa al archivo. Ese va primero, y un `"$schema"` que es una URL se deja a los patrones.
+
+Cuando haces una pausa al escribir, divide valida el archivo contra su esquema, en el draft que nombra el esquema (2020-12 por defecto). Cada problema se marca en su valor, con su ruta, y la [[ventana Mensajes|Checking Templates]] lo lista:
+
+```
+model/package_info.json(9,39): Error: fields[3].type: 'integer' is not one of ['string', 'int', 'float', 'bool']
+```
+
+**Alt+F9** comprueba en el acto, y **Alt+F8** va al siguiente problema. Guardar un esquema o `.div/schemas.json` vuelve a comprobar los archivos JSON abiertos. `.div/schemas.json` también se comprueba mientras lo editas: un patrón absoluto o que sale del proyecto, o un esquema que no existe.
+
+Qué lee y qué no:
+
+- Solo los archivos del proyecto, de hasta 1 MiB cada uno. Un esquema fuera del proyecto, también a través de un enlace, se rechaza, y no se escribe nada.
+- Un `$ref` a otro archivo del proyecto se lee. Un `$ref` a una URL nunca se descarga: un problema dice que no se resuelve.
+- Un esquema que falta, que no es JSON o que no es un JSON Schema válido es un problema. Aparece en el `"$schema"` del archivo, o en su primera línea cuando `.div/schemas.json` nombra el esquema. Un archivo que no es JSON válido recibe su error de sintaxis.
+- `format` no se comprueba. Un archivo JSON sin esquema, o fuera del proyecto, no se comprueba.
+
+La validación propia del generador se mantiene: el esquema es lo que divide comprueba mientras editas. El generador de ejemplo (`examples/generator`) tiene uno, `schemas/model.schema.json`, para los archivos de `model/`.
