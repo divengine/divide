@@ -327,21 +327,31 @@ class DivEditor(CodeEditor):
                 start = line_end + 1
 
     # ------------------------------------------------------------ Div's completion
-    # A template completes from its own provider (divide.lang.div.complete); PHP asks the language server
-    # (CodeEditor's).
+    # A template completes from its own provider (divide.lang.div.complete), a JSON file from its JSON
+    # Schema (the app's schema_completion: divide.run.schemas); PHP asks the language server (CodeEditor's).
+
+    @property
+    def own_completion(self) -> bool:
+        """Completed by divide itself: a template, or a JSON file (when it has a schema)."""
+        return self.div_enabled or (self.lang == "json" and not div_setup.is_setup_file(self.path))
 
     def action_complete(self) -> None:
         if self.div_enabled:
             self.update_completion(explicit=True)
+        elif self.own_completion and (result := self._complete_at_cursor(True)) is not None:
+            self.show_completion(result, True)  # a JSON file with a schema
         else:
             super().action_complete()
 
     def _complete_at_cursor(self, explicit: bool) -> CompletionResult | None:
-        if not self.div_enabled or self.read_only:
+        if not self.own_completion or self.read_only:
             return None
         offset = self._caret_index()
         if offset is None:
             return None
+        if not self.div_enabled:
+            schema = getattr(self.app, "schema_completion", None)
+            return schema(self, offset, explicit) if schema is not None else None
         provider = getattr(self.app, "completion_data_for", None)
         data = provider(self) if provider is not None else None
         setup = getattr(self.app, "div_setup", None)
@@ -352,13 +362,13 @@ class DivEditor(CodeEditor):
         )
 
     def update_completion(self, explicit: bool = False) -> None:
-        if self.div_enabled:
+        if self.own_completion:
             self.show_completion(self._complete_at_cursor(explicit), explicit)
         else:
             super().update_completion(explicit)
 
     def _refresh_completion(self) -> None:
-        if not self.div_enabled:
+        if not self.own_completion:
             super()._refresh_completion()
             return
         self._completion_pending = False
@@ -375,11 +385,11 @@ class DivEditor(CodeEditor):
             self.update_completion(explicit=False)
 
     def on_text_area_changed(self) -> None:
-        if self.div_enabled:
+        if self.own_completion:
             self._schedule_completion()
 
     def on_text_area_selection_changed(self) -> None:
-        if self.div_enabled:
+        if self.own_completion:
             self._schedule_completion()
 
     def on_click(self, event: events.Click) -> None:

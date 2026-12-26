@@ -1356,6 +1356,13 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             self.refresh_messages()
         self.update_status()
 
+    def schema_completion(self, ed: DivEditor, offset: int, explicit: bool) -> object:
+        """What the JSON Schema of the file in ``ed`` allows at ``offset`` (keys, enum values); None: it
+        has no schema (or is not a file of the project)."""
+        if ed.path is None or self.folder is None:
+            return None
+        return schemas.complete(self.folder, ed.path, ed.text, offset, explicit)
+
     def recheck_schemas(self, saved: Path) -> None:
         """A JSON file was saved: it may be a schema, or .div/schemas.json; the open JSON files look again."""
         if saved.suffix.lower() != ".json":

@@ -220,6 +220,40 @@ def schema_for(root: Path, file: Path, data: object) -> tuple[Path | None, str]:
 
 
 # ---------------------------------------------------------------------- checking
+def _prepare(root: Path, schema_path: Path, schema: object) -> tuple:
+    """The validator class of ``schema`` (read from ``schema_path``), a registry that reads only the
+    project's files, and the schema's URI in it. Raises _Refused when it is not a valid JSON Schema."""
+    from jsonschema import Draft202012Validator, exceptions as js_exceptions
+    from jsonschema.validators import validator_for
+    from referencing import Registry, Resource
+    from referencing.exceptions import NoSuchResource
+    from referencing.jsonschema import DRAFT202012
+
+    if not isinstance(schema, (dict, bool)):
+        raise _Refused(_('{path} is not a JSON Schema (an object)').format(path=_rel(root, schema_path)))
+    cls = validator_for(schema, default=Draft202012Validator)
+    try:
+        cls.check_schema(schema)
+    except js_exceptions.SchemaError as exc:
+        raise _Refused(_('{path} is not a valid JSON Schema: {error}').format(path=_rel(root, schema_path),
+                                                                               error=exc.message)) from None
+
+    def retrieve(uri: str) -> Resource:
+        parsed = urlparse(uri)
+        if parsed.scheme != "file":
+            raise NoSuchResource(ref=uri)
+        try:
+            contents = _read_json(root, Path(url2pathname(unquote(parsed.path))))
+        except _Refused:
+            raise NoSuchResource(ref=uri) from None
+        return Resource.from_contents(contents, default_specification=DRAFT202012)
+
+    uri = schema_path.resolve().as_uri()
+    registry = Registry(retrieve=retrieve).with_resource(  # type: ignore[call-arg]
+        uri, Resource.from_contents(schema, default_specification=DRAFT202012))
+    return cls, registry, uri
+
+
 def check(root: Path, file: Path, text: str) -> Checked | None:
     """The problems of the JSON ``file`` (its text as edited) against its schema; ``.div/schemas.json``
     itself is checked as divide's file. None: it has no schema, or it is not a file of the project."""
@@ -252,35 +286,12 @@ def check(root: Path, file: Path, text: str) -> Checked | None:
         schema = _read_json(root, schema_path)
     except _Refused as exc:
         return refused(str(exc))
-    from jsonschema import Draft202012Validator, exceptions as js_exceptions
-    from jsonschema.validators import validator_for
-    from referencing import Registry, Resource
-    from referencing.exceptions import NoSuchResource, Unresolvable
-    from referencing.jsonschema import DRAFT202012
+    from referencing.exceptions import Unresolvable
 
-    if not isinstance(schema, (dict, bool)):
-        return refused(_('{path} is not a JSON Schema (an object)').format(path=_rel(root, schema_path)))
-    cls = validator_for(schema, default=Draft202012Validator)
     try:
-        cls.check_schema(schema)
-    except js_exceptions.SchemaError as exc:
-        return refused(_('{path} is not a valid JSON Schema: {error}').format(path=_rel(root, schema_path),
-                                                                               error=exc.message))
-
-    def retrieve(uri: str) -> Resource:
-        parsed = urlparse(uri)
-        if parsed.scheme != "file":
-            raise NoSuchResource(ref=uri)
-        try:
-            contents = _read_json(root, Path(url2pathname(unquote(parsed.path))))
-        except _Refused:
-            raise NoSuchResource(ref=uri) from None
-        return Resource.from_contents(contents, default_specification=DRAFT202012)
-
-    real = schema_path.resolve()
-    uri = real.as_uri()
-    registry = Registry(retrieve=retrieve).with_resource(  # type: ignore[call-arg]
-        uri, Resource.from_contents(schema, default_specification=DRAFT202012))
+        cls, registry, uri = _prepare(root, schema_path, schema)
+    except _Refused as exc:
+        return refused(str(exc))
     validator = cls({"$ref": uri}, registry=registry)
     try:
         errors = sorted(validator.iter_errors(data), key=lambda e: [str(p) for p in e.absolute_path])
@@ -323,3 +334,369 @@ def check_project_file(root: Path, text: str) -> list[Problem]:
             except _Refused as exc:
                 problems.append(_at(text, places, ("schemas", pattern), str(exc)))
     return problems
+
+
+# -------------------------------------------------------------------- completion
+# H6b: what the schema allows where the cursor is. The text is usually not valid JSON while it is typed, so
+# the place is found by a scan that forgives (``_place``); the schema is walked by hand along that place
+# (``_at_path``): properties, patternProperties, additionalProperties, items and prefixItems, through $ref,
+# allOf, anyOf, oneOf, then and else. Only the project's files are read, as for the check.
+
+_TOKEN = re.compile(r'[ \t\r\n]+|"((?:[^"\\\n]|\\.)*)("?)|[{}\[\]:,]|[^\s,:\[\]{}"]+|.', re.S)
+_OWN_SCHEMA = re.compile(r'"\$schema"\s*:\s*"((?:[^"\\\n]|\\.)*)"')
+MAX_DEPTH = 32  # $ref and combinators followed, at most, from one schema
+MAX_TYPED = 64 * 1024  # a larger file is completed only when asked (Ctrl+Space): the scan runs at each key
+MAX_ASKED = MAX_SCHEMA  # and none past this
+
+
+@dataclass
+class _Frame:
+    kind: str  # "{" or "["
+    at: object  # its key or index in the container holding it (None: the root)
+    expect: str  # "{": key, colon, value, comma; "[": value, comma
+    key: str | None = None
+    index: int = 0
+    keys: list = field(default_factory=list)
+
+
+@dataclass
+class Place:
+    """Where the cursor is: a ``role`` ("key" or "value") at ``path``, with the text typed from ``start``
+    (``prefix``), inside a string (``quoted``) or not; ``keys``: the object's keys already written."""
+
+    path: tuple
+    role: str
+    start: int
+    prefix: str
+    quoted: bool
+    keys: frozenset = frozenset()
+
+
+def _string_end(text: str, i: int, stop: int) -> int:
+    """The index of the quote closing the string whose content starts at ``i`` (a newline ends a broken
+    one); ``stop`` or more: it does not close before ``stop``."""
+    while i < stop and text[i] not in '"\n':
+        i += 2 if text[i] == "\\" else 1
+    return i
+
+
+def _unescape(raw: str) -> str:
+    try:
+        return json.loads(f'"{raw}"')
+    except ValueError:
+        return raw
+
+
+def _later_keys(text: str, i: int) -> set[str]:
+    """The keys written after ``i`` in the object around it (until it closes)."""
+    out: set[str] = set()
+    depth = 0
+    while i < len(text):
+        c = text[i]
+        if c == '"':
+            end = _string_end(text, i + 1, len(text))
+            raw = text[i + 1:end]
+            i = end + 1
+            if depth == 0 and text.startswith(":", _WS.match(text, i).end()):  # type: ignore[union-attr]
+                out.add(_unescape(raw))
+            continue
+        if c in "{[":
+            depth += 1
+        elif c in "}]":
+            if depth == 0:
+                break
+            depth -= 1
+        i += 1
+    return out
+
+
+def _place(text: str, offset: int) -> Place | None:
+    """The key or value the cursor at ``offset`` is in (or where one would go); None: neither (after a
+    value, before its comma)."""
+    stack: list[_Frame] = []
+    root = "value"
+    i = 0
+
+    def expect() -> str:
+        return stack[-1].expect if stack else root
+
+    def consumed() -> None:
+        nonlocal root
+        if stack:
+            stack[-1].expect = "comma"
+        else:
+            root = "done"
+
+    def here(role: str, start: int, quoted: bool, after: int) -> Place:
+        path = tuple(f.at for f in stack[1:])
+        if role == "value" and stack:
+            top = stack[-1]
+            path = (*path, top.key if top.kind == "{" else top.index)
+        keys = frozenset()
+        if role == "key":
+            keys = frozenset(set(stack[-1].keys) | _later_keys(text, after))
+        return Place(path, role, start, text[start:offset], quoted, keys)
+
+    def key_expected() -> bool:
+        return bool(stack) and stack[-1].kind == "{" and stack[-1].expect == "key"
+
+    while i < offset:
+        m = _TOKEN.match(text, i)
+        assert m is not None  # every character starts a token
+        c, end = text[i], m.end()
+        if c in " \t\r\n":
+            pass
+        elif c == '"':
+            closed = m.group(2) == '"'
+            if end > offset or (not closed and end == offset):  # the cursor is inside this string
+                rest = _string_end(text, offset, len(text))
+                if key_expected():
+                    return here("key", i + 1, True, rest + 1)
+                return here("value", i + 1, True, rest + 1) if expect() == "value" else None
+            if key_expected():
+                raw = m.group(1)
+                value = _unescape(raw) if "\\" in raw else raw
+                stack[-1].key = value
+                stack[-1].keys.append(value)
+                stack[-1].expect = "colon"
+            elif expect() == "value":
+                consumed()
+        elif c in "{[":
+            at = None
+            if stack:
+                top = stack[-1]
+                at = top.key if top.kind == "{" else top.index
+            stack.append(_Frame(c, at, "key" if c == "{" else "value"))
+        elif c in "}]":
+            if stack:
+                stack.pop()
+            consumed()
+        elif c == ":":
+            if stack and stack[-1].kind == "{":
+                stack[-1].expect = "value"
+        elif c == ",":
+            if stack:
+                top = stack[-1]
+                if top.kind == "{":
+                    top.key, top.expect = None, "key"
+                else:
+                    top.index, top.expect = top.index + 1, "value"
+        else:
+            if end >= offset:  # the cursor is in a word: true, a number, a key without its quotes
+                if key_expected():
+                    return here("key", i, False, offset)
+                return here("value", i, False, offset) if expect() == "value" else None
+            if expect() == "value":
+                consumed()
+        i = end
+    if key_expected():
+        return here("key", offset, False, offset)
+    return here("value", offset, False, offset) if expect() == "value" else None
+
+
+def _expand(node: object, resolver, depth: int = 0) -> list[tuple[dict, object]]:
+    """``node`` and the schemas it stands for: its $ref, and the branches of allOf, anyOf, oneOf, then and
+    else, each with the resolver of its own document."""
+    if depth > MAX_DEPTH or not isinstance(node, dict):
+        return []
+    if "$id" in node and depth:
+        try:
+            from referencing.jsonschema import DRAFT202012
+            resolver = resolver.in_subresource(DRAFT202012.create_resource(node))
+        except Exception:  # noqa: BLE001 - an $id it cannot use: the same document
+            pass
+    out = [(node, resolver)]
+    ref = node.get("$ref")
+    if isinstance(ref, str):
+        try:
+            found = resolver.lookup(ref)
+        except Exception:  # noqa: BLE001 - a $ref that does not resolve (the check says so) offers nothing
+            found = None
+        if found is not None:
+            out += _expand(found.contents, found.resolver, depth + 1)
+    for word in ("allOf", "anyOf", "oneOf"):
+        branches = node.get(word)
+        if isinstance(branches, list):
+            for branch in branches:
+                out += _expand(branch, resolver, depth + 1)
+    for word in ("then", "else"):
+        out += _expand(node.get(word), resolver, depth + 1)
+    return out
+
+
+def _child(nodes: list[tuple[dict, object]], part: object) -> list[tuple[dict, object]]:
+    """The schemas of a member (a key) or an item (an index) of what ``nodes`` describe."""
+    out: list[tuple[dict, object]] = []
+    for node, resolver in nodes:
+        if isinstance(part, str):
+            props = node.get("properties")
+            if isinstance(props, dict) and part in props:
+                out += _expand(props[part], resolver)
+                continue
+            matched = False
+            patterns = node.get("patternProperties")
+            if isinstance(patterns, dict):
+                for pattern, sub in patterns.items():
+                    try:
+                        if re.search(pattern, part):
+                            out += _expand(sub, resolver)
+                            matched = True
+                    except re.error:
+                        pass
+            if not matched:
+                out += _expand(node.get("additionalProperties"), resolver)
+        else:
+            prefix, items = node.get("prefixItems"), node.get("items")
+            if isinstance(prefix, list) and part < len(prefix):
+                out += _expand(prefix[part], resolver)
+            elif isinstance(items, list):  # drafts before 2020-12
+                out += _expand(items[part] if part < len(items) else node.get("additionalItems"), resolver)
+            else:
+                out += _expand(items, resolver)
+    return out
+
+
+def _kind(nodes: list[tuple[dict, object]]) -> str:
+    """What a schema asks for, in a word or two: its type(s), else enum or const."""
+    for node, _resolver in nodes:
+        kind = node.get("type")
+        if isinstance(kind, str):
+            return kind
+        if isinstance(kind, list) and all(isinstance(k, str) for k in kind):
+            return "|".join(kind)
+    for node, _resolver in nodes:
+        if "enum" in node:
+            return "enum"
+        if "const" in node:
+            return "const"
+    return ""
+
+
+def _keys(nodes: list[tuple[dict, object]]) -> list[tuple[str, str]]:
+    """The properties the schemas name, in their order, each with what it asks for (and "required")."""
+    required: set[str] = set()
+    for node, _resolver in nodes:
+        if isinstance(node.get("required"), list):
+            required |= {r for r in node["required"] if isinstance(r, str)}
+    out: dict[str, str] = {}
+    for node, resolver in nodes:
+        props = node.get("properties")
+        if not isinstance(props, dict):
+            continue
+        for name, sub in props.items():
+            if name not in out:
+                kind = _kind(_expand(sub, resolver))
+                out[name] = ", ".join(x for x in (kind, _('required') if name in required else "") if x)
+    return list(out.items())
+
+
+def _values(nodes: list[tuple[dict, object]]) -> list[tuple[object, str]]:
+    """The values the schemas allow by name: enum and const, true and false, null."""
+    out: list[tuple[object, str]] = []
+    seen: set[str] = set()
+
+    def add(value: object, detail: str) -> None:
+        key = json.dumps(value, sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            out.append((value, detail))
+
+    for node, _resolver in nodes:
+        if isinstance(node.get("enum"), list):
+            for value in node["enum"]:
+                add(value, "enum")
+        if "const" in node:
+            add(node["const"], "const")
+    for node, _resolver in nodes:
+        kinds = node.get("type")
+        kinds = [kinds] if isinstance(kinds, str) else kinds if isinstance(kinds, list) else []
+        if "boolean" in kinds:
+            add(True, "boolean")
+            add(False, "boolean")
+        if "null" in kinds:
+            add(None, "null")
+    return out
+
+
+def _filter(items: list, prefix: str) -> list:
+    """Those whose label starts with ``prefix`` (case ignored), then those that hold it."""
+    low = prefix.lower()
+    first = [it for it in items if it.label.lower().startswith(low)]
+    return first + [it for it in items if low in it.label.lower() and it not in first]
+
+
+_LOADED: dict[Path, tuple[tuple, object]] = {}  # a schema file -> (its mtime and size, its content)
+
+
+def _load_for_completion(root: Path, schema_path: Path) -> object:
+    real = _inside(root, schema_path)
+    try:
+        st = real.stat()
+    except OSError:
+        raise _Refused(str(schema_path)) from None
+    stamp = (st.st_mtime_ns, st.st_size)
+    cached = _LOADED.get(real)
+    if cached is not None and cached[0] == stamp:
+        return cached[1]
+    schema = _read_json(root, schema_path)
+    _LOADED[real] = (stamp, schema)
+    return schema
+
+
+def complete(root: Path, file: Path, text: str, offset: int, explicit: bool = False):
+    """What the JSON Schema of ``file`` allows at ``offset`` of its text (as edited): the object's
+    properties where a key goes, the values an enum, a const or a boolean allows where a value goes.
+    None: the file has no schema divide can use (or is not a file of the project, or is
+    ``.div/schemas.json``). As typed (``explicit`` False), only inside a key's or a value's string, or in
+    a word where a value goes."""
+    from turboframe.ui.completion import Completion, CompletionResult
+
+    try:
+        file.resolve().relative_to(root.resolve())
+    except (OSError, ValueError):
+        return None
+    if file.resolve() == (root / FILE).resolve():
+        return None
+    if len(text) > (MAX_ASKED if explicit else MAX_TYPED):
+        return None
+    m = _OWN_SCHEMA.search(text)  # its own "$schema", found without parsing (the text may be broken)
+    data = {"$schema": _unescape(m.group(1))} if m else None
+    schema_path, _source = schema_for(root, file, data)
+    if schema_path is None:
+        return None
+    try:
+        schema = _load_for_completion(root, schema_path)
+        _cls, registry, uri = _prepare(root, schema_path, schema)
+    except _Refused:
+        return None
+    place = _place(text, offset)
+    if place is None or (not explicit and not place.quoted and (place.role == "key" or not place.prefix)):
+        return CompletionResult(offset, "", [], "schema") if explicit else None
+    resolver = registry.resolver(base_uri=uri)
+    nodes = _expand(schema, resolver)
+    path = place.path if place.role == "key" else place.path[:-1]
+    for part in path:
+        nodes = _child(nodes, part)
+    closed = text.startswith('"', offset)
+    items: list = []
+    if place.role == "key":
+        tail = "" if closed else '": '
+        for name, detail in _keys(nodes):
+            if name in place.keys and name != _unescape(place.prefix):
+                continue
+            raw = json.dumps(name, ensure_ascii=False)[1:-1]
+            items.append(Completion(name, raw + tail if place.quoted else f'"{raw}": ', detail))
+    else:
+        nodes = _child(nodes, place.path[-1]) if place.path else nodes
+        for value, detail in _values(nodes):
+            if place.quoted:
+                if isinstance(value, str):
+                    items.append(Completion(value, json.dumps(value, ensure_ascii=False)[1:-1] + ("" if closed else '"'),
+                                            detail))
+            else:
+                written = json.dumps(value, ensure_ascii=False)
+                items.append(Completion(written, written, detail))
+    items = _filter(items, _unescape(place.prefix) if place.quoted else place.prefix)
+    if not items and not explicit:
+        return None
+    return CompletionResult(place.start, place.prefix, items, "schema")

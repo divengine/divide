@@ -83,6 +83,10 @@ and write `"integer"` as a type: once the typing pauses, the value is marked and
 `fields[3].type: 'integer' is not one of ['string', 'int', 'float', 'bool']`. The generator still validates the
 model itself; the schema is what divide checks while you edit.
 
+The schema also completes the model: type `"` where a field's key goes and divide lists `name`, `type`, `nullable`
+and `description` (the ones not written yet); type `"` after `"type": ` and it lists `string`, `int`, `float` and
+`bool`. Ctrl+Space opens the list anywhere.
+
 ## Determinism and safety
 
 - The outputs depend only on the model and the templates. No dates, random values or request data are rendered,
