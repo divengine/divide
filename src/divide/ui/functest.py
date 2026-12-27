@@ -58,7 +58,7 @@ class FunctionTestDialog(TVDialog):
     """The input of a Function test; Run or Debug."""
 
     DEFAULT_CSS = """
-    FunctionTestDialog { width: 84; height: 22; }
+    FunctionTestDialog { width: 96; height: 22; }
     FunctionTestDialog InputLine { width: 1fr; }
     FunctionTestDialog .ft-about { height: 1; color: $text; background: $surface; }
     FunctionTestDialog .ft-warning { height: auto; }

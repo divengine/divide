@@ -43,10 +43,10 @@ LANGUAGE = os.environ.setdefault("DIVIDE_LANGUAGE", "en")  # the manual is in En
 _KEYS = {
     "en": {"run": "alt+r", "window": "alt+w", "options": "alt+o", "tools": "alt+t", "help": "alt+h",
            "help-search": "s", "language": "g", "help-query": "include templ", "new-file": "f", "yes": "y",
-           "div-setup": "e", "composer": "c", "marks": "f", "tile": "t", "cascade": "a", "colors": "c", "git": "alt+g", "file": "alt+f", "mcp": "m"},
+           "div-setup": "e", "composer": "c", "marks": "f", "tile": "t", "cascade": "a", "colors": "c", "git": "alt+g", "file": "alt+f", "mcp": "m", "renders": "alt+n"},
     "es": {"run": "alt+j", "window": "alt+v", "options": "alt+o", "tools": "alt+h", "help": "alt+y",
            "help-search": "b", "language": "i", "help-query": "incluir plantil", "new-file": "n", "yes": "s",
-           "div-setup": "f", "composer": "c", "marks": "m", "tile": "s", "cascade": "c", "colors": "c", "git": "alt+g", "file": "alt+a", "mcp": "p"},
+           "div-setup": "f", "composer": "c", "marks": "m", "tile": "s", "cascade": "c", "colors": "c", "git": "alt+g", "file": "alt+a", "mcp": "p", "renders": "alt+s"},
 }
 
 
@@ -950,6 +950,62 @@ async def functest():
             save(app, "function-test-debug")
             await pilot.press("ctrl+f2")
             await settle(pilot, 6)
+
+
+@shot
+async def renders():
+    """Test Function's Renders on examples/generator (composer install there, and Xdebug: DIVIDE_XDEBUG or
+    php.ini): T on generate.php with the context load_model leaves, the renders listed after the report,
+    and the render trace of templates/dto.tpl with the data its call gave it."""
+    import tempfile as _tempfile
+    from divide import config as _config
+    from divide.app import CM_FLOW_DESIGN
+    from divide.run import flowfunctions as _ff
+    from divide.run import flowmodel as _fm
+    from divide.run import functest as _ft
+    from divide.ui.flowboard import FlowDesignWindow
+    from divide.ui.functest import FunctionTestDialog, RendersDialog
+    from divide.ui.tracer import TraceWindow
+    example = ROOT / "examples" / "generator"
+    if not (example / "vendor" / "divengine" / "runner" / "bin" / "run.php").is_file():
+        print("skipped renders: composer install in examples/generator")
+        return
+    if os.environ.get("DIVIDE_XDEBUG"):
+        settings = _config.load()
+        settings["xdebug"] = os.environ["DIVIDE_XDEBUG"]
+        _config.save(settings)
+    with _tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "generator"
+        shutil.copytree(example, root, ignore=shutil.ignore_patterns("*.context.json", "build"))
+        functions = _fm.functions_for(root, "", {}, _ff.load_settings(root))
+        loaded = await _ft.run_test(_ft.request_for(root, functions, None, "load_model",
+                                                    {"model": "model/package_info.json", "output": "build"}))
+        context = {k: v for k, v in (loaded.after or {}).items() if not str(k).startswith("_")}
+        flow = root / "flows" / "generate_php_dto.yml"
+        app = Divide(root, [flow])
+        async with app.run_test(size=(120, 34)) as pilot:
+            await settle(pilot, 10)
+            app.run_command(CM_FLOW_DESIGN)
+            await until(pilot, lambda: isinstance(app.active_window(), FlowDesignWindow), tries=200)
+            designer = app.active_window()
+            await until(pilot, lambda: id(designer.source.editor) in app._flow_checks, tries=300)
+            designer.select(("step", "generate", "php"))
+            await settle(pilot, 4)
+            await pilot.press("t")
+            await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), FunctionTestDialog), tries=200)
+            app.screen.dialog.context_input.data = json.dumps(context, ensure_ascii=False)
+            await settle(pilot, 4)
+            await pilot.press(key("renders"))
+            await until(pilot, lambda: isinstance(getattr(app.screen, "dialog", None), RendersDialog), tries=600)
+            await settle(pilot, 10)
+            save(app, "function-test-renders")
+            await pilot.press("enter")
+            await until(pilot, lambda: any(isinstance(w, TraceWindow) and w.trace is not None for w in app.windows()), tries=600)
+            await settle(pilot, 10)
+            if isinstance(app.screen, ProgressScreen):
+                await pilot.press("escape")
+            await settle(pilot, 6)
+            save(app, "function-test-renders-trace")
 
 
 @shot
