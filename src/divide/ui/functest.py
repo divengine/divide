@@ -41,7 +41,7 @@ from divide.run import rendercap
 from divide.run.script import ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.history import HistoryInput
-from divide.ui.progress import ProgressDialog, run_with_progress
+from divide.ui.progress import ProgressDialog, ProgressScreen, run_with_progress
 from divide.ui.windows import WheelList
 
 CM_TEST_DEBUG = Command.USER + 224
@@ -511,7 +511,18 @@ class FunctionTestMixin:
         self.show_function_result(found.result, ft.check(found.result, expect), role,
                                   extra=rendercap.report(found, request.project))
         if found.renders:
+            await self._progress_closed()
             await self.choose_render(found)
+
+    async def _progress_closed(self) -> None:
+        """Close the progress box run_with_progress left up (its timer closes it only while it is on top):
+        a dialog opened over it would leave it behind, or come up under it."""
+        for _try in range(250):
+            screen = self.screen  # type: ignore[attr-defined]
+            if not isinstance(screen, ProgressScreen):
+                return
+            screen.close()
+            await asyncio.sleep(0.02)
 
     async def choose_render(self, found: rendercap.Capture) -> None:
         project = self.root  # type: ignore[attr-defined]
