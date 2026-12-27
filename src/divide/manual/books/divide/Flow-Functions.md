@@ -161,6 +161,8 @@ A Step that generates code renders a template inside its Function, with data the
 3. The report in Output ends with the renders, in order: `1. templates/dto.tpl · data: 5 key(s) · called at lib/generator.php:95`.
 4. **Renders of ...** lists them. **Trace** (Enter) opens the [[render trace|Render Trace]] of the chosen one with the data the call gave it; **Open template** opens its template.
 
+![Renders of render:php_class over the report in Output: one render, templates/dto.tpl, called at lib/generator.php:95, with Trace, Open template and Close](images/function-test-renders.png)
+
 For a Step, take the context before it (**From a run...** with the run's trace), then **Renders**: the data is the data that Step's render had, not the template's data file or provider.
 
 Xdebug only watches: Div is not changed and nothing is written back. It is still the Function's real PHP, with its effects: the example's `render:php_class` writes `build/src/PackageInfo.php`, as a run would. At most 100 renders are read (the rest are counted), and 5 MB of data each. Values JSON cannot hold (objects, closures, very long arrays) are read as Div reads them where possible, and the render says its data is approximate.

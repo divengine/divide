@@ -161,6 +161,8 @@ Un Step que genera código renderiza una plantilla dentro de su Function, con da
 3. El informe de la ventana de salida termina con los renders, en orden: `1. templates/dto.tpl · datos: 5 clave(s) · llamado en lib/generator.php:95`.
 4. **Renders de ...** los lista. **Trazar** (Intro) abre la [[traza del render|Render Trace]] del elegido con los datos que le dio la llamada; **Abrir plantilla** abre su plantilla.
 
+![Renders de render:php_class sobre el informe de la ventana de salida: un render, templates/dto.tpl, llamado en lib/generator.php:95, con Trazar, Abrir plantilla y Cerrar](images/function-test-renders.png)
+
 Para un Step, toma el contexto antes de él (**De una ejecución...** con la traza de la ejecución) y pulsa **Renders**: los datos son los que tuvo el render de ese Step, no el archivo de datos ni el proveedor de la plantilla.
 
 Xdebug solo observa: Div no se modifica y no se escribe nada de vuelta. Aun así es el PHP real de la Function, con sus efectos: `render:php_class` del ejemplo escribe `build/src/PackageInfo.php`, como lo haría una ejecución. Se leen como mucho 100 renders (el resto se cuentan) y 5 MB de datos de cada uno. Los valores que JSON no puede guardar (objetos, closures, arrays muy largos) se leen como los lee Div cuando se puede, y el render dice que sus datos son aproximados.

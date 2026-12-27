@@ -43,6 +43,8 @@ The debugger's keys, on the rows:
 
 A template rendered by a Flow's Function gets its data from that Function, not from a data file. **Renders** in [[Test Function|Flow Functions#the-renders-a-function-makes]] runs the Function and keeps what each `new div(...)` was given; **Trace** opens this window on one of them, with that data. The progress box says where the data came from (`given by the call at lib/generator.php:95`).
 
+![the render trace of templates/dto.tpl with the data render:php_class gave it: the list of fields and its conditions](images/function-test-renders-trace.png)
+
 ## How it works
 
 Div is not changed. divide renders with a subclass of Div whose `logger()` (Div calls it at every step of its parser when its log mode is on, `div::logOn()`) notes the step, the engine and the whole template whenever it changed. The labels are Div's log messages, shortened. The output is what Div rendered, the same as without the trace.
