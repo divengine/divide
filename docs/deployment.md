@@ -9,7 +9,7 @@
 | A terminal with 16+ colours | display | truecolour preferred; any font with CP437 box characters |
 | PHP 8 CLI | render, checks of PHP, scripts, web server | `php` on `PATH` |
 | Div 6.x | render, include resolution, dialects, trace, translate | a Composer `vendor/autoload.php` in the project, or a `div.php`; Options > Div engine |
-| Xdebug 3 | debugger, debugging web requests, the Mock Simulation's line trace | a `xdebug.so` path in Options > Xdebug if it is not loaded by PHP; without it a Mock Simulation can run without the line trace |
+| Xdebug 3 | debugger, debugging web requests, the Mock Simulation's line trace, Test Function's Renders | a `xdebug.so` path in Options > Xdebug if it is not loaded by PHP; without it a Mock Simulation can run without the line trace |
 | phpactor or intelephense | PHP completion, hover, definitions | optional; Options > Language servers |
 | git | the Git menu, the project window's marks, the editor's margin; Go to file and Find in files respect `.gitignore` | optional; without it, no Git menu and a folder walk |
 | gh, tea | Git > Pull requests and issues (GitHub; Gitea, Forgejo, Codeberg) | optional; signed in with `gh auth login` / `tea login add` |

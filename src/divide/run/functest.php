@@ -87,6 +87,37 @@ function __divide_functest_value(mixed $value, int $depth = 0): mixed
     return $value;
 }
 
+/**
+ * What a render was given, for divide's render capture (run/rendercap.py): Xdebug stops on Div's
+ * constructor and evaluates this there, with its own $src and $items. Only read, never changed.
+ */
+function __divide_functest_render(mixed $src, mixed $items): string
+{
+    $file = static function (mixed $path, string $ext): ?string {
+        if (!is_string($path) || $path === '' || strlen($path) > 4096 || str_contains($path, "\n") || str_contains($path, "\0")) {
+            return null;
+        }
+        foreach ([$path, "$path.$ext"] as $candidate) {
+            if (@is_file($candidate)) {
+                return realpath($candidate) ?: null;
+            }
+        }
+        return null;
+    };
+    $template = $file($src, 'tpl');
+    $data = $file($items, 'json');
+    $out = [
+        'template' => $template,
+        'source' => $template === null && is_string($src) ? $src : null,
+        'data_file' => $data,
+        'items' => $data === null ? __divide_functest_value($items) : null,
+        'items_type' => get_debug_type($items),
+    ];
+    $json = json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR
+        | JSON_PRESERVE_ZERO_FRACTION | JSON_INVALID_UTF8_SUBSTITUTE);
+    return $json === false ? '{"error":"json"}' : $json;
+}
+
 /** The context without what divide or Runner put in it for the call (helpers are not data). */
 function __divide_functest_data(array $context): array
 {

@@ -6,7 +6,9 @@ Edit...), an optional named scenario (saved in the project only with Save), what
 the context after should hold, and a time limit. **Run** calls the Function in a PHP process of its
 own (:mod:`divide.run.functest`) and shows the report in Output, a failure's place in Messages;
 **Debug** runs the same call under the debugger (breakpoints, F7 / F8, watches), stopping at the
-Function's first line when it has no breakpoint of its own.
+Function's first line when it has no breakpoint of its own. **Renders** runs it under Xdebug too and
+keeps each ``new div(...)`` it made (:mod:`divide.run.rendercap`): the report lists them, and
+:class:`RendersDialog` traces one with the data the call gave it, or opens its template.
 
 The Function is the project's real PHP code: the dialog and the report say so.
 """
@@ -35,6 +37,7 @@ from textual_vision.list_box import ListBox
 from divide import config, themes
 from divide.run import flowmodel as fm
 from divide.run import functest as ft
+from divide.run import rendercap
 from divide.run.script import ScriptMessage, size_text
 from divide.ui.dialogs import TVDialog, confirm, information
 from divide.ui.history import HistoryInput
@@ -45,6 +48,8 @@ CM_TEST_DEBUG = Command.USER + 224
 CM_TEST_EDIT = Command.USER + 225
 CM_TEST_SAVE = Command.USER + 226
 CM_TEST_FROM_RUN = Command.USER + 227
+CM_TEST_RENDERS = Command.USER + 228
+CM_RENDER_OPEN = Command.USER + 229
 WARNING = _('Runs the real PHP code of the project: it may write files, use a database or the network. '
             'Not a sandbox: only for code you trust.')
 
@@ -53,7 +58,7 @@ class FunctionTestDialog(TVDialog):
     """The input of a Function test; Run or Debug."""
 
     DEFAULT_CSS = """
-    FunctionTestDialog { width: 78; height: 22; }
+    FunctionTestDialog { width: 84; height: 22; }
     FunctionTestDialog InputLine { width: 1fr; }
     FunctionTestDialog .ft-about { height: 1; color: $text; background: $surface; }
     FunctionTestDialog .ft-warning { height: auto; }
@@ -100,6 +105,7 @@ class FunctionTestDialog(TVDialog):
         with Horizontal(classes="dlg-buttons"):
             yield Button(_('~R~un'), Command.OK, is_default=True, id="run")
             yield Button(_('~D~ebug'), CM_TEST_DEBUG, id="debug")
+            yield Button(_('Re~n~ders'), CM_TEST_RENDERS, id="renders")
             yield Button(_('~E~dit...'), CM_TEST_EDIT, id="edit")
             yield Button(_('Sa~v~e'), CM_TEST_SAVE, id="save")
             yield Button(_('Cancel'), Command.CANCEL, id="cancel")
@@ -115,10 +121,10 @@ class FunctionTestDialog(TVDialog):
                 self.context_input.data, self.return_input.data, self.expected_input.data = chosen.context, chosen.returned, chosen.expected
 
     def on_command_message(self, message) -> None:
-        if message.command == CM_TEST_DEBUG:
+        if message.command in (CM_TEST_DEBUG, CM_TEST_RENDERS):
             message.stop()
             message.prevent_default()
-            self.choice = "debug"
+            self.choice = "debug" if message.command == CM_TEST_DEBUG else "renders"
             if self.valid(Command.OK):
                 super().end_modal(Command.OK)
             else:
@@ -312,6 +318,69 @@ class TraceStepDialog(TVDialog):
         super().end_modal(command)
 
 
+class RenderList(WheelList, ListBox):
+    """The renders of a test; Enter (or a double click) traces one."""
+
+    def __init__(self, dialog: "RendersDialog") -> None:
+        super().__init__([])
+        self._dialog = dialog
+
+    def select_item(self, item: int) -> None:
+        super().select_item(item)
+        self._dialog.end_modal(Command.OK)
+
+
+class RendersDialog(TVDialog):
+    """The Div renders a Function test made: Trace one with the data it was given, or Open its template."""
+
+    DEFAULT_CSS = """
+    RendersDialog { width: 78; height: 18; }
+    RendersDialog .rd-about { height: auto; color: $text; background: $surface; }
+    RendersDialog .rd-list { height: 1fr; }
+    """
+
+    def __init__(self, found: rendercap.Capture, project: Path) -> None:
+        super().__init__(title=_('Renders of {name}').format(name=found.result.request.qualified))
+        self.found = found
+        self.project = project
+        self.renders = RenderList(self)
+        self.renders.add_class("rd-list")
+        self.chosen: int | None = None
+        self.choice = "trace"
+
+    def compose_content(self) -> ComposeResult:
+        about = _('What each new div(...) of this call was given. Trace renders it again with that data; '
+                  'the data is the call\'s, not the template\'s data file.')
+        yield Static(about, classes="rd-about", markup=False)
+        yield Label(_('~R~enders, in the order they ran'), link=self.renders)
+        yield self.renders
+        with Horizontal(classes="dlg-buttons"):
+            yield Button(_('~T~race'), Command.OK, is_default=True, id="trace")
+            yield Button(_('~O~pen template'), CM_RENDER_OPEN, id="open")
+            yield Button(_('Close'), Command.CANCEL, id="cancel")
+
+    def on_mount(self) -> None:
+        rows = []
+        for r in self.found.renders:
+            where = f"{rendercap.shown(r.caller, self.project)}:{r.line}" if r.caller else "?"
+            rows.append(f"{r.label(self.project)}  ({where})")
+        self.renders.set_list(rows)
+        self.renders.focus_item(0)
+        self.renders.focus()
+
+    def on_command_message(self, message) -> None:
+        if message.command == CM_RENDER_OPEN:
+            message.stop()
+            message.prevent_default()
+            self.choice = "open"
+            self.end_modal(Command.OK)
+
+    def end_modal(self, command: Command) -> None:
+        if command == Command.OK:
+            self.chosen = self.renders.focused
+        super().end_modal(command)
+
+
 class FunctionTestMixin:
     """Test Function and Debug Function (mixed into the Divide app)."""
 
@@ -386,6 +455,9 @@ class FunctionTestMixin:
         if dialog.choice == "debug":
             await self.debug_function(request, role, dialog.expect)
             return
+        if dialog.choice == "renders":
+            await self.function_renders(request, role, dialog.expect, dialog.timeout)
+            return
         box = ProgressDialog(_('Testing Function'), [
             (_('Function'), request.qualified),
             (_('Time limit'), f"{dialog.timeout:g} s"),
@@ -412,7 +484,66 @@ class FunctionTestMixin:
             return
         self.show_function_result(result, ft.check(result, dialog.expect), role)
 
-    def show_function_result(self, result: ft.TestResult, checks: list[tuple[bool, str]], role: str | None) -> None:
+    async def function_renders(self, request: ft.TestRequest, role: str | None, expect: ft.Expectation,
+                               timeout: float) -> None:
+        """The test under Xdebug, keeping the Div renders it made; the report, then the renders to trace."""
+        box = ProgressDialog(_('Testing Function'), [
+            (_('Function'), request.qualified),
+            (_('Time limit'), f"{timeout:g} s"),
+            (_('Output'), size_text(b"")),
+        ], width=60)
+
+        def progress(out: bytes, err: bytes) -> None:
+            box.set(_('Output'), size_text(bytes(out) + bytes(err)))
+
+        def verdict(found: rendercap.Capture) -> tuple[str, bool, list[tuple[str, str]]]:
+            word = ft.summary(found.result).split(" · ")[1]
+            return word, found.result.ok, [(_('Renders'), str(len(found.renders) + found.skipped))]
+
+        try:
+            found = await run_with_progress(self, box, rendercap.capture(  # type: ignore[arg-type]
+                request, timeout=timeout, xdebug=config.load().get("xdebug"), on_data=progress), verdict)
+        except ft.TestError as exc:
+            await self.run_dialog(information(_('Test Function'), str(exc)))  # type: ignore[attr-defined]
+            return
+        if found is None:
+            return
+        self.show_function_result(found.result, ft.check(found.result, expect), role,
+                                  extra=rendercap.report(found, request.project))
+        if found.renders:
+            await self.choose_render(found)
+
+    async def choose_render(self, found: rendercap.Capture) -> None:
+        project = self.root  # type: ignore[attr-defined]
+        dialog = RendersDialog(found, project)
+        if await self.run_dialog(dialog) != Command.OK or dialog.chosen is None:  # type: ignore[attr-defined]
+            return
+        render = found.renders[dialog.chosen]
+        title = _('Renders')
+        if render.error or render.cut:
+            await self.run_dialog(information(title, _('That render could not be read: there is nothing to trace.')))  # type: ignore[attr-defined]
+            return
+        if dialog.choice == "open":
+            if render.template is None:
+                await self.run_dialog(information(title, _('That render was given its template as text, not a file.')))  # type: ignore[attr-defined]
+                return
+            await self.open_file(render.template)  # type: ignore[attr-defined]
+            return
+        template = render.template or render.caller or project
+        code = self._text_of(render.template) if render.template else render.source  # type: ignore[attr-defined]
+        if code is None:
+            await self.run_dialog(information(title, _('Cannot read {name}.').format(name=template.name)))  # type: ignore[attr-defined]
+            return
+        engine = self.find_div_engine([template.parent, project])  # type: ignore[attr-defined]
+        if engine is None:
+            await self.run_dialog(information(title, _('Div was not found.\n\nInstall it in the project (composer require divengine/div) or set its path in Options > Div engine.')))  # type: ignore[attr-defined]
+            return
+        label = (rendercap.shown(render.data_file, project) if render.data_file
+                 else _('given by the call at {where}').format(where=f"{rendercap.shown(render.caller, project)}:{render.line}"))
+        await self.trace_with(template, engine, code, label, render.data_text())  # type: ignore[attr-defined]
+
+    def show_function_result(self, result: ft.TestResult, checks: list[tuple[bool, str]], role: str | None,
+                             extra: str = "") -> None:
         """The report in Output; the exception's or fatal error's place, and PHP's messages, in Messages."""
         messages = list(result.messages)
         where = result.location()
@@ -430,7 +561,7 @@ class FunctionTestMixin:
         self.function_items = ([MessageItem(_('── test of {name}: {state} ──').format(
             name=result.request.qualified, state=ft.summary(result).split(" · ", 1)[1]))] + message_items(messages, self._text_of)  # type: ignore[attr-defined]
             if messages else [])
-        self.show_script_result(target or result.request.project, ft.report(result, checks, role=role), "", [],  # type: ignore[attr-defined]
+        self.show_script_result(target or result.request.project, ft.report(result, checks, role=role) + extra, "", [],  # type: ignore[attr-defined]
                                 ft.summary(result))
         if self.function_items:
             if self.messages_window() is None:  # type: ignore[attr-defined]

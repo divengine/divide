@@ -148,6 +148,9 @@ msgstr "(Ins añade una vigilancia; las variables se ven con el depurador en pau
 msgid "(Runner's importer decides)"
 msgstr "(lo decide el importador de Runner)"
 
+msgid "(approximate: some values could not be read as they were)"
+msgstr "(aproximados: algunos valores no se pudieron leer tal como eran)"
+
 msgid "(as typed)"
 msgstr "(tal como está escrito)"
 
@@ -731,6 +734,13 @@ msgstr ""
 
 msgid "Capsules and sub-parsers"
 msgstr "Cápsulas y sub-parsers"
+
+msgid ""
+"Capturing renders needs Xdebug, as the debugger does: install it, or set "
+"its extension file in Options."
+msgstr ""
+"Capturar los renders necesita Xdebug, como el depurador: instálalo o "
+"indica el archivo de su extensión en Opciones."
 
 #, python-brace-format
 msgid "Card {name}"
@@ -2769,6 +2779,20 @@ msgstr "Renderizado "
 msgid "Rendering"
 msgstr "Renderizando"
 
+msgid "Renders"
+msgstr "Renders"
+
+#, python-brace-format
+msgid "Renders ({n}), in the order they ran:"
+msgstr "Renders ({n}), en el orden en que se hicieron:"
+
+#, python-brace-format
+msgid "Renders of {name}"
+msgstr "Renders de {name}"
+
+msgid "Renders: none (no new div(...) ran in this call)."
+msgstr "Renders: ninguno (en esta llamada no se ejecutó ningún new div(...))."
+
 #, python-brace-format
 msgid "Replace the scenario {name} in {path}?"
 msgstr "¿Reemplazar el escenario {name} en {path}?"
@@ -2824,6 +2848,9 @@ msgstr "Devolvió"
 #, python-brace-format
 msgid "Returned ({type}):"
 msgstr "Devuelto ({type}):"
+
+msgid "Re~n~ders"
+msgstr "Render~s~"
 
 msgid "Router script"
 msgstr "Script enrutador"
@@ -3382,6 +3409,12 @@ msgstr "Probando la Function"
 #, python-brace-format
 msgid "That Step ran more than once: this is time {n}."
 msgstr "Ese Step se ejecutó más de una vez: esta es la vez {n}."
+
+msgid "That render could not be read: there is nothing to trace."
+msgstr "Ese render no se pudo leer: no hay nada que trazar."
+
+msgid "That render was given its template as text, not a file."
+msgstr "Ese render recibió su plantilla como texto, no como archivo."
 
 #, python-brace-format
 msgid "The Flow already has a Block '{block}'"
@@ -4201,6 +4234,14 @@ msgstr ""
 " el punto)."
 
 msgid ""
+"What each new div(...) of this call was given. Trace renders it again "
+"with that data; the data is the call's, not the template's data file."
+msgstr ""
+"Lo que recibió cada new div(...) de esta llamada. Trazar lo vuelve a "
+"renderizar con esos datos; los datos son los de la llamada, no el archivo"
+" de datos de la plantilla."
+
+msgid ""
 "What every template gets besides its data: globals (setGlobal()), "
 "defaults, system variables."
 msgstr ""
@@ -4389,6 +4430,10 @@ msgstr "una referencia tiene la forma name o person.name"
 msgid "a tag"
 msgstr "una etiqueta"
 
+#, python-brace-format
+msgid "a template in a string ({n} characters)"
+msgstr "una plantilla en un string ({n} caracteres)"
+
 msgid "a whole number is expected"
 msgstr "se espera un número entero"
 
@@ -4483,6 +4528,10 @@ msgstr "bwrap no está en el PATH: instala bubblewrap para generar dos veces"
 msgid "called"
 msgstr "llamado"
 
+#, python-brace-format
+msgid "called at {where}"
+msgstr "llamado en {where}"
+
 msgid "calls"
 msgstr "calls"
 
@@ -4547,6 +4596,9 @@ msgstr "las claves de context que empiezan por '_' son de Runner"
 msgid "could not ask Div: {exc}"
 msgstr "no se pudo preguntar a Div: {exc}"
 
+msgid "could not be read"
+msgstr "no se pudo leer"
+
 #, python-brace-format
 msgid "count, max, min, sum and avg over a list: {$sum:products-price}"
 msgstr "count, max, min, sum y avg sobre una lista: {$sum:products-price}"
@@ -4562,11 +4614,27 @@ msgid "cut by the trace's bounds: {names}"
 msgstr "cortado por los límites de la traza: {names}"
 
 #, python-brace-format
+msgid "data from {path}"
+msgstr "datos de {path}"
+
+#, python-brace-format
 msgid "data is not valid JSON ({exc}); Div will render without data"
 msgstr "los datos no son JSON válido ({exc}); Div renderizará sin datos"
 
 msgid "data must be a JSON object; Div will render without data"
 msgstr "los datos deben ser un objeto JSON; Div renderizará sin datos"
+
+#, python-brace-format
+msgid "data over {mb} MB: not kept"
+msgstr "datos de más de {mb} MB: no se guardan"
+
+#, python-brace-format
+msgid "data: {n} key(s)"
+msgstr "datos: {n} clave(s)"
+
+#, python-brace-format
+msgid "data: {type}"
+msgstr "datos: {type}"
 
 msgid "default replacement"
 msgstr "reemplazo por defecto"
@@ -4776,6 +4844,10 @@ msgstr "functions"
 msgid "generated twice"
 msgstr "generado dos veces"
 
+#, python-brace-format
+msgid "given by the call at {where}"
+msgstr "dados por la llamada en {where}"
+
 msgid "goes on from there, does not return"
 msgstr "sigue desde allí, no vuelve"
 
@@ -4923,6 +4995,9 @@ msgstr "ningún Step"
 
 msgid "no data"
 msgstr "sin datos"
+
+msgid "no data (Div's convention: the data file beside the template)"
+msgstr "sin datos (convención de Div: el archivo de datos junto a la plantilla)"
 
 #, python-brace-format
 msgid "no double for {function}: the run fails"
@@ -6099,6 +6174,10 @@ msgid "{n} key(s){approx} · X shows it"
 msgstr "{n} clave(s){approx} · X lo muestra"
 
 #, python-brace-format
+msgid "{n} more not read (at most {max})."
+msgstr "{n} más sin leer (como mucho {max})."
+
+#, python-brace-format
 msgid "{n} more statement(s) on it"
 msgstr "{n} sentencia(s) más en ella"
 
@@ -6820,6 +6899,9 @@ msgstr "~A~brir en el navegador"
 msgid "~O~pen in the browser"
 msgstr "Abrir en el ~n~avegador"
 
+msgid "~O~pen template"
+msgstr "~A~brir plantilla"
+
 msgid "~O~ptions"
 msgstr "~O~pciones"
 
@@ -6919,6 +7001,9 @@ msgstr "~Q~uitar el paquete"
 
 msgid "~R~ender trace"
 msgstr "~T~raza del render"
+
+msgid "~R~enders, in the order they ran"
+msgstr "~R~enders, en el orden en que se hicieron"
 
 msgid "~R~eplace with"
 msgstr "~R~eemplazar por"
@@ -7024,6 +7109,9 @@ msgstr "~H~erramientas"
 
 msgid "~T~opic search"
 msgstr "Buscar ~t~ema"
+
+msgid "~T~race"
+msgstr "~T~razar"
 
 msgid "~T~race into"
 msgstr "~T~razar dentro"

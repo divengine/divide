@@ -166,9 +166,14 @@ class TraceMixin:
         if inputs is None:
             return
         template, engine, code, data_path, data = inputs
+        await self.trace_with(template, engine, code, self._relative(data_path), data)
+
+    async def trace_with(self, template: Path, engine: Path, code: str, data_label: str, data: str | None) -> None:
+        """Trace ``code`` (``template``'s text) with ``data`` (JSON text, None: none) in the trace window;
+        ``data_label`` says where the data came from."""
         dialog = ProgressDialog(_('Tracing'), [
             (_('Template'), self._relative(template)),
-            (_('Data'), self._relative(data_path) if data is not None else _('(none)')),
+            (_('Data'), data_label if data is not None else _('(none)')),
             (_('Engine'), self._relative(engine)),
         ])
 

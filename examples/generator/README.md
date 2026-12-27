@@ -75,6 +75,13 @@ name and gives every field all its keys. So the templates take their data from a
 it once, and keeps what it printed. Ctrl+F9, the render trace and completion then use that data, and render the
 same class as the generator. Change the script and divide shows what changed before it runs it again.
 
+A Step's render can be seen too, without a provider: open the Functions window (F in the Flow designer), choose
+`render:php_class` and Ctrl+F9; give it the context `load_model` leaves (From a run..., or the run's trace for the
+context before `generate.php`, the Step), and press **Renders**. divide runs the Function under Xdebug and lists each
+`new div(...)` it made: here one, `templates/dto.tpl`, called from `lib/generator.php` with the data
+`template_data()` built. Trace replays it in the render trace with that data; the output is the class the Step
+writes. It runs the real Function, so it writes `build/src/PackageInfo.php` as a run would.
+
 ## The model's schema in divide
 
 `validate.schema` finds a mistake in the model only when the Flow runs. `schemas/model.schema.json` says the same as

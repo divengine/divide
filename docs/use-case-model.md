@@ -158,6 +158,8 @@ debugger (UC11). Each specification says the window its keys belong to.
 1. Debug > Render trace (F7 in a template) asks the bridge for a traced render.
 2. The trace window lists Div's mutations in order. Each one shows the template before and after, and where in the source it happened.
 
+**Alt (a render a Function made):** in Test Function, Renders runs the Function under Xdebug and keeps each `new div(...)` it made: the template (a file, or its text), the data the call gave it and the line that called it, Div's own sub-engines left out. The report lists them; the developer chooses one and Trace renders it again with that data in the trace window, or Open template opens it. From a Step, the context before it (Test Function's From a run...) gives the data that Step's render had. It needs Xdebug, and the real PHP runs as in any test.
+
 ### UC6 Edit template data
 
 **Goal:** prepare the data a template is rendered with.

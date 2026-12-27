@@ -112,7 +112,8 @@ classDiagram
 | `Board`, `Overlay` | flowlayout | The board laid out as character cells, with no Textual: lanes of cards and their connections; `Overlay` is what a simulation's playback paints over it. |
 | `ContextDialog`, `ContextTree` | flowcontext | A Step's context as a tree or as JSON text, edited on a copy. |
 | `FunctionsWindow`, `FunctionTree`, `FunctionDialog`, `ModuleDialog` | flowfunctions | Run > Flow functions: the Flow's Modules and Functions, the Steps that use each one, and new Modules and Functions. |
-| `FunctionTestDialog` | functest | Test Function: one Function called with a JSON context, for real and with its real dependencies; Run or Debug. |
+| `FunctionTestDialog` | functest | Test Function: one Function called with a JSON context, for real and with its real dependencies; Run, Debug or Renders. |
+| `RendersDialog` | functest | The Div renders a Function test made, in order: Trace one with the data its call gave it (`TraceMixin.trace_with`), or Open its template. |
 | `SimulationDialog`, `SimulationWindow`, `PlaybackBoard` | simulate | Flow Simulation (Shift+F9): the initial context and the doubles, then Runner's trace replayed on a read-only board. No Function code runs. |
 | `FunctionSimulationDialog`, `FunctionPlaybackWindow`, `SaveScenarioDialog` | funcsim | Function Mock Simulation (Shift+T): its scenario; then the Function's file, read-only, with the line about to run marked. Its real PHP runs with only the declared dependencies doubled: not a sandbox, and not a Flow Simulation. |
 | `McpServerDialog` | mcp | Options > MCP server: state, address and settings of divide's MCP server; Start, Stop and Copy. |
@@ -213,6 +214,7 @@ own that is killed when the run is cancelled.
 | `simulate.Playback`, `simulate.Cursor` | A simulation's events and a cursor over them. Moving it runs nothing; `Cursor` is shared with the Mock Simulation's line playback. |
 | `funcscan.scan_file()` → `Scan` | What a Function's file asks its context for, read with tree-sitter and never run: the doubles a Mock Simulation needs. A help, not a proof. |
 | `funcsim.simulate()` → `Simulation` | Function Mock Simulation: a checked `divide.function-simulation` v1 scenario (`SimRequest`) run by `funcsim.php`. The Function's real PHP runs; only its declared dependencies are doubled. It is not a sandbox, never side-effect-free, and not a Flow Simulation. An optional tripwire, a per-project opt-in first. |
+| `rendercap.capture()` → `Capture` | The same test under divide's `DebugSession` with a call breakpoint on `divengine\div::__construct`: each stop reads what the constructor was given (`__divide_functest_render` in `functest.php`) as a `Render` (template file or text, data or data file, the caller's file and line), then goes on. Div's own sub-engines are left out; at most 100 renders, 5 MB of data each; markers make the data approximate. Div is not changed. |
 | `functrace.record()` → `Simulation` | The same run watched line by line with divide's own `DebugSession`: a `divide.function-trace` v1 document (`FunctionTrace`), kept in `.div/function-simulation/`. |
 | `functrace.LinePlayback` | A trace's PHP lines and a cursor over them. Moving it runs nothing. |
 

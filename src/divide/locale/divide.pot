@@ -142,6 +142,9 @@ msgstr ""
 msgid "(Runner's importer decides)"
 msgstr ""
 
+msgid "(approximate: some values could not be read as they were)"
+msgstr ""
+
 msgid "(as typed)"
 msgstr ""
 
@@ -668,6 +671,11 @@ msgid ""
 msgstr ""
 
 msgid "Capsules and sub-parsers"
+msgstr ""
+
+msgid ""
+"Capturing renders needs Xdebug, as the debugger does: install it, or set "
+"its extension file in Options."
 msgstr ""
 
 #, python-brace-format
@@ -2576,6 +2584,20 @@ msgstr ""
 msgid "Rendering"
 msgstr ""
 
+msgid "Renders"
+msgstr ""
+
+#, python-brace-format
+msgid "Renders ({n}), in the order they ran:"
+msgstr ""
+
+#, python-brace-format
+msgid "Renders of {name}"
+msgstr ""
+
+msgid "Renders: none (no new div(...) ran in this call)."
+msgstr ""
+
 #, python-brace-format
 msgid "Replace the scenario {name} in {path}?"
 msgstr ""
@@ -2630,6 +2652,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Returned ({type}):"
+msgstr ""
+
+msgid "Re~n~ders"
 msgstr ""
 
 msgid "Router script"
@@ -3148,6 +3173,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "That Step ran more than once: this is time {n}."
+msgstr ""
+
+msgid "That render could not be read: there is nothing to trace."
+msgstr ""
+
+msgid "That render was given its template as text, not a file."
 msgstr ""
 
 #, python-brace-format
@@ -3851,6 +3882,11 @@ msgid "What Div adds to a template's or a data file's name (without the dot)."
 msgstr ""
 
 msgid ""
+"What each new div(...) of this call was given. Trace renders it again "
+"with that data; the data is the call's, not the template's data file."
+msgstr ""
+
+msgid ""
 "What every template gets besides its data: globals (setGlobal()), "
 "defaults, system variables."
 msgstr ""
@@ -4027,6 +4063,10 @@ msgstr ""
 msgid "a tag"
 msgstr ""
 
+#, python-brace-format
+msgid "a template in a string ({n} characters)"
+msgstr ""
+
 msgid "a whole number is expected"
 msgstr ""
 
@@ -4119,6 +4159,10 @@ msgstr ""
 msgid "called"
 msgstr ""
 
+#, python-brace-format
+msgid "called at {where}"
+msgstr ""
+
 msgid "calls"
 msgstr ""
 
@@ -4181,6 +4225,9 @@ msgstr ""
 msgid "could not ask Div: {exc}"
 msgstr ""
 
+msgid "could not be read"
+msgstr ""
+
 #, python-brace-format
 msgid "count, max, min, sum and avg over a list: {$sum:products-price}"
 msgstr ""
@@ -4196,10 +4243,26 @@ msgid "cut by the trace's bounds: {names}"
 msgstr ""
 
 #, python-brace-format
+msgid "data from {path}"
+msgstr ""
+
+#, python-brace-format
 msgid "data is not valid JSON ({exc}); Div will render without data"
 msgstr ""
 
 msgid "data must be a JSON object; Div will render without data"
+msgstr ""
+
+#, python-brace-format
+msgid "data over {mb} MB: not kept"
+msgstr ""
+
+#, python-brace-format
+msgid "data: {n} key(s)"
+msgstr ""
+
+#, python-brace-format
+msgid "data: {type}"
 msgstr ""
 
 msgid "default replacement"
@@ -4397,6 +4460,10 @@ msgstr ""
 msgid "generated twice"
 msgstr ""
 
+#, python-brace-format
+msgid "given by the call at {where}"
+msgstr ""
+
 msgid "goes on from there, does not return"
 msgstr ""
 
@@ -4539,6 +4606,9 @@ msgid "no Step"
 msgstr ""
 
 msgid "no data"
+msgstr ""
+
+msgid "no data (Div's convention: the data file beside the template)"
 msgstr ""
 
 #, python-brace-format
@@ -5634,6 +5704,10 @@ msgid "{n} key(s){approx} · X shows it"
 msgstr ""
 
 #, python-brace-format
+msgid "{n} more not read (at most {max})."
+msgstr ""
+
+#, python-brace-format
 msgid "{n} more statement(s) on it"
 msgstr ""
 
@@ -6343,6 +6417,9 @@ msgstr ""
 msgid "~O~pen in the browser"
 msgstr ""
 
+msgid "~O~pen template"
+msgstr ""
+
 msgid "~O~ptions"
 msgstr ""
 
@@ -6437,6 +6514,9 @@ msgid "~R~emove the package"
 msgstr ""
 
 msgid "~R~ender trace"
+msgstr ""
+
+msgid "~R~enders, in the order they ran"
 msgstr ""
 
 msgid "~R~eplace with"
@@ -6542,6 +6622,9 @@ msgid "~T~ools"
 msgstr ""
 
 msgid "~T~opic search"
+msgstr ""
+
+msgid "~T~race"
 msgstr ""
 
 msgid "~T~race into"
