@@ -9,6 +9,7 @@ no process of the test is left.
 """
 import shutil
 
+import psutil
 import turboframe.testing.terminal as tf
 
 from support.terminal import divide_command, eventually
@@ -17,7 +18,14 @@ START_TIMEOUT = 60.0  # seconds phpactor may take to start on a loaded CI machin
 
 
 def servers(box) -> list:
-    return [p for p in tf.marked(box.mark, box.run_id) if "phpactor" in " ".join(p.cmdline())]
+    found = []
+    for process in tf.marked(box.mark, box.run_id):
+        try:
+            if "phpactor" in " ".join(process.cmdline()):
+                found.append(process)
+        except psutil.Error:  # gone meanwhile, or a zombie its parent has not reaped yet (a server's short child)
+            pass
+    return found
 
 
 def serving(box) -> bool:
