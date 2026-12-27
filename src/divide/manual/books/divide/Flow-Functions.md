@@ -126,7 +126,7 @@ The dialog:
 - **Scenario**: a name for this input. **Save** writes it in the project, in `.div/function-tests/<module>/<name>.json`, as a fixture the team can use; nothing is saved there unless you save it. **Down** offers the saved ones, and choosing one fills the fields.
 - **Expected return** (JSON) and **Expected context after** (a JSON object: the keys the context must hold afterwards, a subset): optional checks.
 - **Time limit**, in seconds (30 by default): past it, PHP is ended.
-- **Run** (Enter) runs it, in a box that **Esc** stops. **Debug** runs it in the debugger.
+- **Run** (Enter) runs it, in a box that **Esc** stops. **Debug** runs it in the debugger. **Renders** runs it and keeps each Div render it makes (see below).
 
 Unsaved PHP files are saved first: PHP runs what is on disk.
 
@@ -151,6 +151,19 @@ An exception's or a fatal error's place, PHP's warnings, and a failed expectatio
 **Debug** makes the same call under the [[debugger|Debugging PHP]], with Xdebug. When the Function's file has no breakpoint, the debugger stops at the Function's first line; otherwise it runs to your breakpoints, in the Function or in any PHP file it calls. Then **F7**, **F8**, **Shift+F8**, **F4**, watches, the call stack and **Ctrl+F4** work as for any PHP script, **Ctrl+F9** goes on, and **Ctrl+F2** ends it. When it ends, the same report appears in Output.
 
 ![Debug: the debugger stopped in functions/validate/identifiers.php, in the Function's body](images/function-test-debug.png)
+
+### The renders a Function makes
+
+A Step that generates code renders a template inside its Function, with data the Function builds from the context (in the example generator, `template_data()`). **Renders** shows those renders as they really happened:
+
+1. It runs the same call, with Xdebug (as **Debug** does), and stops each time a `new div(...)` starts.
+2. It reads what Div was given: the template (a file, or its text), the data (an array or object, or a data file) and the file and line that called it. Then the call goes on. The engines Div builds for itself (a list's items, a condition, an include) are not counted.
+3. The report in Output ends with the renders, in order: `1. templates/dto.tpl · data: 5 key(s) · called at lib/generator.php:95`.
+4. **Renders of ...** lists them. **Trace** (Enter) opens the [[render trace|Render Trace]] of the chosen one with the data the call gave it; **Open template** opens its template.
+
+For a Step, take the context before it (**From a run...** with the run's trace), then **Renders**: the data is the data that Step's render had, not the template's data file or provider.
+
+Xdebug only watches: Div is not changed and nothing is written back. It is still the Function's real PHP, with its effects: the example's `render:php_class` writes `build/src/PackageInfo.php`, as a run would. At most 100 renders are read (the rest are counted), and 5 MB of data each. Values JSON cannot hold (objects, closures, very long arrays) are read as Div reads them where possible, and the render says its data is approximate.
 
 ### How it calls the Function
 

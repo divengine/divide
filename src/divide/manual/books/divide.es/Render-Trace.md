@@ -39,6 +39,10 @@ Las teclas del depurador, sobre las filas:
 | **Shift+F8** | salir: la fila siguiente del análisis que empezó este |
 | **Espacio** | antes / después de la mutación |
 
+## Un render que hizo una Function
+
+Una plantilla que renderiza una Function de un Flow recibe sus datos de esa Function, no de un archivo de datos. **Renders** en [[Probar una Function|Flow Functions#los-renders-que-hace-una-function]] ejecuta la Function y guarda lo que recibió cada `new div(...)`; **Trazar** abre esta ventana sobre uno de ellos, con esos datos. El cuadro de progreso dice de dónde vienen los datos (`dados por la llamada en lib/generator.php:95`).
+
 ## Cómo funciona
 
 Div no se modifica. divide renderiza con una subclase de Div cuyo `logger()` (Div lo llama en cada paso de su analizador cuando su modo de registro está activo, `div::logOn()`) anota el paso, el motor y la plantilla entera cada vez que cambió. Las etiquetas son los mensajes de registro de Div, abreviados. La salida es lo que Div renderizó, la misma que sin la traza.

@@ -126,7 +126,7 @@ El diálogo:
 - **Escenario**: un nombre para esta entrada. **Guardar** lo escribe en el proyecto, en `.div/function-tests/<module>/<nombre>.json`, como fixture para el equipo; no se guarda nada ahí si no lo guardas. **Abajo** ofrece los guardados, y elegir uno rellena los campos.
 - **Valor devuelto esperado** (JSON) y **Contexto esperado después** (un objeto JSON: las claves que debe tener el contexto después, un subconjunto): comprobaciones opcionales.
 - **Límite de tiempo**, en segundos (30 por defecto): pasado, PHP se termina.
-- **Ejecutar** (Intro) la ejecuta, en un cuadro que **Esc** detiene. **Depurar** la ejecuta en el depurador.
+- **Ejecutar** (Intro) la ejecuta, en un cuadro que **Esc** detiene. **Depurar** la ejecuta en el depurador. **Renders** la ejecuta y guarda cada render de Div que hace (ver más abajo).
 
 Los archivos PHP sin guardar se guardan antes: PHP ejecuta lo que está en el disco.
 
@@ -151,6 +151,19 @@ El lugar de una excepción o de un error fatal, los avisos de PHP y lo esperado 
 **Depurar** hace la misma llamada en el [[depurador|Debugging PHP]], con Xdebug. Cuando el archivo de la Function no tiene ningún punto de ruptura, el depurador se para en la primera línea de la Function; si no, va hasta tus puntos de ruptura, en la Function o en cualquier archivo PHP que llame. Después **F7**, **F8**, **Shift+F8**, **F4**, las inspecciones, la pila de llamadas y **Ctrl+F4** funcionan como en cualquier script PHP, **Ctrl+F9** sigue y **Ctrl+F2** termina. Al terminar, el mismo informe aparece en la ventana de salida.
 
 ![Depurar: el depurador parado en functions/validate/identifiers.php, en el cuerpo de la Function](images/function-test-debug.png)
+
+### Los renders que hace una Function
+
+Un Step que genera código renderiza una plantilla dentro de su Function, con datos que la Function construye a partir del contexto (en el generador de ejemplo, `template_data()`). **Renders** muestra esos renders tal como ocurrieron de verdad:
+
+1. Hace la misma llamada, con Xdebug (como **Depurar**), y se para cada vez que empieza un `new div(...)`.
+2. Lee lo que recibió Div: la plantilla (un archivo, o su texto), los datos (un array u objeto, o un archivo de datos) y el archivo y la línea que lo llamaron. Después la llamada sigue. Los motores que Div crea para sí mismo (los elementos de una lista, una condición, un include) no cuentan.
+3. El informe de la ventana de salida termina con los renders, en orden: `1. templates/dto.tpl · datos: 5 clave(s) · llamado en lib/generator.php:95`.
+4. **Renders de ...** los lista. **Trazar** (Intro) abre la [[traza del render|Render Trace]] del elegido con los datos que le dio la llamada; **Abrir plantilla** abre su plantilla.
+
+Para un Step, toma el contexto antes de él (**De una ejecución...** con la traza de la ejecución) y pulsa **Renders**: los datos son los que tuvo el render de ese Step, no el archivo de datos ni el proveedor de la plantilla.
+
+Xdebug solo observa: Div no se modifica y no se escribe nada de vuelta. Aun así es el PHP real de la Function, con sus efectos: `render:php_class` del ejemplo escribe `build/src/PackageInfo.php`, como lo haría una ejecución. Se leen como mucho 100 renders (el resto se cuentan) y 5 MB de datos de cada uno. Los valores que JSON no puede guardar (objetos, closures, arrays muy largos) se leen como los lee Div cuando se puede, y el render dice que sus datos son aproximados.
 
 ### Cómo llama a la Function
 
