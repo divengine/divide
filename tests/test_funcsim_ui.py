@@ -149,25 +149,24 @@ async def test_the_scan_prefills_the_doubles_and_an_incomplete_scenario_runs_not
         # a double the Function calls taken out: refused, nothing runs
         dialog.doubles_input.data = json.dumps({"importer": {"billing:tax": {"returns": 1}}})
         await pilot.press("alt+m")
-        await pilot.pause(0.5)
+        await wait(pilot, lambda: "No double for mailer->send" in str(dialog.status.render()), "the missing double was not named")
         assert dialog_of(app, FunctionSimulationDialog) is dialog
-        assert "No double for mailer->send" in str(dialog.status.render())
         # a wrong outcome (two of returns / throws), and a context that is not JSON: refused too
         dialog.doubles_input.data = json.dumps({"importer": {"billing:tax": {"returns": 1, "throws": "x"}},
                                                 "services": {"mailer": {"send": {"returns": True}}}})
         await pilot.press("alt+m")
-        await pilot.pause(0.3)
-        assert dialog_of(app, FunctionSimulationDialog) is dialog and "exactly one of" in str(dialog.status.render())
+        await wait(pilot, lambda: "exactly one of" in str(dialog.status.render()), "no " + "exactly one of" + " in the status")
+        assert dialog_of(app, FunctionSimulationDialog) is dialog
         dialog.doubles_input.data = json.dumps(DOUBLES)
         dialog.context_input.data = "{1"
         await pilot.press("alt+m")
-        await pilot.pause(0.3)
-        assert dialog_of(app, FunctionSimulationDialog) is dialog and "not JSON" in str(dialog.status.render())
+        await wait(pilot, lambda: "not JSON" in str(dialog.status.render()), "no " + "not JSON" + " in the status")
+        assert dialog_of(app, FunctionSimulationDialog) is dialog
         dialog.context_input.data = json.dumps(CONTEXT)
         dialog.lines_input.data = "0"
         await pilot.press("alt+m")
-        await pilot.pause(0.3)
-        assert dialog_of(app, FunctionSimulationDialog) is dialog and "limits.lines" in str(dialog.status.render())
+        await wait(pilot, lambda: "limits.lines" in str(dialog.status.render()), "no " + "limits.lines" + " in the status")
+        assert dialog_of(app, FunctionSimulationDialog) is dialog
         await pilot.press("escape")
         await pilot.pause(0.3)
     assert not marker.exists()  # nothing ran
@@ -315,7 +314,7 @@ async def test_a_traced_run_plays_back_line_by_line_and_moving_runs_nothing(proj
         await finish_progress(app, pilot)
         await wait(pilot, lambda: playback(app) is not None, "no playback window")
         win = playback(app)
-        await pilot.pause(0.3)
+        await wait(pilot, lambda: win.code.execution_row == 6, "the playback never drew its first row")  # after its first refresh (#33)
         assert win.trace.status == "returned" and win.trace.pinned and win.folder is not None
         lines = [e["line"] for e in win.playback.events]
         assert lines[0] == 7 and 20 in lines
@@ -346,7 +345,8 @@ async def test_a_traced_run_plays_back_line_by_line_and_moving_runs_nothing(proj
         # X: the context in Output, labelled
         await pilot.press("ctrl+end")
         await pilot.press("x")
-        await pilot.pause(0.3)
+        await wait(pilot, lambda: app.output_window() is not None and "buyer@example.com" in app.output_window().view.text,
+                   "the context never reached Output")
         out = app.output_window()
         assert out is not None and "MOCK SIMULATION" in out.view.text and "buyer@example.com" in out.view.text
         app.raise_window(win)
@@ -360,7 +360,8 @@ async def test_a_traced_run_plays_back_line_by_line_and_moving_runs_nothing(proj
         save.name_input.data = "large order"
         save.options.value = 1
         await pilot.press("alt+k")
-        await pilot.pause(0.5)
+        target = project / ".div/function-simulations/_root/checkout.large order.json"
+        await wait(pilot, target.is_file, "the scenario was never saved")
         saved = json.loads((project / ".div/function-simulations/_root/checkout.large order.json").read_text(encoding="utf-8"))
         assert saved["expect"] == {"returns": "notified", "context": {"review": True, "total": 121.0}}
         assert saved["function"]["sha256"] == fs.sha256(file)
