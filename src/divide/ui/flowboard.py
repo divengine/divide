@@ -444,7 +444,7 @@ class FlowDesignWindow(FlowView):
         self._width = 0
 
     def _make_title(self) -> str:
-        return f"Flow Designer: {self.source.display_name}"
+        return _('Flow Designer: {name}').format(name=self.source.display_name)
 
     def compose_content(self) -> ComposeResult:
         with Vertical(classes="design-main"):

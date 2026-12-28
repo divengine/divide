@@ -1598,6 +1598,10 @@ msgstr "Flow "
 msgid "Flow Designer"
 msgstr "Diseñador de Flows"
 
+#, python-brace-format
+msgid "Flow Designer: {name}"
+msgstr "Diseñador de Flows: {name}"
+
 msgid "Flow funct~i~ons"
 msgstr "F~u~nctions del Flow"
 
