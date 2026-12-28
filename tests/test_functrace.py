@@ -196,7 +196,10 @@ SLOW_LOOP = ("return function (array &$c): void {\n    while (true) {\n        $
 def test_a_timeout_mid_step_leaves_no_php(project):
     write(project, "t", SLOW_LOOP)
     out = run(project, just() | {"limits": {"seconds": 2, "lines": 100_000}})
-    assert out.status == "timeout" and out.events
+    # a one-off "crashed" on Windows (#47): if it comes back, the log says why
+    why = (f"status={out.status!r} message={out.message!r} exit_code={out.exit_code!r} events={len(out.events)} "
+           f"seconds={out.seconds:.2f} stderr={out.stderr[-2000:]!r}")
+    assert out.status == "timeout" and out.events, why
     assert not out.truncated and 0 < len(out.events) < 100_000  # the time limit ended it, never the line limit
     _no_php_left()
 
