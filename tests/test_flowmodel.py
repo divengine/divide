@@ -456,6 +456,31 @@ async def test_a_rebuild_before_the_chosen_step_is_drawn_keeps_it(project):
 
 
 @needs_runner
+async def test_a_key_pressed_before_a_rebuild_is_drawn_is_not_undone(project):
+    # a rebuild (the Flow's check landing) puts the cursor back on its item one refresh later; a key the user
+    # pressed in between moved it on, and that move is kept, not undone by the rebuild's (#47, section 2)
+    from divide.app import Divide
+    from divide.ui.flowmodel import FlowWindow
+
+    flow = project / "flows/hello.yml"
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        await pilot.press("ctrl+t")
+        await wait(pilot, lambda: isinstance(app.active_window(), FlowWindow), "no Flow window")
+        window = app.active_window()
+        await wait(pilot, lambda: window.flow_tree.root.children, "the Flow's tree was never filled")
+        window.select(("block", "main"))
+        await wait(pilot, lambda: getattr(window.selected(), "id", "") == "main", "not on main")
+        window.flow_tree.focus()
+        await wait(pilot, lambda: app.focused is window.flow_tree, "the tree not focused")
+        window.rebuild()  # the check's rebuild: its cursor move to main is still to come
+        window.flow_tree.action_cursor_down()  # the user's Down, before that move: to main's first Step
+        await pilot.pause(0.3)
+        assert getattr(window.selected(), "name", "") == "main.greet", getattr(window.selected(), "name", None)
+
+
+@needs_runner
 async def test_add_delete_and_run_the_edited_flow(project):
     from divide.app import Divide
     from divide.ui.dialogs import MessageBox

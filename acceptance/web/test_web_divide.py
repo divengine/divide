@@ -175,12 +175,17 @@ def test_web_001_menus_keys_editor_clipboard_and_alt_x(browser, box, evidence, c
         click_cell(page, search_at + 2, 0)  # the menu bar by mouse
         until(lambda: any("Find in files" in r for r in screen(page)[1:16]), "the Search menu (a click)", page)
         page.keyboard.press("Escape")
+        until(lambda: not any("Find in files" in r for r in screen(page)[1:16]), "the Search menu closed (Escape)", page)
         page.keyboard.press("Alt+f")  # Alt+letter
         until(lambda: any("Open file" in r for r in screen(page)[1:8]), "the File menu (Alt+F)", page)
         page.keyboard.press("Escape")
+        # each key waits for the screen the previous one leads to: once, on Windows, Ctrl+P reached divide with
+        # the File menu still open and Go to File never left "Reading the folder's files..." (#47)
+        until(lambda: not any("Open file" in r for r in screen(page)[1:8]), "the File menu closed (Escape)", page)
 
         page.keyboard.press("Control+p")  # Go to file
         until(lambda: on_screen(page, "Go to File"), "Go to file", page)
+        until(lambda: not on_screen(page, "Reading the folder"), "Go to file listed the folder", page)
         page.keyboard.type("page")
         page.keyboard.press("Enter")
         until(lambda: on_screen(page, "<h1>{$title}</h1>"), "page.tpl in an editor", page)
