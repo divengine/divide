@@ -434,6 +434,28 @@ async def test_targets_problems_and_messages(project):
 
 
 @needs_runner
+async def test_a_rebuild_before_the_chosen_step_is_drawn_keeps_it(project):
+    # the Flow's check (a PHP process) rebuilds the tree when it lands; if it lands after a Step is chosen
+    # but before the tree has drawn it, the choice is kept, not lost to the line the cursor was on (#47, 2b)
+    from divide.app import Divide
+    from divide.ui.flowmodel import FlowWindow
+
+    flow = project / "flows/hello.yml"
+    app = Divide(project, [flow])
+    async with app.run_test(size=(120, 36)) as pilot:
+        await pilot.pause(0.3)
+        await pilot.press("ctrl+t")
+        await wait(pilot, lambda: isinstance(app.active_window(), FlowWindow), "no Flow window")
+        window = app.active_window()
+        await wait(pilot, lambda: window.flow_tree.root.children, "the Flow's tree was never filled")
+        window.select(("step", "main", "greet"))
+        window.rebuild()  # the check's rebuild, before the next refresh moves the cursor
+        await wait(pilot, lambda: getattr(window.selected(), "name", "") == "main.greet", "the chosen Step was lost")
+        await pilot.pause(0.3)
+        assert getattr(window.selected(), "name", "") == "main.greet"
+
+
+@needs_runner
 async def test_add_delete_and_run_the_edited_flow(project):
     from divide.app import Divide
     from divide.ui.dialogs import MessageBox

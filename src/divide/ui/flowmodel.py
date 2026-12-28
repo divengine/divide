@@ -362,6 +362,7 @@ class FlowView(TVWindow):
         self.verdict = Static(_('Asking Runner...'), classes="flow-verdict")
         self.doc = fm.parse(source.editor.text)
         self._built: str | None = None
+        self._landing: Key | None = None  # the item a rebuild chose, until its cursor is drawn there
 
     # what each view has: its place, and the selected item
     def selected(self) -> fm.Block | fm.Step | None:
@@ -799,6 +800,10 @@ class FlowWindow(FlowView):
         tree = self.flow_tree
         first = not tree.root.children
         expanded = self._expanded()
+        if cursor is None:
+            # a Step chosen but not yet drawn (its cursor moves after the next refresh) is still the choice: a
+            # rebuild in between, as when the Flow's check lands, keeps it rather than the line drawn before (#47)
+            cursor = self._landing
         if cursor is None and tree.cursor_node is not None:
             cursor = tree.cursor_node.data
         doc = self.doc
@@ -843,9 +848,26 @@ class FlowWindow(FlowView):
             while parent is not None:
                 parent.expand()
                 parent = parent.parent
-            self.call_after_refresh(lambda: (tree.move_cursor(node), self.show_selected()))
+            self._landing = node.data
+            self.call_after_refresh(lambda: self._land(node))
         else:
+            self._landing = None
             self.call_after_refresh(self.show_selected)
+
+    def _land(self, node: TreeNode[Key]) -> None:
+        """Move the cursor to the node a rebuild chose, unless a later rebuild replaced it (that one lands)."""
+        if self._landing != node.data or node.tree is not self.flow_tree or node not in self._tree_items():
+            return
+        self._landing = None
+        self.flow_tree.move_cursor(node)
+        self.show_selected()
+
+    def _tree_items(self) -> list[TreeNode[Key]]:
+        out: list[TreeNode[Key]] = []
+        for block in self.flow_tree.root.children:
+            out.append(block)
+            out.extend(block.children)
+        return out
 
     def select(self, key: Key) -> None:
         self.rebuild(cursor=key)
