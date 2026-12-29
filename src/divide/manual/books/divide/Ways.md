@@ -1,6 +1,6 @@
 # Ways
 
-**Tools > Ways...** lists the control points of a project that uses [Divengine Ways](https://github.com/divengine/ways): its ways, the controllers they run, its hooks and its rules. divide reads them from the project's PHP files without running anything, so the list is what the code says. Ways that only exist once the program runs (built in a loop, or in a file included through a computed path) are for the debugger, which will show what a run registered.
+**Tools > Ways...** lists the control points of a project that uses [Divengine Ways](https://github.com/divengine/ways): its ways, the controllers they run, its hooks and its rules. divide reads them from the project's PHP files without running anything, so the list is what the code says. Ways that only exist once the program runs (built in a loop, or in a file included through a computed path) are for the debugger: **Debug > Divengine libraries** shows what a run registered (see [[Debugging PHP]]).
 
 ![Tools > Ways: the ways, controllers, hooks and rules of a small project, with one way unfolded](images/ways.png)
 

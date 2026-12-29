@@ -1,6 +1,6 @@
 # Ways
 
-**Herramientas > Ways...** lista los puntos de control de un proyecto que usa [Divengine Ways](https://github.com/divengine/ways): sus ways, los controladores que ejecutan, sus hooks y sus reglas. divide los lee de los archivos PHP del proyecto sin ejecutar nada, así que la lista es lo que dice el código. Las ways que solo existen cuando el programa se ejecuta (creadas en un bucle, o en un archivo incluido con una ruta calculada) son cosa del depurador, que mostrará lo que registró una ejecución.
+**Herramientas > Ways...** lista los puntos de control de un proyecto que usa [Divengine Ways](https://github.com/divengine/ways): sus ways, los controladores que ejecutan, sus hooks y sus reglas. divide los lee de los archivos PHP del proyecto sin ejecutar nada, así que la lista es lo que dice el código. Las ways que solo existen cuando el programa se ejecuta (creadas en un bucle, o en un archivo incluido con una ruta calculada) son cosa del depurador: **Depurar > Bibliotecas Divengine** muestra lo que registró una ejecución (ver [[Depurar PHP|Debugging PHP]]).
 
 ![Herramientas > Ways: las ways, los controladores, los hooks y las reglas de un proyecto pequeño, con una way desplegada](images/ways.png)
 

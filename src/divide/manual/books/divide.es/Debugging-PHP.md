@@ -55,6 +55,20 @@ Sin puntos de ruptura, Ctrl+F9 ejecuta el script hasta el final; con uno, inicia
 
 **Ctrl+F3** abre la ventana Pila de llamadas abajo a la derecha: primero la función donde se detuvo el script, `{main}` al final. Antes de que corra el depurador, dice *(no se ejecuta)*. **Enter** sobre una llamada muestra su línea, y a partir de entonces Vigilancias y Evaluar miran las variables de esa llamada. El siguiente paso vuelve a la más interna.
 
+## Bibliotecas Divengine
+
+El depurador de divide también entiende las bibliotecas Divengine. **Depurar > Bibliotecas Divengine** abre una ventana abajo. Cada vez que el programa se detiene, muestra lo que tienen las bibliotecas Divengine cargadas en ese punto, en sus propios términos. Hoy es [Ways](https://github.com/divengine/ways):
+
+- la way que se está ejecutando, cuántos controladores se han ejecutado y cuáles;
+- cada way con su método y su controlador, y dónde está su código: el archivo y la línea de una closure, o el método de una clase registrada;
+- los hooks y las reglas, con sus lugares.
+
+**Enter** en una línea con un lugar abre ese código. Antes de que el programa se ejecute, la ventana dice *(no se está ejecutando)*. Si no hay ninguna biblioteca Divengine cargada donde se detuvo el programa, lo dice: no se carga nada automáticamente para averiguarlo.
+
+![Depurar > Bibliotecas Divengine, en pausa en un programa que usa Ways: las ways que registró, su hook y su regla](images/debug-divengine.png)
+
+divide lee todo esto con una sola pregunta a Ways, `ways::getRegistry()`, que solo lee. Ese método es nuevo en Ways 2.6. Un Ways anterior muestra solo sus ways y sus controladores, con una nota. Para ver las ways de un proyecto sin ejecutarlo, usa [[Herramientas > Ways|Ways]].
+
 ## Páginas web
 
 **Ejecutar > Servidor web…** sirve el proyecto con `php -S`, y sus peticiones se detienen en los mismos puntos de ruptura: ver [[Servidor web|Web Server]].

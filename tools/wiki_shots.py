@@ -530,6 +530,60 @@ async def debug():
         save(app, "debug")
         await app.debug_reset()
 
+WAYS_DEBUG = """<?php
+require getenv('DIVIDE_SHOT_WAYS');
+use divengine\\ways;
+
+ways::register("app/control/Home.php");
+ways::listen("get://hello/{name}", function ($data, $args) {
+    return ['msg' => "Hello {$args['name']}"];
+}, "hello");
+ways::hook(DIV_WAYS_BEFORE_RUN, "hello", function ($data) { return $data; });
+ways::rule("is-admin", function ($data, $args) { return $args["section"] === "admin"; });
+
+$result = ways::invoke("get://hello/Ada");
+echo $result['msg'], "\\n";
+"""
+
+
+@shot
+async def debug_divengine():
+    """Debug > Divengine libraries paused in a program that uses Ways 2.6 or newer: DIVIDE_SHOT_WAYS
+    names its src/ways.php, and Xdebug as for the debug shot (DIVIDE_SHOT_XDEBUG)."""
+    import json
+    ways_php = os.environ.get("DIVIDE_SHOT_WAYS", "")
+    if not Path(ways_php).is_file():
+        print("skipped debug_divengine: DIVIDE_SHOT_WAYS=path/to/ways/src/ways.php (Ways 2.6 or newer)")
+        return
+    xdebug = os.environ.get("DIVIDE_SHOT_XDEBUG", "")
+    config_home = Path(os.environ["XDG_CONFIG_HOME"])
+    (config_home / "divide").mkdir(parents=True, exist_ok=True)
+    (config_home / "divide" / "config.json").write_text(json.dumps({"palette": PALETTE, "xdebug": xdebug or None, "lsp": {"php": "off"}}), encoding="utf-8")
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "site"
+        (root / "app" / "control").mkdir(parents=True)
+        (root / "app" / "control" / "Home.php").write_text(WAYS_HOME)
+        script = root / "index.php"
+        script.write_text(WAYS_DEBUG)
+        app = Divide(root, [script])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot, 10)
+            ed = app.active_editor().editor
+            ed.move_cursor((12, 0))  # echo $result['msg']
+            await pilot.press("ctrl+f8")
+            await pilot.press("ctrl+f9")
+            await until(pilot, lambda: app.paused and ed.execution_row == 12, tries=400)
+            app.show_divengine()
+            await until(pilot, lambda: app.divengine_window() is not None
+                        and app.divengine_window().lines[:1] != [] and app.divengine_window().lines[0].startswith("──"), tries=400)
+            window = app.divengine_window()
+            window.styles.height = 12
+            window.styles.offset = (0, max(0, (app.desktop.size.height or 30) - 12))
+            await settle(pilot, 8)
+            save(app, "debug-divengine")
+            await app.debug_reset()
+
+
 @shot
 async def web():
     """Run > Web server, then a request of php -S paused on a breakpoint

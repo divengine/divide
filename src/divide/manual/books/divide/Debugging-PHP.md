@@ -55,6 +55,20 @@ Without breakpoints, Ctrl+F9 runs the script to its end; with one, it starts the
 
 **Ctrl+F3** opens the Call stack window at the bottom right: the function where the script stopped first, `{main}` last. Before the debugger runs, it says *(not running)*. **Enter** on a call shows its line, and from then on Watches and Evaluate look at that call's variables. The next step goes back to the innermost one.
 
+## Divengine libraries
+
+divide's debugger also speaks the Divengine libraries. **Debug > Divengine libraries** opens a window at the bottom. Each time the program pauses, it shows what the Divengine libraries loaded at that point hold, in their own terms. Today that is [Ways](https://github.com/divengine/ways):
+
+- the way being run, how many controllers have run, and which;
+- each way with its method and controller, and where its code is: a closure's file and line, or the method of a registered class;
+- the hooks and the rules, with their places.
+
+**Enter** on a line with a place opens that code. Before the program runs, the window says *(not running)*. If no Divengine library is loaded where the program stopped, it says so: nothing is autoloaded to find out.
+
+![Debug > Divengine libraries, paused in a program that uses Ways: the ways it registered, its hook and its rule](images/debug-divengine.png)
+
+divide reads all this through one question to Ways, `ways::getRegistry()`, which only reads. That method is new in Ways 2.6. An older Ways shows only its ways and controllers, with a note. To see a project's ways without running it, use [[Tools > Ways|Ways]].
+
 ## Web pages
 
 **Run > Web server…** serves the project with `php -S`, and its requests stop at the same breakpoints: see [[Web Server]].
