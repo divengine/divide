@@ -142,6 +142,11 @@ msgstr ""
 msgid "(Runner's importer decides)"
 msgstr ""
 
+msgid ""
+"(an older Ways: hooks, rules and the current way need Ways 2.6, "
+"ways::getRegistry())"
+msgstr ""
+
 msgid "(approximate: some values could not be read as they were)"
 msgstr ""
 
@@ -164,6 +169,9 @@ msgid "(kept under the Step id)"
 msgstr ""
 
 msgid "(message left out of the trace: Keep messages to see it)"
+msgstr ""
+
+msgid "(no Divengine library loaded at this point)"
 msgstr ""
 
 msgid "(no Functions here)"
@@ -190,10 +198,16 @@ msgstr ""
 msgid "(no use of Divengine Ways found in the project's PHP files)"
 msgstr ""
 
+msgid "(none yet)"
+msgstr ""
+
 msgid "(none)"
 msgstr ""
 
 msgid "(not resolved)"
+msgstr ""
+
+msgid "(not running)"
 msgstr ""
 
 msgid "(not saved)"
@@ -1167,6 +1181,12 @@ msgstr ""
 msgid "Div: {problem}"
 msgstr ""
 
+msgid "Divengine"
+msgstr ""
+
+msgid "Divengine ~l~ibraries"
+msgstr ""
+
 msgid "Document root"
 msgstr ""
 
@@ -1271,6 +1291,9 @@ msgid "Enter go there · Space fold · Left Right fold, unfold"
 msgstr ""
 
 msgid "Enter go to the code · Space fold · Ctrl+R read the project again"
+msgstr ""
+
+msgid "Enter go to the code · refreshed each time the program pauses"
 msgstr ""
 
 msgid ""
@@ -4282,6 +4305,10 @@ msgstr ""
 msgid "current"
 msgstr ""
 
+#, python-brace-format
+msgid "current way: {way}"
+msgstr ""
+
 msgid "cut"
 msgstr ""
 
@@ -4364,6 +4391,10 @@ msgstr ""
 msgid "done"
 msgstr ""
 
+#, python-brace-format
+msgid "done: {names}"
+msgstr ""
+
 msgid "double"
 msgstr ""
 
@@ -4411,6 +4442,10 @@ msgid "event {n}/{total} · segment {s}/{segments}"
 msgstr ""
 
 msgid "exception"
+msgstr ""
+
+#, python-brace-format
+msgid "executions: {count}"
 msgstr ""
 
 #, python-brace-format
@@ -4518,6 +4553,10 @@ msgid "goes on from there, does not return"
 msgstr ""
 
 msgid "goes on there, does not return"
+msgstr ""
+
+#, python-brace-format
+msgid "hook {moment}: {controller}"
 msgstr ""
 
 msgid "if var is false"
@@ -4874,6 +4913,10 @@ msgstr ""
 msgid ""
 "root: --root, the context's _root_folder, .div/runner.json \"root\", the "
 "project"
+msgstr ""
+
+#, python-brace-format
+msgid "rule {name}"
 msgstr ""
 
 #, python-brace-format

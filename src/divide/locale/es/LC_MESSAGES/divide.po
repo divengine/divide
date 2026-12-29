@@ -148,6 +148,11 @@ msgstr "(Ins añade una vigilancia; las variables se ven con el depurador en pau
 msgid "(Runner's importer decides)"
 msgstr "(lo decide el importador de Runner)"
 
+msgid ""
+"(an older Ways: hooks, rules and the current way need Ways 2.6, "
+"ways::getRegistry())"
+msgstr "(un Ways anterior: los hooks, las reglas y la way actual necesitan Ways 2.6, ways::getRegistry())"
+
 msgid "(approximate: some values could not be read as they were)"
 msgstr "(aproximados: algunos valores no se pudieron leer tal como eran)"
 
@@ -171,6 +176,9 @@ msgstr "(se guarda bajo el id del Step)"
 
 msgid "(message left out of the trace: Keep messages to see it)"
 msgstr "(mensaje fuera de la traza: Conservar mensajes para verlo)"
+
+msgid "(no Divengine library loaded at this point)"
+msgstr "(ninguna biblioteca Divengine cargada en este punto)"
 
 msgid "(no Functions here)"
 msgstr "(no hay Functions aquí)"
@@ -198,11 +206,17 @@ msgstr "(sin paquetes)"
 msgid "(no use of Divengine Ways found in the project's PHP files)"
 msgstr "(no se encontró uso de Divengine Ways en los archivos PHP del proyecto)"
 
+msgid "(none yet)"
+msgstr "(ninguna todavía)"
+
 msgid "(none)"
 msgstr "(ninguno)"
 
 msgid "(not resolved)"
 msgstr "(sin resolver)"
+
+msgid "(not running)"
+msgstr "(no se está ejecutando)"
 
 msgid "(not saved)"
 msgstr "(no se guarda)"
@@ -1261,6 +1275,12 @@ msgstr ""
 msgid "Div: {problem}"
 msgstr "Div: {problem}"
 
+msgid "Divengine"
+msgstr "Divengine"
+
+msgid "Divengine ~l~ibraries"
+msgstr "Bibliotecas ~D~ivengine"
+
 msgid "Document root"
 msgstr "Carpeta raíz"
 
@@ -1376,6 +1396,9 @@ msgstr "Enter ir allí · Espacio plegar · Izquierda Derecha plegar, desplegar"
 
 msgid "Enter go to the code · Space fold · Ctrl+R read the project again"
 msgstr "Enter ir al código · Espacio plegar · Ctrl+R leer de nuevo el proyecto"
+
+msgid "Enter go to the code · refreshed each time the program pauses"
+msgstr "Enter ir al código · se refresca cada vez que el programa se detiene"
 
 msgid ""
 "Enter go to the declaration · Space fold · + public  # protected  - "
@@ -4653,6 +4676,10 @@ msgstr "count, max, min, sum y avg sobre una lista: {$sum:products-price}"
 msgid "current"
 msgstr "actual"
 
+#, python-brace-format
+msgid "current way: {way}"
+msgstr "way actual: {way}"
+
 msgid "cut"
 msgstr "recorte"
 
@@ -4744,6 +4771,10 @@ msgstr ""
 msgid "done"
 msgstr "done"
 
+#, python-brace-format
+msgid "done: {names}"
+msgstr "ejecutados: {names}"
+
 msgid "double"
 msgstr "doble"
 
@@ -4794,6 +4825,10 @@ msgstr "evento {n}/{total} · segmento {s}/{segments}"
 
 msgid "exception"
 msgstr "excepción"
+
+#, python-brace-format
+msgid "executions: {count}"
+msgstr "ejecuciones: {count}"
 
 #, python-brace-format
 msgid "exit code {exit_code}"
@@ -4903,6 +4938,10 @@ msgstr "sigue desde allí, no vuelve"
 
 msgid "goes on there, does not return"
 msgstr "sigue allí, no vuelve"
+
+#, python-brace-format
+msgid "hook {moment}: {controller}"
+msgstr "hook {moment}: {controller}"
 
 msgid "if var is false"
 msgstr "si la variable es falsa"
@@ -5267,6 +5306,10 @@ msgid ""
 msgstr ""
 "la raíz: --root, el _root_folder del contexto, \"root\" de "
 ".div/runner.json, el proyecto"
+
+#, python-brace-format
+msgid "rule {name}"
+msgstr "regla {name}"
 
 #, python-brace-format
 msgid "saved, {name}"

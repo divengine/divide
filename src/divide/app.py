@@ -105,6 +105,7 @@ from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProvid
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
 from divide.ui.ways import WaysMixin, WaysWindow
+from divide.ui.libsview import DivengineMixin, DivengineWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
 from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
 from divide.run.script import size_text
@@ -186,6 +187,7 @@ CM_EVALUATE = Command.USER + 86  # Ctrl+F4
 CM_ADD_WATCH = Command.USER + 87  # Ctrl+F7
 CM_WATCHES = Command.USER + 88
 CM_CALL_STACK = Command.USER + 89  # Ctrl+F3
+CM_DIVENGINE = Command.USER + 249  # Debug > Divengine: the libraries of the paused program
 CM_XDEBUG = Command.USER + 90
 CM_MCP_SERVER = Command.USER + 203
 CM_TRACE_RENDER = Command.USER + 91
@@ -256,7 +258,7 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, WaysMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, WaysMixin, DivengineMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
@@ -416,6 +418,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     MenuItem(_('~E~valuate...'), CM_EVALUATE, "Ctrl+F4"),
                     MenuItem(_('~W~atches'), CM_WATCHES),
                     MenuItem(_('~C~all stack'), CM_CALL_STACK, "Ctrl+F3"),
+                    MenuItem(_('Divengine ~l~ibraries'), CM_DIVENGINE),
                     Separator(),
                     MenuItem(_('~A~dd watch...'), CM_ADD_WATCH, "Ctrl+F7"),
                     MenuItem(_('Toggle ~b~reakpoint'), CM_BREAKPOINT, "Ctrl+F8"),
@@ -994,6 +997,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 self.show_watches()
             case _ if command == CM_CALL_STACK:
                 self.show_call_stack()
+            case _ if command == CM_DIVENGINE:
+                self.show_divengine()
             case _ if command == CM_RUN_ARGS:
                 if self.wants_flow():
                     await self.flow_command()
@@ -2411,6 +2416,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         if isinstance(active, ComposerWindow):
             status.set_hint(ComposerWindow.HINT)
+            return
+        if isinstance(active, DivengineWindow):
+            status.set_hint(DivengineWindow.HINT)
             return
         if isinstance(active, WaysWindow):
             status.set_hint(WaysWindow.HINT)

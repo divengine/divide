@@ -573,6 +573,7 @@ class RunMixin:
                 f"{'►' if f.level == self.debug_frame else ' '} {f.where}  {f.file.name if f.file else '?'}:{f.line}"
                 for f in frames
             ])  # none: the window says "(not running)"
+        await self.refresh_divengine()  # type: ignore[attr-defined]  (Debug > Divengine, when open)
 
     async def select_frame(self, index: int) -> None:
         """Enter on a call: show its line; Watches and Evaluate look from there."""
