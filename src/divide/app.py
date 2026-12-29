@@ -104,6 +104,7 @@ from divide.ui.funcsim import FunctionPlaybackWindow, FunctionSimulationMixin
 from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProviderMixin
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
+from divide.ui.ways import WaysMixin, WaysWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
 from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
 from divide.run.script import size_text
@@ -148,6 +149,7 @@ CM_DS_DIALECT = Command.USER + 39
 CM_DS_TRUST = Command.USER + 46
 CM_DS_CHECK = Command.USER + 47
 CM_COMPOSER = Command.USER + 48
+CM_WAYS = Command.USER + 248  # Tools > Ways: the project's ways, read from its code
 CM_DATA_TREE = Command.USER + 14
 CM_FLOW_MODEL = Command.USER + 206  # Run > Flow structure: the Flow window (Ctrl+T on a Flow)
 CM_FLOW_DESIGN = Command.USER + 207  # Run > Flow designer: the board (Ctrl+D in a Flow view)
@@ -254,7 +256,7 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, WaysMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
@@ -447,6 +449,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     MenuItem(_('~T~ranslate a template...'), CM_TRANSLATE),
                     Separator(),
                     MenuItem(_('~C~omposer packages...'), CM_COMPOSER),
+                    MenuItem(_('~W~ays...'), CM_WAYS),
                 ),
                 SubMenu(
                     _('~O~ptions'),
@@ -907,6 +910,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 await self.translate_wizard()
             case _ if command == CM_COMPOSER:
                 await self.open_composer()
+            case _ if command == CM_WAYS:
+                await self.open_ways()
             case _ if command in GIT_COMMANDS:  # (TurboFrame's)
                 await self.git_command(command)
             case _ if command == CM_FORGE:
@@ -2406,6 +2411,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         if isinstance(active, ComposerWindow):
             status.set_hint(ComposerWindow.HINT)
+            return
+        if isinstance(active, WaysWindow):
+            status.set_hint(WaysWindow.HINT)
             return
         if isinstance(active, FunctionsWindow):
             status.set_hint(FunctionsWindow.HINT)

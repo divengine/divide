@@ -160,6 +160,9 @@ msgstr "(entre ciclos)"
 msgid "(cannot be read: see PHP's lint)"
 msgstr "(no se puede leer: mira el lint de PHP)"
 
+msgid "(dynamic)"
+msgstr "(dinámico)"
+
 msgid "(its folder is made too)"
 msgstr "(también se crea su carpeta)"
 
@@ -191,6 +194,9 @@ msgstr "(no hay esquema para este tipo de archivo)"
 
 msgid "(no packages)"
 msgstr "(sin paquetes)"
+
+msgid "(no use of Divengine Ways found in the project's PHP files)"
+msgstr "(no se encontró uso de Divengine Ways en los archivos PHP del proyecto)"
 
 msgid "(none)"
 msgstr "(ninguno)"
@@ -926,6 +932,10 @@ msgstr "Contexto hasta aquí ({n} clave(s)) · X lo muestra"
 msgid "Context: unchanged"
 msgstr "Contexto: sin cambios"
 
+#, python-brace-format
+msgid "Controllers ({count})"
+msgstr "Controladores ({count})"
+
 msgid "Con~t~ext: a JSON object, passed by reference (Edit... as a tree or JSON)"
 msgstr "Con~t~exto: un objeto JSON, por referencia (Editar... como árbol o JSON)"
 
@@ -1364,6 +1374,9 @@ msgstr ""
 msgid "Enter go there · Space fold · Left Right fold, unfold"
 msgstr "Enter ir allí · Espacio plegar · Izquierda Derecha plegar, desplegar"
 
+msgid "Enter go to the code · Space fold · Ctrl+R read the project again"
+msgstr "Enter ir al código · Espacio plegar · Ctrl+R leer de nuevo el proyecto"
+
 msgid ""
 "Enter go to the declaration · Space fold · + public  # protected  - "
 "private"
@@ -1746,6 +1759,10 @@ msgstr ""
 "Los hooks (beforeBuild, afterParse...), las subclases de div, las "
 "closures y los sub-parsers son código PHP: divide no ejecuta el código de"
 " la aplicación, así que no se pueden configurar aquí."
+
+#, python-brace-format
+msgid "Hooks ({count})"
+msgstr "Hooks ({count})"
 
 msgid "Horizontal tab"
 msgstr "Tabulación horizontal"
@@ -2739,6 +2756,10 @@ msgstr "Actualizando los datos de la plantilla"
 msgid "Refres~h~ template data"
 msgstr "Actuali~z~ar datos de la plantilla"
 
+#, python-brace-format
+msgid "Registered files not found ({count})"
+msgstr "Archivos registrados no encontrados ({count})"
+
 msgid "Relative to the project; an existing file is opened"
 msgstr "Relativo al proyecto; si el archivo existe, se abre"
 
@@ -2864,6 +2885,10 @@ msgstr "Script ~e~nrutador (opcional: recibe todas las peticiones)"
 
 msgid "Ro~u~ter..."
 msgstr "Enru~t~ador..."
+
+#, python-brace-format
+msgid "Rules ({count})"
+msgstr "Reglas ({count})"
 
 msgid "Run"
 msgstr "Ejecución"
@@ -4218,6 +4243,17 @@ msgstr "Aviso: "
 msgid "Warnings"
 msgstr "Avisos"
 
+msgid "Ways"
+msgstr "Ways"
+
+#, python-brace-format
+msgid "Ways ({count})"
+msgstr "Ways ({count})"
+
+#, python-brace-format
+msgid "Ways: {count}"
+msgstr "Ways: {count}"
+
 msgid "Web server"
 msgstr "Servidor web"
 
@@ -4556,6 +4592,13 @@ msgstr "no se puede leer: {exc}"
 msgid "close loop"
 msgstr "cerrar el bucle"
 
+msgid "code"
+msgstr "código"
+
+#, python-brace-format
+msgid "code: {file} (method not found)"
+msgstr "código: {file} (método no encontrado)"
+
 msgid "colour depth (default: what the terminal says it supports)"
 msgstr "profundidad de color (por defecto: la que el terminal dice admitir)"
 
@@ -4639,6 +4682,9 @@ msgstr "datos: {n} clave(s)"
 #, python-brace-format
 msgid "data: {type}"
 msgstr "datos: {type}"
+
+msgid "declared at"
+msgstr "declarado en"
 
 msgid "default replacement"
 msgstr "reemplazo por defecto"
@@ -4962,6 +5008,9 @@ msgstr "línea {line} · evento {n}/{total}"
 msgid "line {n}/{total}"
 msgstr "línea {n}/{total}"
 
+msgid "listened at"
+msgstr "escuchado en"
+
 msgid "looked at"
 msgstr "buscada en"
 
@@ -5063,6 +5112,9 @@ msgstr "no fijado a una versión del código"
 
 msgid "not reached"
 msgstr "no alcanzado"
+
+msgid "not registered"
+msgstr "sin registrar"
 
 msgid "not run"
 msgstr "no ejecutada"
@@ -7167,6 +7219,9 @@ msgstr "~E~xpresión a vigilar"
 
 msgid "~W~atches"
 msgstr "~V~igilancias"
+
+msgid "~W~ays..."
+msgstr "~W~ays..."
 
 msgid "~W~eb server..."
 msgstr "Servidor ~w~eb..."

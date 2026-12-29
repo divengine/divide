@@ -154,6 +154,9 @@ msgstr ""
 msgid "(cannot be read: see PHP's lint)"
 msgstr ""
 
+msgid "(dynamic)"
+msgstr ""
+
 msgid "(its folder is made too)"
 msgstr ""
 
@@ -182,6 +185,9 @@ msgid "(no outline for this kind of file)"
 msgstr ""
 
 msgid "(no packages)"
+msgstr ""
+
+msgid "(no use of Divengine Ways found in the project's PHP files)"
 msgstr ""
 
 msgid "(none)"
@@ -852,6 +858,10 @@ msgstr ""
 msgid "Context: unchanged"
 msgstr ""
 
+#, python-brace-format
+msgid "Controllers ({count})"
+msgstr ""
+
 msgid "Con~t~ext: a JSON object, passed by reference (Edit... as a tree or JSON)"
 msgstr ""
 
@@ -1260,6 +1270,9 @@ msgstr ""
 msgid "Enter go there · Space fold · Left Right fold, unfold"
 msgstr ""
 
+msgid "Enter go to the code · Space fold · Ctrl+R read the project again"
+msgstr ""
+
 msgid ""
 "Enter go to the declaration · Space fold · + public  # protected  - "
 "private"
@@ -1614,6 +1627,10 @@ msgid ""
 "Hooks (beforeBuild, afterParse...), subclasses of div, closures and sub-"
 "parsers are PHP code: divide does not run the application's code, so they"
 " cannot be set here."
+msgstr ""
+
+#, python-brace-format
+msgid "Hooks ({count})"
 msgstr ""
 
 msgid "Horizontal tab"
@@ -2544,6 +2561,10 @@ msgstr ""
 msgid "Refres~h~ template data"
 msgstr ""
 
+#, python-brace-format
+msgid "Registered files not found ({count})"
+msgstr ""
+
 msgid "Relative to the project; an existing file is opened"
 msgstr ""
 
@@ -2668,6 +2689,10 @@ msgid "Router ~s~cript (optional: every request goes to it)"
 msgstr ""
 
 msgid "Ro~u~ter..."
+msgstr ""
+
+#, python-brace-format
+msgid "Rules ({count})"
 msgstr ""
 
 msgid "Run"
@@ -3868,6 +3893,17 @@ msgstr ""
 msgid "Warnings"
 msgstr ""
 
+msgid "Ways"
+msgstr ""
+
+#, python-brace-format
+msgid "Ways ({count})"
+msgstr ""
+
+#, python-brace-format
+msgid "Ways: {count}"
+msgstr ""
+
 msgid "Web server"
 msgstr ""
 
@@ -4187,6 +4223,13 @@ msgstr ""
 msgid "close loop"
 msgstr ""
 
+msgid "code"
+msgstr ""
+
+#, python-brace-format
+msgid "code: {file} (method not found)"
+msgstr ""
+
 msgid "colour depth (default: what the terminal says it supports)"
 msgstr ""
 
@@ -4267,6 +4310,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "data: {type}"
+msgstr ""
+
+msgid "declared at"
 msgstr ""
 
 msgid "default replacement"
@@ -4574,6 +4620,9 @@ msgstr ""
 msgid "line {n}/{total}"
 msgstr ""
 
+msgid "listened at"
+msgstr ""
+
 msgid "looked at"
 msgstr ""
 
@@ -4672,6 +4721,9 @@ msgid "not pinned to a source version"
 msgstr ""
 
 msgid "not reached"
+msgstr ""
+
+msgid "not registered"
 msgstr ""
 
 msgid "not run"
@@ -6680,6 +6732,9 @@ msgid "~W~atch expression"
 msgstr ""
 
 msgid "~W~atches"
+msgstr ""
+
+msgid "~W~ays..."
 msgstr ""
 
 msgid "~W~eb server..."
