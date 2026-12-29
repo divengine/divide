@@ -1354,6 +1354,75 @@ async def div_setup():
             save(app, "div-setup-json")
 
 
+WAYS_HOME = """<?php
+namespace App\\Control;
+
+#id = home
+#listen = /home
+#rules = logged
+
+class Home
+{
+    public static function Run()
+    {
+        echo "Hello world";
+    }
+
+    #listen@Contact = get://contact
+    #listen@Contact = post://contact
+    #rules@Contact = human
+    public static function Contact()
+    {
+        echo "Contact us";
+    }
+}
+"""
+WAYS_INDEX = """<?php
+require __DIR__ . '/vendor/autoload.php';
+
+use divengine\\ways;
+
+ways::register("app/control/Home.php");
+ways::listen("/about", "home@About");
+
+ways::listen("get://hello/{name}", function ($data, $args) {
+    echo "Hello {$args['name']}";
+}, "hello");
+
+ways::listen("get://admin/{section}", "admin@Run", ['id' => 'admin', 'rules' => ['is-admin']]);
+ways::listen(API_PREFIX . "/status", fn() => ways::rest(['ok' => true]));
+
+ways::hook(DIV_WAYS_BEFORE_RUN, "home", function ($data) {
+    $data['user'] = "Peter";
+    return $data;
+});
+ways::rule("is-admin", function ($data, $args) {
+    return $args["section"] === "admin";
+});
+
+ways::bootstrap("_url", "home");
+"""
+
+
+@shot
+async def ways():
+    """Tools > Ways on a small project that uses Divengine Ways (written for the shot), with a way
+    unfolded to show its two places."""
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "site"
+        (root / "app" / "control").mkdir(parents=True)
+        (root / "app" / "control" / "Home.php").write_text(WAYS_HOME)
+        (root / "index.php").write_text(WAYS_INDEX)
+        app = Divide(root, [])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot)
+            window = await app.open_ways(); await settle(pilot)
+            tree = window.ways_tree
+            tree.cursor_line = 6  # GET get://contact -> home@Contact
+            tree.cursor_node.expand(); await settle(pilot)
+            save(app, "ways")
+
+
 @shot
 async def composer():
     """Tools > Composer packages on a copy of the shop (the real composer: the search asks Packagist),

@@ -146,7 +146,10 @@ class WaysWindow(TVWindow):
         tree = self.ways_tree
         keep = tree.cursor_line
         tree.clear()
-        self.title = _('Ways: {count}').format(count=len(index.ways)) if index.uses_ways else _('Ways')
+        title = _('Ways: {count}').format(count=len(index.ways)) if index.uses_ways else _('Ways')
+        self.title = title
+        # a window just inserted has no frame yet: its title is given again once it is drawn
+        self.call_after_refresh(lambda: setattr(self, "title", title))
         if not index.uses_ways:
             tree.root.add_leaf(_('(no use of Divengine Ways found in the project\'s PHP files)'))
             return

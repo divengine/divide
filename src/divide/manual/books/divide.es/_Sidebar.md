@@ -31,6 +31,7 @@
 * [[Dialector|Dialector]]
 * [[Traducir plantillas|Translating Templates]]
 * [[Composer|Composer]]
+* [[Ways|Ways]]
 * [[Git|Git]]
 
 **Referencia**

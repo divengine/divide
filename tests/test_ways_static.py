@@ -118,6 +118,8 @@ async def test_the_ways_window_lists_and_goes_to_the_code(tmp_path):
         window = await app.open_ways()
         await waiting.until(pilot, lambda: app.active_window() is window, what="the Ways window on top")
         assert window.title == "Ways: 3"
+        await waiting.until(pilot, lambda: window.frame is not None and window.frame.title == "Ways: 3",
+                            what="the title on the frame")
         assert window.lines == [
             "Ways (3)",
             "  any    /hi  -> closure",
