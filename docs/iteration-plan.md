@@ -48,8 +48,10 @@ UI has been reviewed. Dates are commit dates.
 
 | Item | Kind | Notes |
 |---|---|---|
-| The generator abstraction model | design | What a generator is as a unit; to be specified by the product owner in its own phase before any code. |
-| IDE or generator project: who does what | design | Orchestration, CLI, HTTP API, MCP: which belong to generator projects and which tools, if any, divide offers for them. Not decided. |
+| Ways in divide | feature | A project's routes and hooks, going from a route to its code, debugging a request. Decided by the owner on 29 Dec 2026: divide specialises in each Divengine library, and Ways and Nodes come next. |
+| Nodes in divide | feature | A project's stored nodes, viewed and edited. Some of the library's own work may come first, in its project. |
+| Developing a project's PHP MCP server | feature | Start it, list its tools, call them with arguments, see the answers, debug its PHP under Xdebug. A project's MCP is not divide's own. |
+| Project structures and scaffolding | later | Proposing structures (Composer, Div, a wizard) and architecture-level help, after the libraries are well supported. divide defines no generator unit (decided 29 Dec 2026). |
 | winget, Microsoft Store, PyPI | deployment | Wired in the Release workflow and off: winget needs the `WINGET_TOKEN` secret, the Store a product in Partner Center (`MSSTORE_*`), PyPI the project's account. Turned on when the owner says so. |
 | Signed binaries | deployment | macOS and Windows ask before the first run of an unsigned binary. |
 | Folders before files in File > Open | change request | Offered, not decided. |

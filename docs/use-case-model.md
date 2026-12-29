@@ -2,9 +2,9 @@
 
 The use cases describe what divide, the IDE, does today: the tools for
 developing and debugging generator projects. Running a deployed generator is
-not a use case of divide. What the IDE may offer around orchestration and
-generator interfaces is not decided (see the
-[vision](vision.md#9-open-questions-not-decided)). The "template" of these
+not a use case of divide, and divide does not define what a generator is: any
+PHP project can be one (see the
+[vision](vision.md#9-generators-orchestration-and-mcp)). The "template" of these
 use cases is a generator's template, whatever it produces: source code,
 configuration, data, HTML or another template.
 

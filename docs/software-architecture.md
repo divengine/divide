@@ -520,17 +520,16 @@ kept per dialect (a template is lexed again on each edit, about 20 ms per
 | A folder only when it is given | Always the current folder | As VS Code: `divide` alone in the home folder would otherwise make it the project (its file list, its language servers); the Welcome window brings back the recent ones. |
 | Standalone binaries (PyInstaller) for releases | Only `pip install` | Users get divide without Python, from Homebrew, Scoop, the MSI, Linux packages or the AppImage; one recipe builds them all on each platform's runner. |
 
-## 11. Open questions (not designed)
+## 11. Generators, orchestration and a project's interfaces
 
-Orchestration and interfaces such as a CLI, an HTTP API or an MCP server may
-be implemented by generator projects; divide may offer tools to develop,
-inspect or test them. divide's own MCP server (4.1) is the IDE's, not a
-generator's: it serves divide's design-time services and does not orchestrate
-generations. How responsibilities are split between the IDE and
-generator projects is not decided, and the abstraction model is still to be
-specified. This document defines no execution graph, pipeline format or
-interface. What the current architecture already offers, whatever is
-decided:
+divide defines no generator unit (decided 29 Dec 2026): a generator is any
+PHP project, and its orchestration (Runner Flows or plain PHP), CLI, HTTP API
+or MCP server are the project's, written as its developer chooses. divide's
+own MCP server (4.1) is the IDE's, not a project's: it serves divide's
+design-time services and does not orchestrate generations. Tools to develop
+a project's PHP MCP server, and tools for Ways and Nodes, are planned. This
+document defines no execution graph, pipeline format or interface. What the
+current architecture already offers for them:
 
 - **A UI-independent core.** Rendering, tracing, dialect checks and
   translation (`divide.run`) take plain data and return plain data, without

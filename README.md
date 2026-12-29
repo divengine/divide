@@ -1,23 +1,23 @@
 # divide
 
-**An IDE for developing generators with the Divengine ecosystem.**
+**The IDE of the Divengine ecosystem.**
 
-divide is a specialised development environment for building, testing,
-debugging and maintaining generators that use the
-[Divengine](https://github.com/divengine) libraries. A generator is a project
-of its own that transforms input models into source code, configuration,
-templates or other artifacts through explicit, reusable rules, for example
-with [Div](https://github.com/divengine/div) templates and their data.
-divide is where you develop it; the finished generator is deployed and runs
-without divide.
+divide is a development environment for PHP projects that use the
+[Divengine](https://github.com/divengine) libraries: good at PHP and at
+[Div](https://github.com/divengine/div) templates, and specialised in the
+libraries themselves (Div and Runner today; Ways and Nodes next). Generating
+code is a central goal: with Div, `"".(new div("code.tpl", "code.json"))`
+already generates code from a template and its data, and a generator is any
+PHP project that does so, organised as you choose. divide is where you
+develop it; the finished project is deployed and runs without divide.
 
 You can write the same software in VS Code, a JetBrains IDE or Neovim, and
 divide does not compete with them on general programming. What it adds is
 knowledge of the ecosystem: Div-aware editing in each template's dialect,
 the project's design-time Div setup, rendering and checking through the real
 engine, and the render trace of how Div reached its output. Deterministic
-code generation is a central use case; [below](#generators-and-what-is-not-decided)
-is what that means and what is still open.
+code generation is a central use case; [below](#generators-and-the-two-kinds-of-mcp)
+is what that means.
 
 The interface is keyboard first, in the spirit of the Borland IDEs:
 overlapping windows, drop-down menus, dialogs with shadows and a status line
@@ -129,13 +129,15 @@ The examples below generate HTML because it is the easiest output to read; the s
 - **Works in any terminal.** It runs over SSH, inside tmux, and on the server
   where the templates live.
 
-## Generators and what is not decided
+## Generators, and the two kinds of MCP
 
 divide is the IDE, not the generator, and not where generators run in
-production. A generator project may use Div, Nodes, Ways, PHP or anything
-else it needs, and may implement its own orchestration of stages, CLI
-commands, an HTTP API or an MCP server; tools and AI coding agents then use
-the deployed generator through those interfaces. divide's PHP development
+production. divide does not define what a generator is: any PHP project, and
+any PHP file in it, can be one. A project may use Div, Nodes, Ways, PHP or
+anything else it needs, and may implement its own orchestration of stages
+(Runner Flows are one way), CLI commands, an HTTP API or an MCP server in
+PHP; tools and AI coding agents then use the deployed project through those
+interfaces. divide's PHP development
 server can help while developing an HTTP generator, but it is not a
 generator API or an MCP platform.
 
@@ -146,9 +148,10 @@ an AI coding agent use the IDE's design-time services on the open project
 real Div engine). It is not a generator's MCP and does not see divide's open
 editors. See [MCP Server](https://github.com/divengine/divide/wiki/MCP-Server).
 
-Not decided yet: what a generator is as a unit, and which responsibilities
-around orchestration and generator interfaces belong in divide (tools to
-develop, inspect, debug or test them) and which in generator projects.
+A project's own MCP server, for example one with Div behind it so that LLMs
+can generate code through it, is a different MCP from divide's. divide plans
+tools to develop it (start it, list and call its tools, debug its PHP); they
+are not built yet.
 
 divide is meant to complement AI coding agents such as Claude Code, Codex or
 OpenCode, not to be one: an agent should not have to write large amounts of
@@ -165,8 +168,9 @@ rules, models and checks.
 through Runner's own command line. [Nodes](https://github.com/divengine/nodes)
 (file-based structured data) and [Ways](https://github.com/divengine/ways)
 (execution control points, routing, hooks and rules) are independent PHP
-libraries that a generator may use; their role in generator development is
-not decided. See the [vision](docs/vision.md).
+libraries that a project may use; divide's tools for them come next (Ways:
+routes, hooks and debugging a request; Nodes: viewing and editing stored
+nodes). See the [vision](docs/vision.md).
 
 ## Quick start
 

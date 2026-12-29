@@ -2,14 +2,20 @@
 
 ## 1. Introduction
 
-**divide: an IDE for developing generators with the Divengine ecosystem.**
+**divide: the IDE of the Divengine ecosystem.**
 
-divide is a specialised development environment for building, testing,
-debugging and maintaining generators that use the
-[Divengine](https://github.com/divengine) ecosystem. It knows the
-ecosystem's libraries, APIs, syntax, configuration, behaviour and
-conventions, and gives tools made for them: today, mainly for
-[Div](https://github.com/divengine/div).
+divide is a development environment for PHP projects that use the
+[Divengine](https://github.com/divengine) libraries. It works well with PHP
+and with Div templates, and specialises in the libraries themselves: their
+APIs, syntax, configuration, behaviour and conventions. Today that means
+mainly [Div](https://github.com/divengine/div) and
+[Runner](https://github.com/divengine/runner); tools for
+[Ways](https://github.com/divengine/ways) and
+[Nodes](https://github.com/divengine/nodes) come next.
+
+Generating code is a central goal of the ecosystem, and so of divide. It is
+not the only one: the same libraries build other kinds of applications, and
+divide serves those too.
 
 The name joins *div* and *ide*, and keeps the meaning of the English word
 *divide*. It is always written in lowercase.
@@ -35,18 +41,20 @@ actually developed. Examples in the current code:
 - dialects built and validated by Div itself, and templates translated
   between dialects with Div's own translator.
 
-New capabilities should serve generator development. General-purpose IDE
-features are not added for their own sake; the ones divide has (git,
-Composer, PHP support, the debugger, file management) are there because
-generator projects need them.
+New capabilities should serve development with the Divengine libraries.
+General-purpose IDE features are not added for their own sake; the ones
+divide has (git, Composer, PHP support, the debugger, file management) are
+there because projects built on those libraries are PHP projects and need
+them.
 
 ### 1.2 What divide is not
 
 - It is not a general-purpose IDE.
 - It is not only an editor for website templates. HTML is one possible
   output among many.
-- It is not mainly an IDE for PHP applications. PHP is the language the
-  Divengine libraries are written in, not a limit on what generators produce.
+- It is not an IDE for every PHP framework. It supports PHP well because
+  projects on the Divengine libraries are PHP projects, and it specialises in
+  those libraries. PHP is not a limit on what a generator produces.
 - It is not the generator, and it is not where generators run in production
   (section 2).
 - It is not an AI coding agent, and it does not replace one.
@@ -66,11 +74,20 @@ An optional integration between them may be designed one day; none exists
 or is decided today. Developing a generator and operating it in production
 are different activities, and divide is for the first.
 
-What a generator is as a unit (a template, a folder, a Composer package, a
-workflow, a class or something else) has not been decided. It belongs to an
-abstraction model that the product owner has not specified yet, so no
-generator schema, workflow language, pipeline format or execution
-architecture is defined here.
+Generating code here is using Div: `"".(new div("code.tpl", "code.json"))`
+takes a template and its data and gives code. A generator is any PHP
+project that does this, organised as its developer chooses, and its entry
+point is a PHP program's, so any PHP file can be one. divide does not define
+what a generator is: there is no generator unit, manifest, schema or
+required architecture. It helps build, check, run and debug the project, as
+an IDE does, with tools made for the Divengine libraries it uses. A project
+may orchestrate its stages with Runner Flows, which divide supports, or in
+any other way.
+
+Proposing project structures (scaffolding with Composer, with Div itself, or
+a wizard) and helping at the level of a project's architecture may come
+later. The first goal is that divide works well with each Divengine
+library.
 
 ## 3. Generation with Div
 
@@ -149,11 +166,13 @@ line.**
 | [Ways](https://github.com/divengine/ways) | Execution control points ("ways") called from HTTP, the CLI or PHP code: routing, hooks and rules | Not integrated |
 | [Runner](https://github.com/divengine/runner) | The Sequential Flow Model (SFM): Flows of Blocks and Steps (`call`, `jump`, `pause`), YAML Flows compiled to PHP, a shared context that pauses and resumes | Runs, pauses and resumes a project's YAML Flows through Runner's command line (`vendor/divengine/runner/bin/run.php`, 0.2.0 or newer); the Flow window and the Flow Designer (a board of Blocks and Steps) edit a Flow in the YAML and check it with Runner's compiler; the Functions window makes a Flow's Modules and Functions, and Test Function calls one Function for real; Flow Simulation has Runner (0.3 or newer) simulate a Flow with test doubles, no Function code running, and replays its trace on the board; a Mock Simulation of one Function runs that Function's real PHP with only its declared dependencies doubled, and is not a sandbox. A Flow is not stepped through in a debugger: a Function's PHP is, under Xdebug (Test Function > Debug) |
 
-Nodes and Ways are being considered for future generator-development use
-cases; their roles are not decided. A generator project may use them for its
-own needs (Ways to expose HTTP operations, Nodes to manage its data) without
-divide integrating them, and that a generator uses a library does not make
-the library a subsystem of divide. None of these libraries was made only for
+Tools for Ways and Nodes come next, in the spirit of those for Div and
+Runner. For Ways: a project's routes and hooks, going from a route to its
+code, and debugging a request. For Nodes: the stored nodes, viewed and
+edited. Some libraries will need work of their own first, done in their own
+projects. A project uses a library for its own needs (Ways to expose HTTP
+operations, Nodes to manage its data), and that use does not make the
+library a subsystem of divide. None of these libraries was made only for
 code generation.
 
 ## 6. Stakeholders and users
@@ -210,29 +229,32 @@ its own code; divide has no tool of its own for that yet.
 - divide's own glyphs stay ASCII or CP437 and fixed width, with no Nerd Fonts and no wide or emoji characters.
 - Undecided directions are described as undecided. The documentation does not present a direction as a feature, or one architectural option as chosen.
 
-## 9. Open questions (not decided)
+## 9. Generators, orchestration and MCP
 
 ### 9.1 Orchestration
 
 A single generation is data + template → output. A real generator may need
 more: several stages, outputs that feed later stages, intermediate
 representations, dependencies, validation between steps, related artifacts
-produced together. That orchestration may be implemented by generator
-projects themselves; divide may give tools to develop, inspect, debug or test
-it. Which responsibilities belong in the IDE and which in generator projects
-has **not been decided**, and the abstraction model behind it has not been
-specified. No execution graph, pipeline format, workflow language or project
-schema exists in divide, and this document does not define one.
+produced together. That orchestration belongs to the project, written as
+its developer chooses. Runner Flows are one way, and divide edits, runs,
+simulates and tests them; a plain PHP script is another. divide defines no
+pipeline format, workflow language or project schema of its own.
 
 ### 9.2 CLI, API and MCP
 
-Two kinds of MCP are possible, and neither replaces the other:
+Two kinds of MCP exist, and neither replaces the other:
 
-- **A generator's.** A generator may expose a CLI, an HTTP API or an MCP
-  server, implemented in the generator project and deployed with it, without
-  divide. divide may one day offer tools to develop and test such
-  interfaces; it offers none today.
-- **divide's own.** Options > MCP server (HTTP) and `divide --mcp PROJECT`
+- **A project's.** A project may expose a CLI, an HTTP API or an MCP server,
+  written by its developer in PHP, with or without the Divengine libraries,
+  and deployed without divide. There is no required structure for it. One
+  case the ecosystem cares about is an MCP server with Div behind it, so
+  that LLMs can generate code through it. divide should help develop such a
+  server: start it, list its tools, call them with arguments, show the
+  answers and debug the PHP behind them under Xdebug. That tooling is
+  planned, not built.
+- **divide's own.** It is built into divide, in Python, so that an LLM can
+  use divide as an IDE. Options > MCP server (HTTP) and `divide --mcp PROJECT`
   (stdio) serve the IDE's design-time services for the open project (see
   section 7): the project's Div
   setup, the editor's checks, renders and the render trace. It is a
@@ -260,7 +282,7 @@ generator's output is not correct merely because it is reproducible.
 In scope: a single-user IDE in the terminal for developing generators with
 the Divengine ecosystem, one project folder at a time (or files on their
 own), git through the system's own `git`. Out of scope: running generators in
-production. Undecided: the questions of section 9. Out of scope for now:
+production, and defining what a generator is (section 2). Out of scope for now:
 multi-root workspaces, collaborative editing, a plug-in marketplace.
 
 Quality ranges are detailed in the [supplementary specification](supplementary-specification.md):
