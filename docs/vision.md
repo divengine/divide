@@ -10,8 +10,8 @@ and with Div templates, and specialises in the libraries themselves: their
 APIs, syntax, configuration, behaviour and conventions. Today that means
 mainly [Div](https://github.com/divengine/div) and
 [Runner](https://github.com/divengine/runner), and now
-[Ways](https://github.com/divengine/ways); tools for
-[Nodes](https://github.com/divengine/nodes) come next.
+[Ways](https://github.com/divengine/ways) and
+[Nodes](https://github.com/divengine/nodes).
 
 Generating code is a central goal of the ecosystem, and so of divide. It is
 not the only one: the same libraries build other kinds of applications, and
@@ -162,15 +162,16 @@ line.**
 | Component | What it does | In divide today |
 |---|---|---|
 | [Div](https://github.com/divengine/div) | Template processing and transformations: data and templates to text, iterated to a fixed point, with dialects, includes, translation between dialects | Integrated through a PHP bridge: render, include resolution, data decoding, dialect checks and loading, render trace, translation, the Div setup of a project |
-| [Nodes](https://github.com/divengine/nodes) | File-based structured data management without a server: schemas, nodes and references between them, indexes for search, file locking | Not integrated |
+| [Nodes](https://github.com/divengine/nodes) | File-based structured data management without a server: schemas, nodes and references between them, indexes for search, file locking | Tools > Nodes finds a project's databases and shows, from their files and without running PHP, their schemas, nodes and references, and Nodes' own files (statistics, each node's index record, the full-text index by word, the orders in their order); each node or file also as it is stored (PHP's `serialize()` text). A node made of arrays and scalars is edited as JSON and written back under Nodes' own lock, never over a change made meanwhile. A view in the debugger is not built yet |
 | [Ways](https://github.com/divengine/ways) | Execution control points ("ways") called from HTTP, the CLI or PHP code: routing, hooks and rules | Tools > Ways reads a project's ways, controllers, hooks and rules from its PHP files, without running them, and goes to a controller's code; Debug > Divengine libraries shows, where the program stopped, what Ways registered (the current way, the ways, hooks and rules, with their code), through `ways::getRegistry()` (Ways 2.6) |
 | [Runner](https://github.com/divengine/runner) | The Sequential Flow Model (SFM): Flows of Blocks and Steps (`call`, `jump`, `pause`), YAML Flows compiled to PHP, a shared context that pauses and resumes | Runs, pauses and resumes a project's YAML Flows through Runner's command line (`vendor/divengine/runner/bin/run.php`, 0.2.0 or newer); the Flow window and the Flow Designer (a board of Blocks and Steps) edit a Flow in the YAML and check it with Runner's compiler; the Functions window makes a Flow's Modules and Functions, and Test Function calls one Function for real; Flow Simulation has Runner (0.3 or newer) simulate a Flow with test doubles, no Function code running, and replays its trace on the board; a Mock Simulation of one Function runs that Function's real PHP with only its declared dependencies doubled, and is not a sandbox. A Flow is not stepped through in a debugger: a Function's PHP is, under Xdebug (Test Function > Debug) |
 
 Each library gets two kinds of tool: static analysis, which helps while
 writing code, and a view in the debugger, which detects the library in the
 running program and shows what it holds in its own terms. Ways has both
-since 0.15.0 (Tools > Ways, Debug > Divengine libraries). Nodes comes next:
-the stored nodes, viewed and edited. Some libraries will need work of their own first, done in their own
+since 0.15.0 (Tools > Ways, Debug > Divengine libraries). Nodes has its
+data tool, Tools > Nodes (its databases viewed and edited from their files);
+its view in the debugger comes next. Some libraries will need work of their own first, done in their own
 projects. A project uses a library for its own needs (Ways to expose HTTP
 operations, Nodes to manage its data), and that use does not make the
 library a subsystem of divide. None of these libraries was made only for

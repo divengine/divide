@@ -150,6 +150,9 @@ msgstr ""
 msgid "(approximate: some values could not be read as they were)"
 msgstr ""
 
+msgid "(as stored)"
+msgstr ""
+
 msgid "(as typed)"
 msgstr ""
 
@@ -1329,7 +1332,9 @@ msgid ""
 "issue) · Alt+F10 more"
 msgstr ""
 
-msgid "Enter open the node · Space fold · Ctrl+R read the databases again"
+msgid ""
+"Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases "
+"again"
 msgstr ""
 
 msgid "Enter open · Del forget a recent one · type to filter"
@@ -2163,6 +2168,10 @@ msgid "No {language} errors"
 msgstr ""
 
 msgid "Nodes"
+msgstr ""
+
+#, python-brace-format
+msgid "Nodes' files ({count})"
 msgstr ""
 
 #, python-brace-format
@@ -3534,6 +3543,10 @@ msgstr ""
 msgid "The expected return is not JSON: {why}"
 msgstr ""
 
+#, python-brace-format
+msgid "The file cannot be read: {error}"
+msgstr ""
+
 msgid "The file changed since this run: its lines are not marked"
 msgstr ""
 
@@ -4338,6 +4351,10 @@ msgid "could not be read"
 msgstr ""
 
 #, python-brace-format
+msgid "count {count}"
+msgstr ""
+
+#, python-brace-format
 msgid "count, max, min, sum and avg over a list: {$sum:products-price}"
 msgstr ""
 
@@ -4614,6 +4631,10 @@ msgid "imports"
 msgstr ""
 
 msgid "in a call"
+msgstr ""
+
+#, python-brace-format
+msgid "in {count} places"
 msgstr ""
 
 #, python-brace-format
@@ -5446,6 +5467,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{count} with a newer version (marked ↑)"
+msgstr ""
+
+#, python-brace-format
+msgid "{count} words"
 msgstr ""
 
 #, python-brace-format

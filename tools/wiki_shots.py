@@ -1505,6 +1505,32 @@ async def nodes():
                "delete_cascade": True, "property": "company"}
         for schema in ("contacts", "companies"):
             (data / schema / ".references").write_bytes(phpser.dumps([ref]))
+        # the full-text index of the contacts' names and their order by age, as Nodes 3 writes them
+        import hashlib
+        stamp = "2026-12-30 10:00:00"
+        key = {i: hashlib.md5(i.encode()).hexdigest() for i in content["contacts"]}
+        for node_id, value in content["contacts"].items():
+            places = {}
+            for word in value["name"].lower().split():
+                folder = data / "contacts" / ".index" / Path(*word)
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / key[node_id]).write_bytes(phpser.dumps({"schema": "contacts", "id": node_id,
+                                                                  "path": f"contacts/{node_id}", "last_update": stamp}))
+                (folder / ".stats").write_bytes(phpser.dumps({"count": len(list(folder.glob("[!.]*")))}))
+                places[f"contacts/.index/{'/'.join(word)}/"] = key[node_id]
+            places["contacts/.order/age"] = key[node_id]
+            (data / "contacts" / f"{node_id}.idx").write_bytes(phpser.dumps({"indexes": places, "last_update": stamp}))
+        ages = sorted(content["contacts"], key=lambda i: content["contacts"][i]["age"])
+        order = data / "contacts" / ".order" / "age"
+        order.mkdir(parents=True)
+        for n, node_id in enumerate(ages):
+            nxt = key[ages[n + 1]] if n + 1 < len(ages) else False
+            prev = key[ages[n - 1]] if n else False
+            (order / key[node_id]).write_bytes(phpser.dumps({"schema": "contacts", "id": node_id, "next": nxt, "previous": prev,
+                                                             "value": content["contacts"][node_id]["age"], "last_update": stamp}))
+        (order / ".first").write_bytes(phpser.dumps({"id": key[ages[0]], "last_update": stamp}))
+        (order / ".last").write_bytes(phpser.dumps({"id": key[ages[-1]], "last_update": stamp}))
+        (order / ".stats").write_bytes(phpser.dumps({"count": len(ages)}))
         (root / "index.php").write_text('<?php\ndefine("DIV_NODES_ROOT", __DIR__ . "/data/");\n'
                                         'require "vendor/autoload.php";\n\n$db = new divengine\\nodes("contacts");\n')
         app = Divide(root, [])
@@ -1515,11 +1541,19 @@ async def nodes():
             tree = window.nodes_tree
             for database in tree.root.children:
                 for schema in database.children:
-                    schema.expand()
+                    if str(schema.label).startswith("contacts"):
+                        schema.expand()
+                        own = schema.children[0]  # Nodes' files
+                        own.expand()
+                        for artifact in own.children:
+                            if str(artifact.label).startswith(".order"):
+                                artifact.expand()
             await settle(pilot)
             tree.cursor_line = window.lines.index("    peter"); await settle(pilot)
             await app.open_node(data, "contacts", "peter"); await settle(pilot)
             save(app, "nodes")
+            await pilot.press("ctrl+u"); await settle(pilot)  # the node as stored
+            save(app, "nodes_stored")
 
 
 @shot

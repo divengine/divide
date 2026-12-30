@@ -8,6 +8,10 @@ file named by its id that holds ``serialize($node)``. Next to the nodes, a schem
 - finds the databases of a project: the folders whose subfolders are schemas (a schema has Nodes' own
   ``.stats`` or ``.references``), outside ``vendor/``, ``node_modules/`` and hidden folders;
 - lists a database's schemas and each schema's nodes, with its stats and references;
+- lists a schema's own files, Nodes' artifacts (:func:`artifacts`): ``.stats``, ``.references``, each
+  node's ``<id>.idx`` (where the node is indexed), the full-text index ``.index/`` (a folder per letter of
+  each word, an entry per node in the word's folder) and the orders ``.order/<tag>/`` (a list linked by
+  ``next`` / ``previous`` from ``.first`` to ``.last``), all read, never written;
 - reads a node (:mod:`divide.run.phpser`), and writes one back under Nodes' own lock (an exclusive
   ``flock`` of ``<id>.lock``, as ``nodes::waitForNodeAndDo`` takes it), so a program using the
   database at the same time is not overwritten mid-write.
@@ -118,6 +122,122 @@ def schemas(database: Path) -> Schema:
         return schema
 
     return build(database, "")
+
+
+@dataclass
+class Artifact:
+    """A file or folder of Nodes' own in a schema, as shown: ``path`` relative to the database (a file to
+    open; "" for a folder that only groups)."""
+
+    kind: str  # stats, references, node-index, index, word, entry, order, file
+    label: str  # its name (an entry: its value and node)
+    path: str = ""
+    children: list["Artifact"] = field(default_factory=list)
+    count: str = ""  # stats: the count; references, node-index, index, word, order: how many
+
+
+def _load(path: Path) -> object | None:
+    try:
+        return phpser.loads(path.read_bytes())
+    except (OSError, phpser.PhpSerializeError):
+        return None
+
+
+def _count(value: object) -> str:
+    return str(value.get("count")) if isinstance(value, dict) and "count" in value else "?"
+
+
+def artifacts(database: Path, schema: str) -> list[Artifact]:
+    """Nodes' own files in ``schema`` (see the module's text); lock files are left out."""
+    database = Path(database)
+    folder = database / schema
+
+    def rel(*parts: str) -> str:
+        return "/".join(p for p in (schema, *parts) if p)
+
+    found: list[Artifact] = []
+    if (folder / ".stats").is_file():
+        found.append(Artifact("stats", ".stats", rel(".stats"), count=_count(_load(folder / ".stats"))))
+    if (folder / ".references").is_file():
+        refs = _load(folder / ".references")
+        found.append(Artifact("references", ".references", rel(".references"),
+                              count=str(len(refs)) if isinstance(refs, list) else "?"))
+    for name in (".first", ".last"):
+        if (folder / name).is_file():
+            found.append(Artifact("file", name, rel(name)))
+    ids = set(node_ids(folder))
+    try:
+        entries = sorted(folder.iterdir(), key=lambda e: e.name)
+    except OSError:
+        entries = []
+    for entry in entries:
+        if entry.is_file() and entry.name.endswith(INDEX_SUFFIX) and entry.name[: -len(INDEX_SUFFIX)] in ids:
+            value = _load(entry)
+            places = value.get("indexes") if isinstance(value, dict) else None
+            count = len(places) if isinstance(places, dict) else "?"
+            found.append(Artifact("node-index", entry.name, rel(entry.name), count=str(count)))
+    if (folder / ".index").is_dir():
+        found.append(_index(folder / ".index", rel(".index")))
+    if (folder / ".order").is_dir():
+        for tag in sorted(e for e in (folder / ".order").iterdir() if e.is_dir()):
+            found.append(_order(tag, rel(".order", tag.name)))
+    return found
+
+
+def _index(root: Path, rel: str) -> Artifact:
+    """``.index/``: each word (its letters are the folders) with its entries, one per node."""
+    words: list[Artifact] = []
+    stack = [(root, "")]
+    while stack:
+        folder, word = stack.pop()
+        try:
+            entries = sorted(folder.iterdir(), key=lambda e: e.name)
+        except OSError:
+            continue
+        files = [e for e in entries if e.is_file() and e.name not in RESERVED and not e.name.endswith(LOCK_SUFFIX)]
+        if files and word:
+            here = rel + "/" + "/".join(word)
+            items = []
+            for f in files:
+                value = _load(f)
+                node = value.get("id", f.name) if isinstance(value, dict) else f.name
+                items.append(Artifact("entry", str(node), f"{here}/{f.name}"))
+            words.append(Artifact("word", word, "", items, count=str(len(items))))
+        for sub in [e for e in entries if e.is_dir()]:
+            stack.append((sub, word + sub.name))
+    words.sort(key=lambda a: a.label)
+    return Artifact("index", ".index", "", words, count=str(len(words)))
+
+
+def _order(folder: Path, rel: str) -> Artifact:
+    """``.order/<tag>/``: the entries from ``.first`` following ``next`` (any left out, after them)."""
+    entries = {e.name: _load(e) for e in folder.iterdir()
+               if e.is_file() and e.name not in RESERVED and not e.name.endswith(LOCK_SUFFIX)}
+    first = _load(folder / ".first")
+    key = first.get("id") if isinstance(first, dict) else None
+    ordered: list[str] = []
+    while isinstance(key, str) and key in entries and key not in ordered:
+        ordered.append(key)
+        value = entries[key]
+        key = value.get("next") if isinstance(value, dict) else None
+    ordered += sorted(k for k in entries if k not in ordered)
+    items = []
+    for key in ordered:
+        value = entries[key]
+        label = f"{value.get('value')!s}  {value.get('id', key)}" if isinstance(value, dict) else key
+        items.append(Artifact("entry", label, f"{rel}/{key}"))
+    stats = _load(folder / ".stats")
+    count = _count(stats) if stats is not None else str(len(items))
+    return Artifact("order", f".order/{folder.name}", "", items, count=count)
+
+
+def file_path(database: Path, rel: str) -> Path:
+    """A file of the database by its relative path (never outside it)."""
+    root = Path(database).resolve()
+    path = (root / rel).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise NodesError(f"not a file of the database: {rel!r}")
+    return path
 
 
 def node_path(database: Path, schema: str, node_id: str) -> Path:

@@ -32,6 +32,7 @@
 * [[Translating Templates]]
 * [[Composer]]
 * [[Ways]]
+* [[Nodes]]
 * [[Git]]
 
 **Reference**

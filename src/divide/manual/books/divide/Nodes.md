@@ -1,0 +1,59 @@
+# Nodes
+
+**Tools > Nodes...** shows the [Divengine Nodes](https://github.com/divengine/nodes) databases of a project: their schemas, their nodes and Nodes' own files (statistics, references, the full-text index, the orders). It lets you edit a node. divide reads the files directly and does not run the program's PHP.
+
+![Tools > Nodes: a database with its schemas, the files of Nodes of one schema unfolded (its index and its order by age), and a contact open as JSON](images/nodes.png)
+
+## How Nodes stores its data
+
+A Nodes database is a folder, the one its program gives as `DIV_NODES_ROOT`. Inside it:
+
+- **Schemas.** Each schema is a folder, and schemas can nest: `contacts/archived` is a schema inside `contacts`.
+- **Nodes.** Each node is a file named by its id, holding PHP's `serialize($node)`.
+- **Nodes' own files**, next to the nodes, also serialized:
+  - `.stats`: the schema's count of nodes.
+  - `.references`: its links to other schemas.
+  - `<id>.idx`: for each node, the places where it is indexed.
+  - `.index/`: the full-text index, with a folder per letter of each word, so `peter` is `.index/p/e/t/e/r/`.
+  - `.order/<tag>/`: an order, a list linked from `.first` to `.last` by `next` and `previous`.
+
+## What it lists
+
+- **Databases.** divide finds them by looking for folders whose subfolders are schemas: a schema has a `.stats` or a `.references` file. It leaves out `vendor/`, `node_modules/` and hidden folders.
+- **Schemas.** Each one shows its number of nodes and its references, such as `contacts (3)  company -> companies`.
+- **Nodes' files** of each schema, folded at first:
+  - `.stats` with its count, and `.references`;
+  - each node's `.idx` and how many places it is indexed in;
+  - `.index` with its words, and under each word the nodes that have it;
+  - each order, `.order/<tag>`, with its entries in their order (value and node), following `next` from `.first`.
+- **Nodes**, by id.
+
+## Viewing and editing
+
+| Key | |
+|---|---|
+| **Enter** / double click | on a node, it opens as JSON in a window of its own, to the right of the tree. On one of Nodes' files, it opens as JSON, read-only. |
+| **Ctrl+U** | the node or file **as it is stored**: the `serialize()` text of its file, read-only. A NUL byte, which PHP writes in the name of a private or protected property, is shown as `\0`. Ctrl+U works on the tree and in a node's window. |
+| **F2** | in a node's window, writes the node back to its file |
+| **Space**, **Right**, **Left** | unfold and fold a schema, a group or an order |
+| **Ctrl+R** | read the databases again |
+| typing | the filter line keeps the rows that contain what you type (see [[The Desktop#filtering-a-list-or-a-tree]]) |
+
+![A node as it is stored: the serialize() text of its file, beside the tree](images/nodes_stored.png)
+
+The JSON is a view of the stored value:
+- PHP arrays with keys 0, 1, 2... in order are JSON lists, and other arrays are objects.
+- Numbers, strings, booleans and null are themselves.
+- An object appears with its class under `"@class"`. A private property's name starts with `-Class-`, a protected one's with `#`.
+
+**What F2 writes.** F2 serializes the JSON as PHP's `serialize()` would and writes it to the node's file:
+- It takes Nodes' own lock first, the same lock Nodes takes for a node, so a program that is using the database is not overwritten while it writes.
+- The file is replaced in one step.
+- If another program changed the node since you opened it, divide asks before overwriting it.
+
+**What it does not write:**
+- A node holding a PHP object, an enum or a reference opens read-only: rewriting it from JSON would change it.
+- Nodes' own files are read-only.
+- An edit made in divide does not run the program's triggers or indexers, which only exist while the program runs. So the full-text index and the orders are not updated: the program updates them the next time it writes the node, or when it rebuilds its index.
+
+**Save as** writes a copy of the window's text to a file; the node stays where it was.

@@ -5,7 +5,7 @@
 divide is a development environment for PHP projects that use the
 [Divengine](https://github.com/divengine) libraries: good at PHP and at
 [Div](https://github.com/divengine/div) templates, and specialised in the
-libraries themselves (Div, Runner and Ways today; Nodes next). Generating
+libraries themselves (Div, Runner, Ways and Nodes). Generating
 code is a central goal: with Div, `"".(new div("code.tpl", "code.json"))`
 already generates code from a template and its data, and a generator is any
 PHP project that does so, organised as you choose. divide is where you
@@ -171,8 +171,10 @@ through Runner's own command line. [Nodes](https://github.com/divengine/nodes)
 libraries that a project may use. For Ways, Tools > Ways reads a project's
 ways, controllers, hooks and rules from its code, and Debug > Divengine
 libraries shows what Ways registered where the program stopped (Ways 2.6).
-Tools for Nodes (viewing and editing stored nodes) come next. See the
-[vision](docs/vision.md).
+For Nodes, Tools > Nodes shows a project's databases from their files
+(schemas, nodes, the full-text index, the orders, each also as it is
+stored) and edits a node under Nodes' own lock; a view of Nodes in the
+debugger comes next. See the [vision](docs/vision.md).
 
 ## Quick start
 

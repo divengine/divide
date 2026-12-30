@@ -105,7 +105,7 @@ from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProvid
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
 from divide.ui.ways import WaysMixin, WaysWindow
-from divide.ui.nodes import NodesMixin, NodesWindow, NodeWindow
+from divide.ui.nodes import NodesMixin, NodesTextWindow, NodesWindow, NodeWindow
 from divide.ui.libsview import DivengineMixin, DivengineWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
 from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
@@ -752,6 +752,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
     async def save(self, window: EditorWindow, path: Path | None = None) -> bool:
         if isinstance(window, NodeWindow) and path is None:
             return await self.save_node(window)  # to its Nodes database
+        if isinstance(window, NodesTextWindow) and path is None:
+            return await self.save_as(window)  # a view of Nodes' files: only a copy is saved
         target = path or window.path
         if target is not None and div_setup.is_setup_file(target):
             try:
@@ -777,9 +779,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.flow_functions_saved(win.path)
 
     async def save_as(self, window: EditorWindow) -> bool:
-        if isinstance(window, NodeWindow):  # a node stays in its database: Save as copies its JSON to a file
+        if isinstance(window, NodesTextWindow):  # a node stays in its database: Save as copies the text to a file
             copy = self.new_file(window.editor.text, plain=True)
-            copy.editor.lang = "json"
+            copy.editor.lang = "json" if window.view == "json" else None
             copy.editor._set_language()
             return await self.save_as(copy)
         if not await super().save_as(window):

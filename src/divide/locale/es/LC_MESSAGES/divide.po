@@ -158,6 +158,9 @@ msgstr ""
 msgid "(approximate: some values could not be read as they were)"
 msgstr "(aproximados: algunos valores no se pudieron leer tal como eran)"
 
+msgid "(as stored)"
+msgstr "(tal como está guardado)"
+
 msgid "(as typed)"
 msgstr "(tal como está escrito)"
 
@@ -1441,10 +1444,12 @@ msgstr ""
 "Enter abrir en el navegador · Ins nueva pull request (en las issues: "
 "nueva issue) · Alt+F10 más"
 
-msgid "Enter open the node · Space fold · Ctrl+R read the databases again"
+msgid ""
+"Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases "
+"again"
 msgstr ""
-"Intro abre el nodo · Espacio pliega · Ctrl+R vuelve a leer las bases de "
-"datos"
+"Intro abre · Ctrl+U tal como está guardado · Espacio pliega · Ctrl+R "
+"vuelve a leer las bases de datos"
 
 msgid "Enter open · Del forget a recent one · type to filter"
 msgstr "Enter abrir · Supr olvidar un reciente · escribe para filtrar"
@@ -2331,6 +2336,10 @@ msgstr "Sin errores de {language}"
 
 msgid "Nodes"
 msgstr "Nodes"
+
+#, python-brace-format
+msgid "Nodes' files ({count})"
+msgstr "Archivos de Nodes ({count})"
 
 #, python-brace-format
 msgid "Nodes: {count}"
@@ -3834,6 +3843,10 @@ msgstr "El return esperado"
 msgid "The expected return is not JSON: {why}"
 msgstr "El valor devuelto esperado no es JSON: {why}"
 
+#, python-brace-format
+msgid "The file cannot be read: {error}"
+msgstr "No se puede leer el archivo: {error}"
+
 msgid "The file changed since this run: its lines are not marked"
 msgstr "El archivo cambió desde esta ejecución: sus líneas no se marcan"
 
@@ -4715,6 +4728,10 @@ msgid "could not be read"
 msgstr "no se pudo leer"
 
 #, python-brace-format
+msgid "count {count}"
+msgstr "cuenta {count}"
+
+#, python-brace-format
 msgid "count, max, min, sum and avg over a list: {$sum:products-price}"
 msgstr "count, max, min, sum y avg sobre una lista: {$sum:products-price}"
 
@@ -5005,6 +5022,10 @@ msgstr "importa"
 
 msgid "in a call"
 msgstr "en un call"
+
+#, python-brace-format
+msgid "in {count} places"
+msgstr "en {count} lugares"
 
 #, python-brace-format
 msgid "is not JSON: {error}"
@@ -5886,6 +5907,10 @@ msgstr "{count} que revisar"
 #, python-brace-format
 msgid "{count} with a newer version (marked ↑)"
 msgstr "{count} con una versión más nueva (marcados ↑)"
+
+#, python-brace-format
+msgid "{count} words"
+msgstr "{count} palabras"
 
 #, python-brace-format
 msgid "{display_name}: no {editor} errors"
@@ -8528,4 +8553,10 @@ msgstr "── {run}: {state} ──"
 
 #~ msgid "{count} nodes"
 #~ msgstr "{count} nodos"
+
+#~ msgid "Enter open the node · Space fold · Ctrl+R read the databases again"
+#~ msgstr ""
+#~ "Intro abre el nodo · Espacio "
+#~ "pliega · Ctrl+R vuelve a leer las"
+#~ " bases de datos"
 

@@ -2,10 +2,13 @@
 
 The window lists what :mod:`divide.run.nodesdb` finds in the project's folder (no PHP is run): each
 database (the folder its program gives as ``DIV_NODES_ROOT``), its schemas (nested), each with its
-count of nodes and its references to other schemas, and the nodes. Enter on a node opens it as JSON
-in an editor window of its own; F2 there writes it back to its file, under Nodes' own lock, and asks
-before overwriting a node another program changed meanwhile. A node holding a PHP object opens
-read-only (``"@class"`` names its class). Ctrl+R reads the databases again.
+count of nodes and its references to other schemas, its own files (Nodes' artifacts: stats,
+references, each node's ``.idx``, the full-text index by word, the orders in their order), and the
+nodes. Enter on a node opens it as JSON in an editor window of its own; F2 there writes it back to its
+file, under Nodes' own lock, and asks before overwriting a node another program changed meanwhile. A
+node holding a PHP object opens read-only (``"@class"`` names its class). Enter on one of Nodes' files
+opens it as JSON, read-only. Ctrl+U, on the tree or in such a window, shows the file as it is stored:
+PHP's ``serialize()`` text, read-only (a NUL byte shown as ``\0``). Ctrl+R reads the databases again.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ from divide.ui.ways import WaysTree
 from divide.ui.windows import EditorWindow, TVWindow
 from turboframe.ui.filter import Filtered
 
-HINT = _('Enter open the node · Space fold · Ctrl+R read the databases again')
+HINT = _('Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases again')
 NodeRef = tuple[Path, str, str]  # database, schema, node id
 
 
@@ -50,17 +53,32 @@ def schema_label(schema: nodesdb.Schema, database: Path) -> str:
     return text
 
 
+def artifact_label(artifact: nodesdb.Artifact) -> str:
+    """One of Nodes' files as a row: its name and what it holds."""
+    name, count = artifact.label, artifact.count
+    if artifact.kind == "stats":
+        return f"{name}  " + _('count {count}').format(count=count)
+    if artifact.kind == "node-index":
+        return f"{name}  " + _('in {count} places').format(count=count)
+    if artifact.kind == "index":
+        return f"{name}  " + _('{count} words').format(count=count)
+    if count:
+        return f"{name} ({count})"
+    return name
+
+
 class NodesWindow(TVWindow):
     """The project's Nodes databases; Enter opens a node."""
 
     HINT = HINT
-    BINDINGS = [Binding("ctrl+r", "reload", show=False)]
+    BINDINGS = [Binding("ctrl+r", "reload", show=False), Binding("ctrl+u", "stored", show=False)]
 
     def __init__(self, root: Path, number: int = 0) -> None:
         super().__init__(_('Nodes'), number=number)
         self.project_root = Path(root)
         self.nodes_tree = NodesTree()
         self.databases: list[Path] = []
+        self.split_width: int | None = None  # set once the views of nodes open beside it
 
     def compose_content(self) -> ComposeResult:
         yield Filtered(self.nodes_tree)
@@ -104,42 +122,92 @@ class NodesWindow(TVWindow):
 
     def _add_schema(self, parent, db: Path, schema: nodesdb.Schema) -> None:
         node = parent.add(schema_label(schema, db), None, expand=False)
+        own = nodesdb.artifacts(db, schema.path)
+        if own:
+            group = node.add(_("Nodes' files ({count})").format(count=len(own)), None, expand=False)
+            for artifact in own:
+                self._add_artifact(group, db, artifact)
         for child in schema.children:
             self._add_schema(node, db, child)
         for node_id in schema.nodes:
-            node.add_leaf(node_id, (db, schema.path, node_id))
+            node.add_leaf(node_id, ("node", db, schema.path, node_id))
+
+    def _add_artifact(self, parent, db: Path, artifact: nodesdb.Artifact) -> None:
+        data = ("file", db, artifact.path) if artifact.path else None
+        label = artifact_label(artifact)
+        if artifact.children:
+            node = parent.add(label, data, expand=False)
+            for child in artifact.children:
+                self._add_artifact(node, db, child)
+        else:
+            parent.add_leaf(label, data)
 
     def on_tree_node_selected(self, event: Tree.NodeSelected) -> None:
         event.stop()
         data = event.node.data
-        if isinstance(data, tuple):
-            self.app.run_worker(self.app.open_node(*data))  # type: ignore[attr-defined]
+        if isinstance(data, tuple) and data[0] == "node":
+            self.app.run_worker(self.app.open_node(*data[1:]))  # type: ignore[attr-defined]
+        elif isinstance(data, tuple):
+            self.app.run_worker(self.app.open_nodes_file(*data[1:]))  # type: ignore[attr-defined]
         elif event.node.allow_expand:
             event.node.toggle()
+
+    def action_stored(self) -> None:
+        node = self.nodes_tree.cursor_node
+        data = node.data if node is not None else None
+        if isinstance(data, tuple):
+            rel = "/".join(p for p in (data[2], data[3]) if p) if data[0] == "node" else data[2]
+            self.app.run_worker(self.app.open_stored(data[1], rel))  # type: ignore[attr-defined]
 
 
 def node_text(value: object) -> str:
     return json.dumps(phpser.to_json_value(value), indent=2, ensure_ascii=False) + "\n"
 
 
-class NodeWindow(EditorWindow):
+def stored_text(raw: bytes) -> str:
+    """A file as stored, for the screen: its UTF-8 text, a NUL byte (of a private property) as ``\\0``."""
+    return raw.decode("utf-8", "replace").replace("\0", "\\0")
+
+
+class NodesTextWindow(EditorWindow):
+    """A file of a Nodes database shown as text: ``view`` "json" (decoded) or "stored" (as it is).
+    Ctrl+U shows the file as stored (over the editor's own Ctrl+U, deleting to the start of the line)."""
+
+    BINDINGS = [Binding("ctrl+u", "stored", show=False, priority=True)]
+
+    def __init__(self, database: Path, rel: str, view: str, title: str, text: str, *, read_only: bool = True,
+                 number: int = 0) -> None:
+        self.database, self.rel, self.view = Path(database), rel, view
+        self.node_title = title
+        super().__init__(None, number=number)
+        if view == "json":
+            self.editor.lang = "json"
+        else:
+            self.editor.lang = None
+            self.editor.soft_wrap = True  # serialize() writes one line
+        self.editor._set_language()
+        self.editor.load_text(text)
+        self.saved_text = self.editor.text
+        self.editor.read_only = read_only
+
+    @property
+    def display_name(self) -> str:
+        return getattr(self, "node_title", "") or super().display_name
+
+    def action_stored(self) -> None:
+        if self.view != "stored":
+            self.app.run_worker(self.app.open_stored(self.database, self.rel))  # type: ignore[attr-defined]
+
+
+class NodeWindow(NodesTextWindow):
     """A node of a Nodes database as JSON; saving writes it back to its file."""
 
     def __init__(self, ref: NodeRef, raw: bytes, value: object, title: str, number: int = 0) -> None:
         self.node_ref = ref
         self.node_raw = raw
-        self.node_title = title
-        writable = phpser.writable(value)
-        super().__init__(None, number=number)
-        self.editor.lang = "json"
-        self.editor._set_language()
-        self.editor.load_text(node_text(value))
-        self.saved_text = self.editor.text
-        self.editor.read_only = not writable
-
-    @property
-    def display_name(self) -> str:
-        return getattr(self, "node_title", "") or super().display_name
+        rel = "/".join(p for p in (ref[1], ref[2]) if p)
+        super().__init__(ref[0], rel, "json", title, node_text(value), read_only=not phpser.writable(value),
+                         number=number)
 
 
 class NodesMixin:
@@ -183,21 +251,58 @@ class NodesMixin:
         self._show_editor(window)  # type: ignore[attr-defined]
         return window
 
-    def _beside_nodes(self, window: NodeWindow) -> None:
-        """The node opens to the right of the Nodes window, which keeps the left part of its place, so both
-        are seen."""
+    def _beside_nodes(self, window: NodesTextWindow) -> None:
+        """A node or a file opens to the right of the Nodes window, which keeps the left part of its place
+        (two fifths, once: every view opens in the same place), so both are seen."""
         nodes = self.nodes_window()
         if nodes is None or nodes.zoomed:
             return
         left = int(nodes.styles.offset.x.value) if nodes.styles.offset.x else 0
-        width = nodes.size.width or (self.desktop.size.width or 80) - left  # type: ignore[attr-defined]
-        tree_width = max(30, width * 2 // 5)
-        if width - tree_width < 30:
-            return  # too narrow to share: the node opens over it
-        nodes.styles.width = tree_width
-        window.styles.offset = (left + tree_width, 0)
-        window.styles.width = width - tree_width
+        total = (self.desktop.size.width or 80) - left  # type: ignore[attr-defined]
+        if nodes.split_width is None:
+            if total - max(30, total * 2 // 5) < 30:
+                return  # too narrow to share: the view opens over it
+            nodes.split_width = max(30, total * 2 // 5)
+            nodes.styles.width = nodes.split_width
+        window.styles.offset = (left + nodes.split_width, 0)
+        window.styles.width = total - nodes.split_width
         window.styles.height = "100%"
+
+    def nodes_view(self, database: Path, rel: str, view: str) -> NodesTextWindow | None:
+        return next((w for w in self.windows() if isinstance(w, NodesTextWindow)  # type: ignore[attr-defined]
+                     and (w.database, w.rel, w.view) == (Path(database), rel, view)), None)
+
+    async def open_nodes_file(self, database: Path, rel: str) -> NodesTextWindow | None:
+        """One of Nodes' own files (stats, references, an index or order entry) as JSON, read-only."""
+        window = self.nodes_view(database, rel, "json")
+        if window is None:
+            try:
+                value = phpser.loads(nodesdb.file_path(database, rel).read_bytes())
+            except (OSError, nodesdb.NodesError, phpser.PhpSerializeError) as exc:
+                await self.run_dialog(information(_('Nodes'), _('The file cannot be read: {error}').format(error=exc)))  # type: ignore[attr-defined]
+                return None
+            window = NodesTextWindow(database, rel, "json", f"Nodes: {rel}", node_text(value),
+                                     number=self.free_number())  # type: ignore[attr-defined]
+            self.place_editor(window)  # type: ignore[attr-defined]
+            self._beside_nodes(window)
+        self._show_editor(window)  # type: ignore[attr-defined]
+        return window
+
+    async def open_stored(self, database: Path, rel: str) -> NodesTextWindow | None:
+        """A node or one of Nodes' files as it is stored (PHP's serialize() text), read-only."""
+        window = self.nodes_view(database, rel, "stored")
+        if window is None:
+            try:
+                raw = nodesdb.file_path(database, rel).read_bytes()
+            except (OSError, nodesdb.NodesError) as exc:
+                await self.run_dialog(information(_('Nodes'), _('The file cannot be read: {error}').format(error=exc)))  # type: ignore[attr-defined]
+                return None
+            title = f"Nodes: {rel} " + _('(as stored)')
+            window = NodesTextWindow(database, rel, "stored", title, stored_text(raw), number=self.free_number())  # type: ignore[attr-defined]
+            self.place_editor(window)  # type: ignore[attr-defined]
+            self._beside_nodes(window)
+        self._show_editor(window)  # type: ignore[attr-defined]
+        return window
 
     async def save_node(self, window: NodeWindow) -> bool:
         """F2 in a node's window: its JSON written back to the node's file."""

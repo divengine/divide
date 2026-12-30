@@ -60,6 +60,37 @@ def test_reads_and_writes_a_node(tmp_path):
     assert sorted(p.name for p in (db / "contacts").iterdir() if p.name.startswith(".peter"))  == []
 
 
+def test_nodes_own_files(tmp_path):
+    db = make_db(tmp_path)
+    c = db / "contacts"
+    entry = {"schema": "contacts", "id": "peter", "path": "contacts/peter", "last_update": "2026-12-30 01:38:41"}
+    (c / ".index" / "p" / "a" / "n").mkdir(parents=True)
+    (c / ".index" / "p" / "a" / "n" / "h1").write_bytes(phpser.dumps(entry))
+    (c / ".index" / "p" / "a" / "n" / ".stats").write_bytes(phpser.dumps({"count": 1}))
+    order = c / ".order" / "age"
+    order.mkdir(parents=True)
+    (order / "h2").write_bytes(phpser.dumps({"schema": "contacts", "id": "ana", "next": False, "previous": "h1", "value": 31}))
+    (order / "h1").write_bytes(phpser.dumps({"schema": "contacts", "id": "peter", "next": "h2", "previous": False, "value": 25}))
+    (order / ".first").write_bytes(phpser.dumps({"id": "h1"}))
+    (order / ".stats").write_bytes(phpser.dumps({"count": 2}))
+    (order / ".lock").write_bytes(b"")
+
+    def flat(items, depth=0):
+        for a in items:
+            from divide.ui.nodes import artifact_label
+            yield "  " * depth + artifact_label(a)
+            yield from flat(a.children, depth + 1)
+
+    assert list(flat(nodesdb.artifacts(db, "contacts"))) == [
+        ".stats  count 2", ".references (1)", "peter.idx  in ? places",
+        ".index  1 words", "  pan (1)", "    peter",
+        ".order/age (2)", "  25  peter", "  31  ana",
+    ]
+    assert nodesdb.file_path(db, "contacts/.order/age/h1").name == "h1"
+    with pytest.raises(nodesdb.NodesError):
+        nodesdb.file_path(db, "../../etc")
+
+
 def test_what_is_not_written(tmp_path):
     db = make_db(tmp_path)
     (db / "contacts" / "obj").write_bytes(b'O:7:"Contact":1:{s:4:"name";s:1:"X";}')
@@ -141,6 +172,7 @@ async def test_the_nodes_window_opens_edits_and_saves_a_node(tmp_path):
         assert window.lines[:3] == ["Database app/data", "  companies (1)", "  contacts (3)  company -> companies"]
         window.nodes_tree.cursor_line = 2
         await pilot.press("right")
+        await waiting.until(pilot, lambda: "    Nodes' files (4)" in window.lines, what=lambda: f"the schema's own files: {window.lines}")
         await waiting.until(pilot, lambda: "    peter" in window.lines, what=lambda: f"the contacts unfolded: {window.lines}")
         window.nodes_tree.cursor_line = window.lines.index("    peter")
         await pilot.press("enter")
@@ -153,6 +185,13 @@ async def test_the_nodes_window_opens_edits_and_saves_a_node(tmp_path):
         assert await app.save(node)
         assert not node.dirty
         assert nodesdb.read_node(db, "contacts", "peter") == {"name": "Peter", "age": 30}
+        await pilot.press("ctrl+u")
+        await waiting.until(pilot, lambda: getattr(app.active_editor(), "view", "") == "stored", what="the node as stored")
+        stored = app.active_editor()
+        assert stored.title == "Nodes: contacts/peter (as stored)" and stored.editor.read_only
+        assert stored.editor.text == 'a:2:{s:4:"name";s:5:"Peter";s:3:"age";i:30;}'
+        own = await app.open_nodes_file(db, "contacts/.stats")
+        assert json.loads(own.editor.text) == {"count": 2} and own.editor.read_only
         other = await app.open_node(db, "contacts", "obj")
         assert other.editor.read_only and "read-only" in other.title
         assert json.loads(other.editor.text) == {"@class": "Contact", "name": "X"}
