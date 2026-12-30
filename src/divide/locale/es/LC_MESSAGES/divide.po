@@ -325,6 +325,10 @@ msgid "... standard error cut at {kb} KB of {total:,} bytes"
 msgstr "... salida de errores cortada a {kb} KB de {total:,} bytes"
 
 #, python-brace-format
+msgid "... {count} more"
+msgstr "... {count} más"
+
+#, python-brace-format
 msgid ".div/{folder} is a symbolic link: not read or written"
 msgstr ".div/{folder} es un enlace simbólico: no se lee ni se escribe"
 
@@ -335,6 +339,9 @@ msgstr ".div/{folder} no es una carpeta"
 #, python-brace-format
 msgid ".div/{folder}: cannot be written ({error})"
 msgstr ".div/{folder}: no se puede escribir ({error})"
+
+msgid "1 node"
+msgstr "1 nodo"
 
 msgid ": Save writes it in the saved scenario"
 msgstr ": Guardar lo escribe en el escenario guardado"
@@ -1458,11 +1465,11 @@ msgstr ""
 "nueva issue) · Alt+F10 más"
 
 msgid ""
-"Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases "
-"again"
+"Enter open · Ctrl+U as stored · Ctrl+E relations · Space fold · Ctrl+R "
+"read the databases again"
 msgstr ""
-"Intro abre · Ctrl+U tal como está guardado · Espacio pliega · Ctrl+R "
-"vuelve a leer las bases de datos"
+"Intro abre · Ctrl+U tal como está guardado · Ctrl+E relaciones · Espacio "
+"pliega · Ctrl+R vuelve a leer las bases de datos"
 
 msgid "Enter open · Del forget a recent one · type to filter"
 msgstr "Enter abrir · Supr olvidar un reciente · escribe para filtrar"
@@ -1852,6 +1859,9 @@ msgstr ""
 msgid "Import tags"
 msgstr "Importar etiquetas"
 
+msgid "In no reference:"
+msgstr "En ninguna referencia:"
+
 msgid ""
 "In the sandbox the project is read-only and there is no network: a Flow "
 "that writes outside its output folder, or needs a database or a server, "
@@ -2237,6 +2247,9 @@ msgstr "Página siguiente"
 msgid "Ne~w~ composer.json..."
 msgstr "Nuevo co~m~poser.json..."
 
+msgid "No Divengine Nodes database in the project"
+msgstr "No hay ninguna base de datos de Divengine Nodes en el proyecto"
+
 msgid "No Function to test"
 msgstr "No hay Function que probar"
 
@@ -2321,6 +2334,11 @@ msgstr "Sin problemas."
 msgid "No program is being debugged"
 msgstr "No se está depurando ningún programa"
 
+msgid "No references: no schema has a .references file (addReference writes it)."
+msgstr ""
+"Sin referencias: ningún esquema tiene un fichero .references (lo escribe "
+"addReference)."
+
 msgid "No result"
 msgstr "Sin resultado"
 
@@ -2353,6 +2371,10 @@ msgstr "Nodes"
 #, python-brace-format
 msgid "Nodes' files ({count})"
 msgstr "Archivos de Nodes ({count})"
+
+#, python-brace-format
+msgid "Nodes: relations of {name}"
+msgstr "Nodes: relaciones de {name}"
 
 #, python-brace-format
 msgid "Nodes: {count}"
@@ -2834,6 +2856,10 @@ msgstr "Actuali~z~ar datos de la plantilla"
 #, python-brace-format
 msgid "Registered files not found ({count})"
 msgstr "Archivos registrados no encontrados ({count})"
+
+#, python-brace-format
+msgid "Relations of the database {name}"
+msgstr "Relaciones de la base de datos {name}"
 
 msgid "Relative to the project; an existing file is opened"
 msgstr "Relativo al proyecto; si el archivo existe, se abre"
@@ -4169,7 +4195,10 @@ msgid ""
 "This before-add trigger returns nothing: Nodes takes that as a refusal "
 "and every addNode is cancelled. Return the node (changed or not), or "
 "DIV_NODES_ROLLBACK_TRANSACTION to refuse it."
-msgstr "Este trigger before-add no devuelve nada: Nodes lo toma como un rechazo y cancela todos los addNode. Devuelve el nodo (cambiado o no), o DIV_NODES_ROLLBACK_TRANSACTION para rechazarlo."
+msgstr ""
+"Este trigger before-add no devuelve nada: Nodes lo toma como un rechazo y"
+" cancela todos los addNode. Devuelve el nodo (cambiado o no), o "
+"DIV_NODES_ROLLBACK_TRANSACTION para rechazarlo."
 
 msgid ""
 "This change would remove a comment written there: make it in the code "
@@ -4196,7 +4225,9 @@ msgstr "Este where está vacío: Nodes lo ejecuta con eval()."
 msgid ""
 "This where is not valid PHP: Nodes replaces each {field} with the node's "
 "value and runs it with eval()."
-msgstr "Este where no es PHP válido: Nodes cambia cada {field} por el valor del nodo y lo ejecuta con eval()."
+msgstr ""
+"Este where no es PHP válido: Nodes cambia cada {field} por el valor del "
+"nodo y lo ejecuta con eval()."
 
 msgid "Time limit"
 msgstr "Límite de tiempo"
@@ -4820,6 +4851,12 @@ msgstr "por defecto: (vacío)"
 msgid "default: {value}"
 msgstr "por defecto: {value}"
 
+msgid "delete: cascade"
+msgstr "borrar: cascada"
+
+msgid "delete: set null"
+msgstr "borrar: a null"
+
 msgid "dependency"
 msgstr "dependencia"
 
@@ -5384,6 +5421,12 @@ msgstr "con rebase"
 msgid "refreshed"
 msgstr "actualizado"
 
+msgid "rename: follows"
+msgstr "renombrar: sigue"
+
+msgid "rename: not followed"
+msgstr "renombrar: no sigue"
+
 msgid "require"
 msgstr "require"
 
@@ -5745,7 +5788,9 @@ msgstr "true: ascendente (por defecto)"
 msgid ""
 "true: deleting the node deletes those pointing to it (the default); "
 "false: their property becomes null"
-msgstr "true: borrar el nodo borra los que apuntan a él (por defecto); false: su propiedad pasa a null"
+msgstr ""
+"true: borrar el nodo borra los que apuntan a él (por defecto); false: su "
+"propiedad pasa a null"
 
 msgid "true: the Step goes on"
 msgstr "true: el Step continúa"
@@ -5986,8 +6031,20 @@ msgid "{count} more problem(s) not listed"
 msgstr "{count} problema(s) más sin listar"
 
 #, python-brace-format
+msgid "{count} nodes"
+msgstr "{count} nodos"
+
+#, python-brace-format
 msgid "{count} packages have a newer version"
 msgstr "{count} paquetes tienen una versión más nueva"
+
+#, python-brace-format
+msgid ""
+"{count} references, from the .references files. An arrow goes from the "
+"property that holds an id to the schema of that id."
+msgstr ""
+"{count} referencias, de los ficheros .references. Una flecha va de la "
+"propiedad que guarda un id al esquema de ese id."
 
 #, python-brace-format
 msgid "{count} to look at"
@@ -8652,4 +8709,14 @@ msgstr "── {run}: {state} ──"
 #~ "Intro abre el nodo · Espacio "
 #~ "pliega · Ctrl+R vuelve a leer las"
 #~ " bases de datos"
+
+#~ msgid ""
+#~ "Enter open · Ctrl+U as stored ·"
+#~ " Space fold · Ctrl+R read the "
+#~ "databases again"
+#~ msgstr ""
+#~ "Intro abre · Ctrl+U tal como está"
+#~ " guardado · Espacio pliega · Ctrl+R"
+#~ " vuelve a leer las bases de "
+#~ "datos"
 

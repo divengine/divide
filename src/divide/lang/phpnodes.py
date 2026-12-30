@@ -363,22 +363,13 @@ def project_schemas(root: Path) -> list[str]:
 
 def project_fields(root: Path, schema: str | None, sample: int = 50) -> list[str]:
     """The fields of the nodes stored in ``schema`` (every schema when None), from up to ``sample`` nodes each."""
-    from divide.run import nodesdb, phpser
+    from divide.run import nodesdb
 
     names: dict[str, None] = {}
     for db in nodesdb.find_databases(root):
-        folders = [schema] if schema else project_schemas_of(db)
-        for path in folders:
-            for node_id in nodesdb.node_ids(db / path)[:sample]:
-                try:
-                    value = nodesdb.read_node(db, path, node_id)
-                except (OSError, nodesdb.NodesError, phpser.PhpSerializeError):
-                    continue
-                keys = value.keys() if isinstance(value, dict) else \
-                    value.properties.keys() if isinstance(value, phpser.PhpObject) else ()
-                for key in keys:
-                    if "\0" not in key:
-                        names.setdefault(key, None)
+        for path in [schema] if schema else project_schemas_of(db):
+            for name in nodesdb.fields(db, path, sample):
+                names.setdefault(name, None)
     return list(names)
 
 

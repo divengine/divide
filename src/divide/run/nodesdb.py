@@ -84,7 +84,35 @@ def find_databases(root: Path, max_depth: int = 6) -> list[Path]:
                 walk(sub, depth + 1)
 
     walk(Path(root), 0)
-    return found
+    out: list[Path] = []
+    for folder in found:
+        real = _root_by_references(folder, Path(root))
+        if real not in out:
+            out.append(real)
+    return out
+
+
+def _root_by_references(folder: Path, limit: Path) -> Path:
+    """The real ``DIV_NODES_ROOT`` of a database found at ``folder``. A top schema with only subschemas
+    and no nodes has none of Nodes' files, so the search stops one level too deep; but a reference names
+    its schemas from the root (``shop/orders``), so a ``.references`` in ``.../shop/orders`` tells the
+    root is two levels up."""
+    try:
+        holders = sorted(folder.rglob(".references"))[:20]
+    except OSError:
+        return folder
+    for holder in holders:
+        refs = _load(holder)
+        for ref in refs if isinstance(refs, list) else []:
+            for key in ("schema", "foreign_schema"):
+                rel = str(ref.get(key, "")).strip("/") if isinstance(ref, dict) else ""
+                parts = Path(rel).parts
+                here = holder.parent
+                if parts and here.parts[-len(parts):] == parts:
+                    root = Path(*here.parts[:-len(parts)])
+                    if root != folder and folder.is_relative_to(root) and root.is_relative_to(limit):
+                        return root
+    return folder
 
 
 def node_ids(folder: Path) -> list[str]:
@@ -339,3 +367,51 @@ def write_node(database: Path, schema: str, node_id: str, value: object, wait: f
         temp.write_bytes(data)
         os.replace(temp, path)
     return data
+
+
+def fields(database: Path, schema: str, sample: int = 50) -> list[str]:
+    """The fields of the nodes stored in ``schema``, in order of appearance, from up to ``sample`` nodes:
+    an array node's keys, an object node's public properties."""
+    names: dict[str, None] = {}
+    for node_id in node_ids(Path(database) / schema)[:sample]:
+        try:
+            value = read_node(database, schema, node_id)
+        except (OSError, NodesError, phpser.PhpSerializeError):
+            continue
+        keys = value.keys() if isinstance(value, dict) else \
+            value.properties.keys() if isinstance(value, phpser.PhpObject) else ()
+        for key in keys:
+            if isinstance(key, str) and "\0" not in key:  # a private or protected property is not a field
+                names.setdefault(key, None)
+    return list(names)
+
+
+@dataclass(frozen=True)
+class Reference:
+    """A reference of Nodes (``addReference``): ``property`` of the nodes of ``schema`` holds ids of nodes
+    of ``foreign_schema``."""
+
+    schema: str
+    property: str
+    foreign_schema: str
+    update_cascade: bool = True
+    delete_cascade: bool = True
+
+
+def references(database: Path) -> list[Reference]:
+    """The references kept in the ``.references`` of a database's schemas (Nodes writes each one in both
+    schemas), once each, in the order found."""
+    found: dict[Reference, None] = {}
+
+    def walk(schema: Schema) -> None:
+        refs = read_special(database, schema.path, ".references") if schema.path else None
+        for ref in refs if isinstance(refs, list) else []:
+            if isinstance(ref, dict) and {"schema", "property", "foreign_schema"} <= ref.keys():
+                found.setdefault(Reference(str(ref["schema"]), str(ref["property"]), str(ref["foreign_schema"]),
+                                           bool(ref.get("update_cascade", True)),
+                                           bool(ref.get("delete_cascade", True))), None)
+        for child in schema.children:
+            walk(child)
+
+    walk(schemas(database))
+    return list(found)

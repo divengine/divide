@@ -23,13 +23,13 @@ from textual.widgets import Tree
 from textual_vision.constants import Command
 
 from divide.i18n import _
-from divide.run import nodesdb, phpser
+from divide.run import nodesdb, nodesdiagram, phpser
 from divide.ui.dialogs import confirm, information
 from divide.ui.ways import WaysTree
 from divide.ui.windows import EditorWindow, TVWindow
 from turboframe.ui.filter import Filtered
 
-HINT = _('Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases again')
+HINT = _('Enter open · Ctrl+U as stored · Ctrl+E relations · Space fold · Ctrl+R read the databases again')
 NodeRef = tuple[Path, str, str]  # database, schema, node id
 
 
@@ -71,7 +71,8 @@ class NodesWindow(TVWindow):
     """The project's Nodes databases; Enter opens a node."""
 
     HINT = HINT
-    BINDINGS = [Binding("ctrl+r", "reload", show=False), Binding("ctrl+u", "stored", show=False)]
+    BINDINGS = [Binding("ctrl+r", "reload", show=False), Binding("ctrl+u", "stored", show=False),
+                Binding("ctrl+e", "relations", show=False)]
 
     def __init__(self, root: Path, number: int = 0) -> None:
         super().__init__(_('Nodes'), number=number)
@@ -114,7 +115,7 @@ class NodesWindow(TVWindow):
                 name = db.relative_to(self.project_root).as_posix() or "."
             except ValueError:
                 name = str(db)
-            node = tree.root.add(_('Database {name}').format(name=name), None, expand=True)
+            node = tree.root.add(_('Database {name}').format(name=name), ("database", db), expand=True)
             for schema in top.children:
                 self._add_schema(node, db, schema)
         tree._tree_lines  # noqa: B018 - lays the lines out now
@@ -171,7 +172,7 @@ class NodesWindow(TVWindow):
     def on_tree_node_selected(self, event: Tree.NodeSelected) -> None:
         event.stop()
         data = event.node.data
-        if isinstance(data, tuple) and data[0] == "schema":
+        if isinstance(data, tuple) and data[0] in ("schema", "database"):
             event.node.toggle()
         elif isinstance(data, tuple) and data[0] == "node":
             self.app.run_worker(self.app.open_node(*data[1:]))  # type: ignore[attr-defined]
@@ -183,9 +184,25 @@ class NodesWindow(TVWindow):
     def action_stored(self) -> None:
         node = self.nodes_tree.cursor_node
         data = node.data if node is not None else None
-        if isinstance(data, tuple) and data[0] != "schema":
+        if isinstance(data, tuple) and data[0] not in ("schema", "database"):
             rel = "/".join(p for p in (data[2], data[3]) if p) if data[0] == "node" else data[2]
             self.app.run_worker(self.app.open_stored(data[1], rel))  # type: ignore[attr-defined]
+
+
+    def database_at_cursor(self) -> Path | None:
+        """The database of the row under the cursor, else the first one."""
+        node = self.nodes_tree.cursor_node
+        data = node.data if node is not None else None
+        if isinstance(data, tuple) and len(data) > 1:
+            return Path(data[1])
+        return self.databases[0] if self.databases else None
+
+    def action_relations(self) -> None:
+        database = self.database_at_cursor()
+        if database is None:
+            self.app.notify(_('No Divengine Nodes database in the project'), timeout=3)
+            return
+        self.app.run_worker(self.app.open_nodes_relations(database))  # type: ignore[attr-defined]
 
 
 def node_text(value: object) -> str:
@@ -212,7 +229,7 @@ class NodesTextWindow(EditorWindow):
             self.editor.lang = "json"
         else:
             self.editor.lang = None
-            self.editor.soft_wrap = True  # serialize() writes one line
+            self.editor.soft_wrap = view == "stored"  # serialize() writes one line; a diagram must not wrap
         self.editor._set_language()
         self.editor.load_text(text)
         self.saved_text = self.editor.text
@@ -223,7 +240,7 @@ class NodesTextWindow(EditorWindow):
         return getattr(self, "node_title", "") or super().display_name
 
     def action_stored(self) -> None:
-        if self.view != "stored":
+        if self.view == "json":  # a node or a file; a diagram has no stored form
             self.app.run_worker(self.app.open_stored(self.database, self.rel))  # type: ignore[attr-defined]
 
 
@@ -336,6 +353,28 @@ class NodesMixin:
             window = NodesTextWindow(database, rel, "stored", title, stored_text(raw), number=self.free_number())  # type: ignore[attr-defined]
             self.place_editor(window)  # type: ignore[attr-defined]
             self._beside_nodes(window)
+        self._show_editor(window)  # type: ignore[attr-defined]
+        return window
+
+    async def open_nodes_relations(self, database: Path) -> NodesTextWindow:
+        """The relations of a database drawn in ASCII (divide.run.nodesdiagram), read-only; opened again, it
+        is drawn again from the files."""
+        try:
+            name = Path(database).relative_to(self.root).as_posix() or "."  # type: ignore[attr-defined]
+        except ValueError:
+            name = str(database)
+        text = await asyncio.to_thread(nodesdiagram.render, database, name)
+        window = self.nodes_view(database, "", "relations")
+        if window is None:
+            window = NodesTextWindow(database, "", "relations", _('Nodes: relations of {name}').format(name=name),
+                                     text, number=self.free_number())  # type: ignore[attr-defined]
+            self.place_editor(window)  # type: ignore[attr-defined]
+            self._beside_nodes(window)
+        else:
+            window.editor.read_only = False
+            window.editor.load_text(text)
+            window.saved_text = window.editor.text
+            window.editor.read_only = True
         self._show_editor(window)  # type: ignore[attr-defined]
         return window
 

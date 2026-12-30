@@ -313,6 +313,10 @@ msgid "... standard error cut at {kb} KB of {total:,} bytes"
 msgstr ""
 
 #, python-brace-format
+msgid "... {count} more"
+msgstr ""
+
+#, python-brace-format
 msgid ".div/{folder} is a symbolic link: not read or written"
 msgstr ""
 
@@ -322,6 +326,9 @@ msgstr ""
 
 #, python-brace-format
 msgid ".div/{folder}: cannot be written ({error})"
+msgstr ""
+
+msgid "1 node"
 msgstr ""
 
 msgid ": Save writes it in the saved scenario"
@@ -1346,8 +1353,8 @@ msgid ""
 msgstr ""
 
 msgid ""
-"Enter open · Ctrl+U as stored · Space fold · Ctrl+R read the databases "
-"again"
+"Enter open · Ctrl+U as stored · Ctrl+E relations · Space fold · Ctrl+R "
+"read the databases again"
 msgstr ""
 
 msgid "Enter open · Del forget a recent one · type to filter"
@@ -1711,6 +1718,9 @@ msgid "Ignored code, comments, strip, HTML to text, friendly tags and macros"
 msgstr ""
 
 msgid "Import tags"
+msgstr ""
+
+msgid "In no reference:"
 msgstr ""
 
 msgid ""
@@ -2081,6 +2091,9 @@ msgstr ""
 msgid "Ne~w~ composer.json..."
 msgstr ""
 
+msgid "No Divengine Nodes database in the project"
+msgstr ""
+
 msgid "No Function to test"
 msgstr ""
 
@@ -2154,6 +2167,9 @@ msgstr ""
 msgid "No program is being debugged"
 msgstr ""
 
+msgid "No references: no schema has a .references file (addReference writes it)."
+msgstr ""
+
 msgid "No result"
 msgstr ""
 
@@ -2185,6 +2201,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Nodes' files ({count})"
+msgstr ""
+
+#, python-brace-format
+msgid "Nodes: relations of {name}"
 msgstr ""
 
 #, python-brace-format
@@ -2632,6 +2652,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Registered files not found ({count})"
+msgstr ""
+
+#, python-brace-format
+msgid "Relations of the database {name}"
 msgstr ""
 
 msgid "Relative to the project; an existing file is opened"
@@ -4443,6 +4467,12 @@ msgstr ""
 msgid "default: {value}"
 msgstr ""
 
+msgid "delete: cascade"
+msgstr ""
+
+msgid "delete: set null"
+msgstr ""
+
 msgid "dependency"
 msgstr ""
 
@@ -4986,6 +5016,12 @@ msgid "rebased"
 msgstr ""
 
 msgid "refreshed"
+msgstr ""
+
+msgid "rename: follows"
+msgstr ""
+
+msgid "rename: not followed"
 msgstr ""
 
 msgid "require"
@@ -5547,7 +5583,17 @@ msgid "{count} more problem(s) not listed"
 msgstr ""
 
 #, python-brace-format
+msgid "{count} nodes"
+msgstr ""
+
+#, python-brace-format
 msgid "{count} packages have a newer version"
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"{count} references, from the .references files. An arrow goes from the "
+"property that holds an id to the schema of that id."
 msgstr ""
 
 #, python-brace-format

@@ -1663,6 +1663,41 @@ async def nodes():
 
 
 @shot
+async def nodes_relations():
+    """Tools > Nodes, Ctrl+E: the relations of a shop's database (orders point to customers and products)
+    drawn from the schemas' .references, beside the database's tree."""
+    from divide.run import phpser
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "shop"
+        data = root / "data"
+        content = {
+            "shop/customers": {"ada": {"name": "Ada", "email": "ada@example.com", "country": "SR"}},
+            "shop/products": {"pen": {"sku": "pen", "price": 2, "stock": 120}},
+            "shop/orders": {"o1": {"customer": "ada", "product": "pen", "qty": 2, "total": 4}},
+            "shop/notes": {"n1": {"text": "Call Ada on Monday"}},
+        }
+        for schema, nodes in content.items():
+            (data / schema).mkdir(parents=True)
+            for node_id, value in nodes.items():
+                (data / schema / node_id).write_bytes(phpser.dumps(value))
+            (data / schema / ".stats").write_bytes(phpser.dumps({"count": len(nodes)}))
+        customer = {"schema": "shop/orders", "foreign_schema": "shop/customers", "update_cascade": True,
+                    "delete_cascade": True, "property": "customer"}
+        product = {"schema": "shop/orders", "foreign_schema": "shop/products", "update_cascade": True,
+                   "delete_cascade": False, "property": "product"}
+        (data / "shop/orders/.references").write_bytes(phpser.dumps([customer, product]))
+        (data / "shop/customers/.references").write_bytes(phpser.dumps([customer]))
+        (data / "shop/products/.references").write_bytes(phpser.dumps([product]))
+        app = Divide(root, [])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot)
+            app._remove_window(app.project_window()); await settle(pilot)  # the whole width for Nodes
+            window = await app.open_nodes(); await settle(pilot)
+            await pilot.press("ctrl+e"); await settle(pilot)
+            save(app, "nodes_relations")
+
+
+@shot
 async def composer():
     """Tools > Composer packages on a copy of the shop (the real composer: the search asks Packagist),
     the add assistant, composer's words in its window, and the assistant of a new composer.json."""
