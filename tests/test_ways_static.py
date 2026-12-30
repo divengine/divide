@@ -114,7 +114,8 @@ async def test_the_ways_window_lists_and_goes_to_the_code(tmp_path):
           'ways::listen("/hi", function () {\n    echo "hi";\n});\nways::rule("logged", fn() => true);\n')
     app = Divide(tmp_path, [])
     async with app.run_test(size=(120, 40)) as pilot:
-        await pilot.pause()
+        # the project window opens as the app starts (late on Windows): Ways goes on top of it, not under
+        await waiting.until(pilot, lambda: app.project_window() is not None, what="the project window")
         window = await app.open_ways()
         await waiting.until(pilot, lambda: app.active_window() is window, what="the Ways window on top")
         assert window.title == "Ways: 3"
