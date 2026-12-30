@@ -6,6 +6,7 @@ dependency. Needs php and Xdebug (php.ini or DIVIDE_XDEBUG), skipped otherwise."
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -275,7 +276,8 @@ async def test_with_nodes_itself(tmp_path):
         found = await libs.nodes_runtime(session, script.parent)
     finally:
         await session.stop()
-    assert found is not None and found.version == "3.0.0"
+    version = re.search(r"\$__version = '([^']+)'", Path(NODES_PHP).read_text(encoding="utf-8"))
+    assert found is not None and version is not None and found.version == version.group(1)
     (db,) = found.instances
     assert db.schema == "contacts" and db.names[0] == "$db"
     assert [(t.event, t.code.line) for t in db.triggers] == [("after set", 5)]
