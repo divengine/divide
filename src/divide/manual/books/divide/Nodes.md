@@ -34,6 +34,7 @@ A Nodes database is a folder, the one its program gives as `DIV_NODES_ROOT`. Ins
 |---|---|
 | **Enter** / double click | on a node, it opens as JSON in a window of its own, to the right of the tree. On one of Nodes' files, it opens as JSON, read-only. |
 | **Ctrl+U** | the node or file **as it is stored**: the `serialize()` text of its file, read-only. A NUL byte, which PHP writes in the name of a private or protected property, is shown as `\0`. Ctrl+U works on the tree and in a node's window. |
+| **Ctrl+E** | the **relations** of the database under the cursor, drawn from its references (see [Relations](#relations) below) |
 | **F2** | in a node's window, writes the node back to its file |
 | **Space**, **Right**, **Left** | unfold and fold a schema, a group or an order |
 | **Ctrl+R** | read the databases again |
@@ -57,6 +58,25 @@ The JSON is a view of the stored value:
 - An edit made in divide does not run the program's triggers or indexers, which only exist while the program runs. So the full-text index and the orders are not updated: the program updates them the next time it writes the node, or when it rebuilds its index.
 
 **Save as** writes a copy of the window's text to a file; the node stays where it was.
+
+## Relations
+
+**Ctrl+E** draws the relations of the database under the cursor in a read-only window beside the tree. A relation is a Nodes reference: `addReference` says that a property of a schema's nodes holds the ids of another schema's nodes, and Nodes writes it in the `.references` file of both schemas. divide reads those files, so the drawing shows what Nodes itself will enforce.
+
+![Tools > Nodes, Ctrl+E: the orders of a shop point to its customers and its products; the notes are in no reference](images/nodes_relations.png)
+
+Each reference is drawn as two boxes:
+- On the left, the schema whose nodes point, with its fields. The property that holds the id is marked with `*`.
+- On the right, the schema the ids belong to, starting with `(id)`, and an arrow from the property to it.
+- Above the arrow, what a rename of the node pointed to does (`update_cascade`): **follows** means Nodes updates the property in the nodes that point to it.
+- Below the arrow, what its deletion does (`delete_cascade`): **cascade** deletes the nodes that point to it, **set null** keeps them with the property set to null.
+
+Some details:
+- The fields are those of the stored nodes, from a sample of each schema, so a schema with no nodes shows only `(id)`.
+- A property named by a reference but held by no node yet is still drawn and marked.
+- A schema a reference names that does not exist reads **not found**.
+- The schemas that are in no reference are listed after the drawing.
+- Pressing Ctrl+E again draws the relations again from the files.
 
 ## Writing PHP with Nodes
 

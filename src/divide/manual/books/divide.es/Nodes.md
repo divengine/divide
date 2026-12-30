@@ -34,6 +34,7 @@ Una base de datos de Nodes es una carpeta, la que su programa da como `DIV_NODES
 |---|---|
 | **Intro** / doble clic | en un nodo, lo abre como JSON en una ventana propia, a la derecha del árbol. En uno de los archivos de Nodes, lo abre como JSON, en solo lectura. |
 | **Ctrl+U** | el nodo o el archivo **tal como está guardado**: el texto `serialize()` de su archivo, en solo lectura. Un byte NUL, que PHP escribe en el nombre de una propiedad privada o protegida, se muestra como `\0`. Ctrl+U funciona en el árbol y en la ventana de un nodo. |
+| **Ctrl+E** | las **relaciones** de la base de datos bajo el cursor, dibujadas a partir de sus referencias (ver [Relaciones](#relaciones) más abajo) |
 | **F2** | en la ventana de un nodo, escribe el nodo en su archivo |
 | **Espacio**, **Derecha**, **Izquierda** | despliegan y pliegan un esquema, un grupo o un orden |
 | **Ctrl+R** | vuelve a leer las bases de datos |
@@ -57,6 +58,25 @@ El JSON es una vista del valor guardado:
 - Una edición hecha en divide no ejecuta los triggers ni los indexadores del programa, que solo existen mientras el programa se ejecuta. Así que el índice de texto completo y los órdenes no se actualizan: el programa los actualiza la próxima vez que escribe el nodo, o cuando reconstruye su índice.
 
 **Guardar como** escribe una copia del texto de la ventana en un archivo; el nodo sigue donde estaba.
+
+## Relaciones
+
+**Ctrl+E** dibuja las relaciones de la base de datos bajo el cursor en una ventana de solo lectura junto al árbol. Una relación es una referencia de Nodes: `addReference` dice que una propiedad de los nodos de un esquema guarda los ids de los nodos de otro esquema, y Nodes la escribe en el archivo `.references` de ambos esquemas. divide lee esos archivos, así que el dibujo muestra lo que el propio Nodes hará cumplir.
+
+![Herramientas > Nodes, Ctrl+E: los pedidos de una tienda apuntan a sus clientes y a sus productos; las notas no están en ninguna referencia](images/nodes_relations.png)
+
+Cada referencia se dibuja como dos cajas:
+- A la izquierda, el esquema cuyos nodos apuntan, con sus campos. La propiedad que guarda el id va marcada con `*`.
+- A la derecha, el esquema al que pertenecen los ids, empezando por `(id)`, y una flecha desde la propiedad hasta él.
+- Encima de la flecha, qué hace renombrar el nodo apuntado (`update_cascade`): **sigue** significa que Nodes actualiza la propiedad en los nodos que apuntan a él.
+- Debajo de la flecha, qué hace borrarlo (`delete_cascade`): **cascada** borra los nodos que apuntan a él, **a null** los conserva con la propiedad a null.
+
+Algunos detalles:
+- Los campos son los de los nodos guardados, de una muestra de cada esquema, así que un esquema sin nodos solo muestra `(id)`.
+- Una propiedad que nombra una referencia pero que aún no tiene ningún nodo se dibuja y se marca igualmente.
+- Un esquema que nombra una referencia y que no existe aparece como **no encontrado**.
+- Los esquemas que no están en ninguna referencia se listan después del dibujo.
+- Pulsar Ctrl+E otra vez vuelve a dibujar las relaciones desde los archivos.
 
 ## Escribir PHP con Nodes
 

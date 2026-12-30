@@ -173,7 +173,7 @@ ways, controllers, hooks and rules from its code, and Debug > Divengine
 libraries shows what Ways registered where the program stopped (Ways 2.6).
 For Nodes, Tools > Nodes shows a project's databases from their files
 (schemas, nodes, the full-text index, the orders, each also as it is
-stored) and edits a node under Nodes' own lock, Debug > Divengine libraries
+stored) and their relations, and edits a node under Nodes' own lock, Debug > Divengine libraries
 shows its `nodes` objects where the program stopped, and the PHP editor
 warns about Nodes' own mistakes and completes its schemas, keys and stored
 fields. See the [vision](docs/vision.md).
