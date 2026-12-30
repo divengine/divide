@@ -179,6 +179,11 @@ msgstr "(se guarda bajo el id del Step)"
 msgid "(message left out of the trace: Keep messages to see it)"
 msgstr "(mensaje fuera de la traza: Conservar mensajes para verlo)"
 
+msgid "(no Divengine Nodes database found in the project's folder)"
+msgstr ""
+"(no se encontró ninguna base de datos de Divengine Nodes en la carpeta "
+"del proyecto)"
+
 msgid "(no Divengine library loaded at this point)"
 msgstr "(ninguna biblioteca Divengine cargada en este punto)"
 
@@ -249,6 +254,9 @@ msgstr "(fuera: solo lectura)"
 
 msgid "(read-only)"
 msgstr "(solo lectura)"
+
+msgid "(read-only: a PHP object)"
+msgstr "(solo lectura: un objeto PHP)"
 
 msgid "(root)"
 msgstr "(raíz)"
@@ -556,6 +564,10 @@ msgid ""
 msgstr ""
 "Otro id renombra el Step y los call y jump que llevan a él; el resultado "
 "de su activity se guarda entonces con el id nuevo."
+
+#, python-brace-format
+msgid "Another program changed {node} since it was opened. Overwrite it?"
+msgstr "Otro programa cambió {node} desde que se abrió. ¿Sobrescribirlo?"
 
 msgid "Approved differences"
 msgstr "Diferencias con la aprobada"
@@ -1042,6 +1054,10 @@ msgstr "Archivo de datos"
 msgid "Data for {name}"
 msgstr "Datos de {name}"
 
+#, python-brace-format
+msgid "Database {name}"
+msgstr "Base de datos {name}"
+
 msgid "Date prefix"
 msgstr "Prefijo de fecha"
 
@@ -1424,6 +1440,11 @@ msgid ""
 msgstr ""
 "Enter abrir en el navegador · Ins nueva pull request (en las issues: "
 "nueva issue) · Alt+F10 más"
+
+msgid "Enter open the node · Space fold · Ctrl+R read the databases again"
+msgstr ""
+"Intro abre el nodo · Espacio pliega · Ctrl+R vuelve a leer las bases de "
+"datos"
 
 msgid "Enter open · Del forget a recent one · type to filter"
 msgstr "Enter abrir · Supr olvidar un reciente · escribe para filtrar"
@@ -2308,6 +2329,13 @@ msgstr "Aún no hay {key}: Nueva... crea su Function"
 msgid "No {language} errors"
 msgstr "Sin errores de {language}"
 
+msgid "Nodes"
+msgstr "Nodes"
+
+#, python-brace-format
+msgid "Nodes: {count}"
+msgstr "Nodes: {count}"
+
 #, python-brace-format
 msgid "Not JSON: {error}"
 msgstr "No es JSON: {error}"
@@ -3086,6 +3114,9 @@ msgstr "Misma salida"
 msgid "Sandbox: {what}"
 msgstr "Sandbox: {what}"
 
+msgid "Save"
+msgstr "Guardar"
+
 msgid "Save as scenario"
 msgstr "Guardar como escenario"
 
@@ -3144,6 +3175,10 @@ msgstr "Guardado en {path} ({pinned})"
 
 msgid "Saved to"
 msgstr "Guardado en"
+
+#, python-brace-format
+msgid "Saved {name}"
+msgstr "{name} guardado"
 
 msgid "Say into which branch it goes (main, for example)."
 msgstr "Indica en qué rama entra (main, por ejemplo)."
@@ -3867,6 +3902,14 @@ msgstr "La siguiente petición a {url} se detiene {where}"
 
 msgid "The next request will not stop"
 msgstr "La siguiente petición no se detendrá"
+
+#, python-brace-format
+msgid "The node cannot be read: {error}"
+msgstr "No se puede leer el nodo: {error}"
+
+#, python-brace-format
+msgid "The node is not valid JSON: {error}"
+msgstr "El nodo no es JSON válido: {error}"
 
 #, python-brace-format
 msgid "The open issues of {repo}. Ins writes a new one."
@@ -6976,6 +7019,9 @@ msgstr "Error ~s~iguiente"
 msgid "~N~o"
 msgstr "~N~o"
 
+msgid "~N~odes..."
+msgstr "~N~odes..."
+
 msgid "~N~one"
 msgstr "~N~inguno"
 
@@ -8479,4 +8525,7 @@ msgstr "── {run}: {state} ──"
 
 #~ msgid "The context a run saved"
 #~ msgstr "El contexto que guardó una ejecución"
+
+#~ msgid "{count} nodes"
+#~ msgstr "{count} nodos"
 

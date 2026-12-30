@@ -1478,6 +1478,51 @@ async def ways():
 
 
 @shot
+async def nodes():
+    """Tools > Nodes on a small Divengine Nodes database (its files written for the shot, as Nodes 3
+    writes them): the schemas unfolded, and a contact open as JSON in its own window."""
+    from divide.run import phpser
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "crm"
+        data = root / "data"
+        content = {
+            "contacts": {"peter": {"name": "Peter", "email": "peter@example.com", "age": 25, "company": "acme",
+                                   "tags": ["customer", "newsletter"]},
+                         "ana": {"name": "Ana", "email": "ana@example.com", "age": 31, "company": "globex", "tags": []},
+                         "luis": {"name": "Luis", "email": "luis@example.com", "age": 42, "company": "acme",
+                                  "tags": ["supplier"]}},
+            "contacts/archived": {"old-contact": {"name": "Old contact", "archived": True}},
+            "companies": {"acme": {"name": "Acme", "country": "Suriname"},
+                          "globex": {"name": "Globex", "country": "Spain"}},
+        }
+        for schema, nodes in content.items():
+            folder = data / schema
+            folder.mkdir(parents=True)
+            (folder / ".stats").write_bytes(phpser.dumps({"count": len(nodes)}))
+            for node_id, value in nodes.items():
+                (folder / node_id).write_bytes(phpser.dumps(value))
+        ref = {"schema": "contacts", "foreign_schema": "companies", "update_cascade": True,
+               "delete_cascade": True, "property": "company"}
+        for schema in ("contacts", "companies"):
+            (data / schema / ".references").write_bytes(phpser.dumps([ref]))
+        (root / "index.php").write_text('<?php\ndefine("DIV_NODES_ROOT", __DIR__ . "/data/");\n'
+                                        'require "vendor/autoload.php";\n\n$db = new divengine\\nodes("contacts");\n')
+        app = Divide(root, [])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot)
+            app._remove_window(app.project_window()); await settle(pilot)  # the whole width for Nodes
+            window = await app.open_nodes(); await settle(pilot)
+            tree = window.nodes_tree
+            for database in tree.root.children:
+                for schema in database.children:
+                    schema.expand()
+            await settle(pilot)
+            tree.cursor_line = window.lines.index("    peter"); await settle(pilot)
+            await app.open_node(data, "contacts", "peter"); await settle(pilot)
+            save(app, "nodes")
+
+
+@shot
 async def composer():
     """Tools > Composer packages on a copy of the shop (the real composer: the search asks Packagist),
     the add assistant, composer's words in its window, and the assistant of a new composer.json."""

@@ -105,6 +105,7 @@ from divide.ui.dataprovider import CM_DATA_PROVIDER, CM_DATA_REFRESH, DataProvid
 from divide.ui.flowmodel import FlowModelMixin, FlowView, FlowWindow
 from divide.ui.composer import ComposerLogWindow, ComposerMixin, ComposerWindow
 from divide.ui.ways import WaysMixin, WaysWindow
+from divide.ui.nodes import NodesMixin, NodesWindow, NodeWindow
 from divide.ui.libsview import DivengineMixin, DivengineWindow
 from divide.ui.forge import CM_FORGE, ForgeMixin
 from divide.ui.git import GIT_COMMANDS, BlameWindow, DiffWindow, GitLogWindow, GitMixin, MessageView, _GitWindow
@@ -151,6 +152,7 @@ CM_DS_TRUST = Command.USER + 46
 CM_DS_CHECK = Command.USER + 47
 CM_COMPOSER = Command.USER + 48
 CM_WAYS = Command.USER + 248  # Tools > Ways: the project's ways, read from its code
+CM_NODES = Command.USER + 250  # Tools > Nodes: the project's Nodes databases, viewed and edited
 CM_DATA_TREE = Command.USER + 14
 CM_FLOW_MODEL = Command.USER + 206  # Run > Flow structure: the Flow window (Ctrl+T on a Flow)
 CM_FLOW_DESIGN = Command.USER + 207  # Run > Flow designer: the board (Ctrl+D in a Flow view)
@@ -258,7 +260,7 @@ COMMANDS: dict[str, int] = {
 DEBUG_KEYS = {"TRACE", "STEP", "STEP_OUT", "GOTO_CURSOR"}  # theirs only in PHP (F7 traces a template's render)
 
 
-class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, WaysMixin, DivengineMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
+class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowModelMixin, FlowFunctionsMixin, FunctionTestMixin, SimulationMixin, FunctionSimulationMixin, DataProviderMixin, WebMixin, McpMixin, ComposerMixin, WaysMixin, NodesMixin, DivengineMixin, GitMixin, ForgeMixin, TraceMixin, OutlineMixin, PaletteMixin, FindInFilesMixin, LanguageMixin, SearchMixin, EditorMixin, DesktopApp):
     TITLE = "divide"
     ENABLE_COMMAND_PALETTE = False  # Textual's, on Ctrl+P: divide has its own (divide.ui.palette)
     # DesktopApp (TurboFrame) gives the desktop's CSS, Alt+1..9, the themes' start-up, the bars, busy and
@@ -453,6 +455,7 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                     Separator(),
                     MenuItem(_('~C~omposer packages...'), CM_COMPOSER),
                     MenuItem(_('~W~ays...'), CM_WAYS),
+                    MenuItem(_('~N~odes...'), CM_NODES),
                 ),
                 SubMenu(
                     _('~O~ptions'),
@@ -747,6 +750,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
 
     # ------------------------------------------------------------- files
     async def save(self, window: EditorWindow, path: Path | None = None) -> bool:
+        if isinstance(window, NodeWindow) and path is None:
+            return await self.save_node(window)  # to its Nodes database
         target = path or window.path
         if target is not None and div_setup.is_setup_file(target):
             try:
@@ -772,6 +777,11 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
         self.flow_functions_saved(win.path)
 
     async def save_as(self, window: EditorWindow) -> bool:
+        if isinstance(window, NodeWindow):  # a node stays in its database: Save as copies its JSON to a file
+            copy = self.new_file(window.editor.text, plain=True)
+            copy.editor.lang = "json"
+            copy.editor._set_language()
+            return await self.save_as(copy)
         if not await super().save_as(window):
             return False
         self.refresh_project()
@@ -915,6 +925,8 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
                 await self.open_composer()
             case _ if command == CM_WAYS:
                 await self.open_ways()
+            case _ if command == CM_NODES:
+                await self.open_nodes()
             case _ if command in GIT_COMMANDS:  # (TurboFrame's)
                 await self.git_command(command)
             case _ if command == CM_FORGE:
@@ -2422,6 +2434,9 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         if isinstance(active, WaysWindow):
             status.set_hint(WaysWindow.HINT)
+            return
+        if isinstance(active, NodesWindow):
+            status.set_hint(NodesWindow.HINT)
             return
         if isinstance(active, FunctionsWindow):
             status.set_hint(FunctionsWindow.HINT)

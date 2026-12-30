@@ -171,6 +171,9 @@ msgstr ""
 msgid "(message left out of the trace: Keep messages to see it)"
 msgstr ""
 
+msgid "(no Divengine Nodes database found in the project's folder)"
+msgstr ""
+
 msgid "(no Divengine library loaded at this point)"
 msgstr ""
 
@@ -238,6 +241,9 @@ msgid "(outside: read-only)"
 msgstr ""
 
 msgid "(read-only)"
+msgstr ""
+
+msgid "(read-only: a PHP object)"
 msgstr ""
 
 msgid "(root)"
@@ -505,6 +511,10 @@ msgstr ""
 msgid ""
 "Another id renames the Step and the calls and jumps to it; its activity's"
 " result is then stored under the new id."
+msgstr ""
+
+#, python-brace-format
+msgid "Another program changed {node} since it was opened. Overwrite it?"
 msgstr ""
 
 msgid "Approved differences"
@@ -964,6 +974,10 @@ msgstr ""
 msgid "Data for {name}"
 msgstr ""
 
+#, python-brace-format
+msgid "Database {name}"
+msgstr ""
+
 msgid "Date prefix"
 msgstr ""
 
@@ -1313,6 +1327,9 @@ msgstr ""
 msgid ""
 "Enter open in the browser · Ins new pull request (on the issues: new "
 "issue) · Alt+F10 more"
+msgstr ""
+
+msgid "Enter open the node · Space fold · Ctrl+R read the databases again"
 msgstr ""
 
 msgid "Enter open · Del forget a recent one · type to filter"
@@ -2145,6 +2162,13 @@ msgstr ""
 msgid "No {language} errors"
 msgstr ""
 
+msgid "Nodes"
+msgstr ""
+
+#, python-brace-format
+msgid "Nodes: {count}"
+msgstr ""
+
 #, python-brace-format
 msgid "Not JSON: {error}"
 msgstr ""
@@ -2867,6 +2891,9 @@ msgstr ""
 msgid "Sandbox: {what}"
 msgstr ""
 
+msgid "Save"
+msgstr ""
+
 msgid "Save as scenario"
 msgstr ""
 
@@ -2921,6 +2948,10 @@ msgid "Saved in {path} ({pinned})"
 msgstr ""
 
 msgid "Saved to"
+msgstr ""
+
+#, python-brace-format
+msgid "Saved {name}"
 msgstr ""
 
 msgid "Say into which branch it goes (main, for example)."
@@ -3560,6 +3591,14 @@ msgid "The next request to {url} stops {where}"
 msgstr ""
 
 msgid "The next request will not stop"
+msgstr ""
+
+#, python-brace-format
+msgid "The node cannot be read: {error}"
+msgstr ""
+
+#, python-brace-format
+msgid "The node is not valid JSON: {error}"
 msgstr ""
 
 #, python-brace-format
@@ -6490,6 +6529,9 @@ msgid "~N~ext error"
 msgstr ""
 
 msgid "~N~o"
+msgstr ""
+
+msgid "~N~odes..."
 msgstr ""
 
 msgid "~N~one"
