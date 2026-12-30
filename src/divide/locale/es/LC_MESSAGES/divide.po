@@ -83,6 +83,9 @@ msgstr " · Ctrl+F9, Reanudar lo continúa"
 msgid " · unsaved changes simulated as they are, the file not saved"
 msgstr " · los cambios sin guardar se simulan tal cual, sin guardar el archivo"
 
+msgid "\"*\" (the default)"
+msgstr "\"*\" (por defecto)"
+
 msgid "\"args\" must be a list of texts"
 msgstr "\"args\" debe ser una lista de textos"
 
@@ -4163,6 +4166,12 @@ msgid "This Step has no call, jump, activity or condition to go to"
 msgstr "Este Step no tiene call, jump, actividad ni condición adonde ir"
 
 msgid ""
+"This before-add trigger returns nothing: Nodes takes that as a refusal "
+"and every addNode is cancelled. Return the node (changed or not), or "
+"DIV_NODES_ROLLBACK_TRANSACTION to refuse it."
+msgstr "Este trigger before-add no devuelve nada: Nodes lo toma como un rechazo y cancela todos los addNode. Devuelve el nodo (cambiado o no), o DIV_NODES_ROLLBACK_TRANSACTION para rechazarlo."
+
+msgid ""
 "This change would remove a comment written there: make it in the code "
 "(Ctrl+T)"
 msgstr ""
@@ -4179,6 +4188,15 @@ msgstr "Esta simulación terminó en {state}: no hay nada que reanudar."
 #, python-brace-format
 msgid "This terminal cannot be handed over: {exc}"
 msgstr "No se puede ceder este terminal: {exc}"
+
+msgid "This where is empty: Nodes runs it with eval()."
+msgstr "Este where está vacío: Nodes lo ejecuta con eval()."
+
+#, python-brace-format
+msgid ""
+"This where is not valid PHP: Nodes replaces each {field} with the node's "
+"value and runs it with eval()."
+msgstr "Este where no es PHP válido: Nodes cambia cada {field} por el valor del nodo y lo ejecuta con eval()."
 
 msgid "Time limit"
 msgstr "Límite de tiempo"
@@ -4508,6 +4526,10 @@ msgstr ""
 "un Module: el _modules del contexto, \"modules\" de .div/runner.json, "
 "<raíz>/<module>"
 
+#, python-brace-format
+msgid "a PHP condition; {field} is the node's value, {id} its id"
+msgstr "una condición PHP; {field} es el valor del nodo, {id} su id"
+
 msgid "a call returned here"
 msgstr "aquí volvió un call"
 
@@ -4615,6 +4637,9 @@ msgstr "otro callable (no se lee aquí)"
 #, python-brace-format
 msgid "at line {target} of {name}"
 msgstr "en la línea {target} de {name}"
+
+msgid "at most this many"
+msgstr "como mucho, tantos"
 
 msgid "at the end"
 msgstr "al final"
@@ -4939,6 +4964,13 @@ msgstr "false: se salta el resto del Step"
 msgid "fatal error"
 msgstr "error fatal"
 
+msgid "field"
+msgstr "campo"
+
+#, python-brace-format
+msgid "field of {schema}"
+msgstr "campo de {schema}"
+
 msgid "file"
 msgstr "archivo"
 
@@ -5014,6 +5046,9 @@ msgstr "sigue allí, no vuelve"
 #, python-brace-format
 msgid "hook {moment}: {controller}"
 msgstr "hook {moment}: {controller}"
+
+msgid "how many to skip"
+msgstr "cuántos saltar"
 
 msgid "if var is false"
 msgstr "si la variable es falsa"
@@ -5401,6 +5436,9 @@ msgstr "guardado, {name}"
 msgid "says paused but has no _flow_state to resume from"
 msgstr "dice paused pero no tiene _flow_state desde donde reanudar"
 
+msgid "schema"
+msgstr "esquema"
+
 #, python-brace-format
 msgid "schema {schema}"
 msgstr "esquema {schema}"
@@ -5549,6 +5587,9 @@ msgstr "el archivo de dobles"
 msgid "the engine is a .php file (autoload.php or div.php)"
 msgstr "el motor es un archivo .php (autoload.php o div.php)"
 
+msgid "the field to sort by"
+msgstr "el campo por el que ordenar"
+
 msgid "the file returns nothing: Runner needs it to return a callable"
 msgstr "el archivo no devuelve nada: Runner necesita que devuelva un callable"
 
@@ -5565,6 +5606,9 @@ msgstr "el espacio de nombres es como App\\ o Acme\\Shop\\"
 msgid "the nested Flow ends: {outcome}"
 msgstr "termina el Flow anidado: {outcome}"
 
+msgid "the node's id"
+msgstr "el id del nodo"
+
 msgid "the project"
 msgstr "el proyecto"
 
@@ -5577,6 +5621,9 @@ msgstr ""
 
 msgid "the project: Runner's default"
 msgstr "el proyecto: lo que Runner usa por defecto"
+
+msgid "the property that holds the other node's id"
+msgstr "la propiedad que guarda el id del otro nodo"
 
 #, python-brace-format
 msgid "the provider ended with exit code {code}"
@@ -5623,6 +5670,12 @@ msgstr "la ejecución se pausa tras este Step"
 
 msgid "the same output twice"
 msgstr "la misma salida dos veces"
+
+msgid "the schema pointed to (default: the instance's)"
+msgstr "el esquema al que se apunta (por defecto, el de la instancia)"
+
+msgid "the schema whose nodes point (default: the instance's)"
+msgstr "el esquema cuyos nodos apuntan (por defecto, el de la instancia)"
 
 msgid "the server stopped on its own"
 msgstr "el servidor se detuvo solo"
@@ -5682,6 +5735,17 @@ msgstr "tripwire activo"
 
 msgid "true, the Step would run its activity, call or jump"
 msgstr "true, el Step ejecutaría su activity, call o jump"
+
+msgid "true: a renamed id is followed (the default)"
+msgstr "true: se sigue un id renombrado (por defecto)"
+
+msgid "true: ascending (the default)"
+msgstr "true: ascendente (por defecto)"
+
+msgid ""
+"true: deleting the node deletes those pointing to it (the default); "
+"false: their property becomes null"
+msgstr "true: borrar el nodo borra los que apuntan a él (por defecto); false: su propiedad pasa a null"
 
 msgid "true: the Step goes on"
 msgstr "true: el Step continúa"

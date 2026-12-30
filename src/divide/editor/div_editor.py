@@ -335,7 +335,18 @@ class DivEditor(CodeEditor):
         """Completed by divide itself: a template, or a JSON file (when it has a schema)."""
         return self.div_enabled or (self.lang == "json" and not div_setup.is_setup_file(self.path))
 
+    def _nodes_at_cursor(self) -> CompletionResult | None:
+        """PHP: Divengine Nodes' completion at the cursor (a schema, a query key, a field), else None."""
+        if self.lang != "php" or self.read_only:
+            return None
+        offset = self._caret_index()
+        provider = getattr(self.app, "nodes_completion", None)
+        return provider(self, offset) if provider is not None and offset is not None else None
+
     def action_complete(self) -> None:
+        if (result := self._nodes_at_cursor()) is not None:
+            self.show_completion(result, True)
+            return
         if self.div_enabled:
             self.update_completion(explicit=True)
         elif self.own_completion and (result := self._complete_at_cursor(True)) is not None:
@@ -362,6 +373,9 @@ class DivEditor(CodeEditor):
         )
 
     def update_completion(self, explicit: bool = False) -> None:
+        if (result := self._nodes_at_cursor()) is not None:
+            self.show_completion(result, explicit)  # Nodes first; elsewhere the language server
+            return
         if self.own_completion:
             self.show_completion(self._complete_at_cursor(explicit), explicit)
         else:

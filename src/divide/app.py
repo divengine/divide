@@ -20,6 +20,7 @@ fix_alt_keys()
 
 import argparse
 import asyncio
+import time
 import sys
 import os
 import re
@@ -117,6 +118,7 @@ from divide.run import schemas
 from divide.run import setup as div_setup
 from divide.run import workbench
 from divide.lang import php
+from divide.lang import phpnodes
 from divide.lang.div.diagnostics import Diagnostic, include_at, line_col
 from divide.run.render import RenderMessage
 from divide.ui.windows import EditorWindow, LocationsWindow, MessageItem, MessagesWindow, OutputWindow, ProjectWindow
@@ -1354,9 +1356,33 @@ class Divide(ColorsMixin, ExplorerMixin, LspMixin, RunMixin, FlowMixin, FlowMode
             return
         text = ed.text
         found = await php.lint(text)
-        if found is not None and ed.text == text:
-            ed.set_lint(found)
+        nodes_found = await asyncio.to_thread(phpnodes.check, text)  # Divengine Nodes' own mistakes
+        if (found is not None or nodes_found or ed.lint_diagnostics) and ed.text == text:
+            ed.set_lint((found or []) + nodes_found)
         self.update_status()
+
+    _nodes_cache: dict = {}
+
+    def nodes_completion(self, ed: DivEditor, offset: int) -> object:
+        """Divengine Nodes' completion at ``offset`` of a PHP file (divide.lang.phpnodes); None elsewhere, so
+        that the language server completes."""
+        if ed.lang != "php":
+            return None
+        root = self.folder or self.root
+        now = time.monotonic()
+
+        def cached(key, compute):
+            hit = self._nodes_cache.get(key)
+            if hit is not None and now - hit[0] < 5.0:  # the disk, read again after a few seconds
+                return hit[1]
+            value = compute()
+            self._nodes_cache[key] = (now, value)
+            return value
+
+        return phpnodes.complete(
+            ed.text, offset,
+            cached(("schemas", root), lambda: phpnodes.project_schemas(root)),
+            lambda schema: cached(("fields", root, schema), lambda: phpnodes.project_fields(root, schema)))
 
     @work(group="schema")
     async def check_schema(self, ed: DivEditor) -> None:

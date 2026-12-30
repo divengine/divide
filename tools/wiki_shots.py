@@ -643,6 +643,53 @@ async def debug_nodes():
             await app.debug_reset()
 
 
+NODES_EDITOR = """<?php
+define('DIV_NODES_ROOT', __DIR__ . '/data/');
+require __DIR__ . '/vendor/autoload.php';
+
+use divengine\\nodes;
+
+$db = new nodes('contacts');
+$db->addTrigger(DIV_NODES_TRIGGER_BEFORE_ADD, function ($node, $id) {
+    $node['code'] = strtoupper($id);
+});
+
+$adults = $db->getNodes(['where' => '{age} >= 18 && {', 'order' => 'name']);
+"""
+
+
+@shot
+async def nodes_editor():
+    """Writing PHP with Nodes: the warning on a before-add trigger that returns nothing, and the fields
+    of the stored contacts completed in a where."""
+    import json
+    from divide.run import phpser
+    config_home = Path(os.environ["XDG_CONFIG_HOME"])
+    (config_home / "divide").mkdir(parents=True, exist_ok=True)
+    (config_home / "divide" / "config.json").write_text(json.dumps({"palette": PALETTE, "lsp": {"php": "off"}}), encoding="utf-8")
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "crm"
+        folder = root / "data" / "contacts"
+        folder.mkdir(parents=True)
+        contacts = {"peter": {"name": "Peter", "email": "peter@example.com", "age": 25, "company": "acme"},
+                    "ana": {"name": "Ana", "email": "ana@example.com", "age": 31, "company": "globex"}}
+        (folder / ".stats").write_bytes(phpser.dumps({"count": len(contacts)}))
+        for node_id, value in contacts.items():
+            (folder / node_id).write_bytes(phpser.dumps(value))
+        script = root / "index.php"
+        script.write_text(NODES_EDITOR)
+        app = Divide(root, [script])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot, 10)
+            ed = app.active_editor().editor
+            await until(pilot, lambda: any("DIV_NODES_ROLLBACK_TRANSACTION" in d.message for d in ed.diagnostics), tries=400)
+            row = 11
+            ed.move_cursor((row, ed.document.get_line(row).index("&& {") + 4))
+            await settle(pilot)
+            ed.action_complete(); await settle(pilot, 6)
+            save(app, "nodes-editor")
+
+
 @shot
 async def web():
     """Run > Web server, then a request of php -S paused on a breakpoint

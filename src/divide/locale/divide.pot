@@ -79,6 +79,9 @@ msgstr ""
 msgid " · unsaved changes simulated as they are, the file not saved"
 msgstr ""
 
+msgid "\"*\" (the default)"
+msgstr ""
+
 msgid "\"args\" must be a list of texts"
 msgstr ""
 
@@ -3820,6 +3823,12 @@ msgid "This Step has no call, jump, activity or condition to go to"
 msgstr ""
 
 msgid ""
+"This before-add trigger returns nothing: Nodes takes that as a refusal "
+"and every addNode is cancelled. Return the node (changed or not), or "
+"DIV_NODES_ROLLBACK_TRANSACTION to refuse it."
+msgstr ""
+
+msgid ""
 "This change would remove a comment written there: make it in the code "
 "(Ctrl+T)"
 msgstr ""
@@ -3833,6 +3842,15 @@ msgstr ""
 
 #, python-brace-format
 msgid "This terminal cannot be handed over: {exc}"
+msgstr ""
+
+msgid "This where is empty: Nodes runs it with eval()."
+msgstr ""
+
+#, python-brace-format
+msgid ""
+"This where is not valid PHP: Nodes replaces each {field} with the node's "
+"value and runs it with eval()."
 msgstr ""
 
 msgid "Time limit"
@@ -4137,6 +4155,10 @@ msgid ""
 "<root>/<module>"
 msgstr ""
 
+#, python-brace-format
+msgid "a PHP condition; {field} is the node's value, {id} its id"
+msgstr ""
+
 msgid "a call returned here"
 msgstr ""
 
@@ -4241,6 +4263,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "at line {target} of {name}"
+msgstr ""
+
+msgid "at most this many"
 msgstr ""
 
 msgid "at the end"
@@ -4549,6 +4574,13 @@ msgstr ""
 msgid "fatal error"
 msgstr ""
 
+msgid "field"
+msgstr ""
+
+#, python-brace-format
+msgid "field of {schema}"
+msgstr ""
+
 msgid "file"
 msgstr ""
 
@@ -4623,6 +4655,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "hook {moment}: {controller}"
+msgstr ""
+
+msgid "how many to skip"
 msgstr ""
 
 msgid "if var is false"
@@ -5003,6 +5038,9 @@ msgstr ""
 msgid "says paused but has no _flow_state to resume from"
 msgstr ""
 
+msgid "schema"
+msgstr ""
+
 #, python-brace-format
 msgid "schema {schema}"
 msgstr ""
@@ -5138,6 +5176,9 @@ msgstr ""
 msgid "the engine is a .php file (autoload.php or div.php)"
 msgstr ""
 
+msgid "the field to sort by"
+msgstr ""
+
 msgid "the file returns nothing: Runner needs it to return a callable"
 msgstr ""
 
@@ -5154,6 +5195,9 @@ msgstr ""
 msgid "the nested Flow ends: {outcome}"
 msgstr ""
 
+msgid "the node's id"
+msgstr ""
+
 msgid "the project"
 msgstr ""
 
@@ -5163,6 +5207,9 @@ msgid ""
 msgstr ""
 
 msgid "the project: Runner's default"
+msgstr ""
+
+msgid "the property that holds the other node's id"
 msgstr ""
 
 #, python-brace-format
@@ -5205,6 +5252,12 @@ msgid "the run pauses after this Step"
 msgstr ""
 
 msgid "the same output twice"
+msgstr ""
+
+msgid "the schema pointed to (default: the instance's)"
+msgstr ""
+
+msgid "the schema whose nodes point (default: the instance's)"
 msgstr ""
 
 msgid "the server stopped on its own"
@@ -5262,6 +5315,17 @@ msgid "tripwire on"
 msgstr ""
 
 msgid "true, the Step would run its activity, call or jump"
+msgstr ""
+
+msgid "true: a renamed id is followed (the default)"
+msgstr ""
+
+msgid "true: ascending (the default)"
+msgstr ""
+
+msgid ""
+"true: deleting the node deletes those pointing to it (the default); "
+"false: their property becomes null"
 msgstr ""
 
 msgid "true: the Step goes on"
