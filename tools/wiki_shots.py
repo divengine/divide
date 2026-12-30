@@ -584,6 +584,65 @@ async def debug_divengine():
             await app.debug_reset()
 
 
+NODES_DEBUG = """<?php
+define('DIV_NODES_ROOT', __DIR__ . '/data/');
+require __DIR__ . '/vendor/divengine/nodes/src/nodes.php';
+
+use divengine\\nodes;
+
+$db = new nodes('contacts');
+$db->addTrigger(DIV_NODES_TRIGGER_BEFORE_ADD, function ($node, $id) {
+    $node['code'] = strtoupper($id);
+    return $node;
+});
+$db->addIndexer('names', fn($node) => $node['name']);
+
+$db->addNode(['name' => 'Peter Pan', 'age' => 25], 'peter');
+$contact = $db->getNode('peter');
+echo $contact['code'], "\\n";
+"""
+
+
+@shot
+async def debug_nodes():
+    """Debug > Divengine libraries paused in a program that uses Nodes: DIVIDE_SHOT_NODES names Nodes'
+    src/nodes.php, and Xdebug as for the debug shot (DIVIDE_SHOT_XDEBUG)."""
+    import json
+    nodes_php = os.environ.get("DIVIDE_SHOT_NODES", "")
+    if not Path(nodes_php).is_file():
+        print("skipped debug_nodes: DIVIDE_SHOT_NODES=path/to/nodes/src/nodes.php")
+        return
+    xdebug = os.environ.get("DIVIDE_SHOT_XDEBUG", "")
+    config_home = Path(os.environ["XDG_CONFIG_HOME"])
+    (config_home / "divide").mkdir(parents=True, exist_ok=True)
+    (config_home / "divide" / "config.json").write_text(json.dumps({"palette": PALETTE, "xdebug": xdebug or None, "lsp": {"php": "off"}}), encoding="utf-8")
+    with tempfile.TemporaryDirectory() as work:
+        root = Path(work) / "crm"
+        (root / "data").mkdir(parents=True)
+        script = root / "index.php"
+        vendor = root / "vendor" / "divengine" / "nodes" / "src"
+        vendor.mkdir(parents=True)
+        (vendor / "nodes.php").write_bytes(Path(nodes_php).read_bytes())  # as Composer installs it
+        script.write_text(NODES_DEBUG)
+        app = Divide(root, [script])
+        async with app.run_test(size=SIZE) as pilot:
+            await settle(pilot, 10)
+            ed = app.active_editor().editor
+            ed.move_cursor((15, 0))  # echo $contact['code']
+            await pilot.press("ctrl+f8")
+            await pilot.press("ctrl+f9")
+            await until(pilot, lambda: app.paused and ed.execution_row == 15, tries=400)
+            app.show_divengine()
+            await until(pilot, lambda: app.divengine_window() is not None
+                        and any(line.startswith("── Nodes") for line in app.divengine_window().lines), tries=400)
+            window = app.divengine_window()
+            window.styles.height = 9
+            window.styles.offset = (0, max(0, (app.desktop.size.height or 30) - 9))
+            await settle(pilot, 8)
+            save(app, "debug-nodes")
+            await app.debug_reset()
+
+
 @shot
 async def web():
     """Run > Web server, then a request of php -S paused on a breakpoint

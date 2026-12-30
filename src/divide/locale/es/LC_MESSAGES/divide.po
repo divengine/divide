@@ -207,6 +207,9 @@ msgstr ""
 msgid "(no messages)"
 msgstr "(sin mensajes)"
 
+msgid "(no nodes instance reachable from this frame)"
+msgstr "(ninguna instancia de nodes alcanzable desde este marco)"
+
 msgid "(no outline for this kind of file)"
 msgstr "(no hay esquema para este tipo de archivo)"
 
@@ -221,6 +224,9 @@ msgstr "(ninguna todavía)"
 
 msgid "(none)"
 msgstr "(ninguno)"
+
+msgid "(not a folder)"
+msgstr "(no es una carpeta)"
 
 msgid "(not resolved)"
 msgstr "(sin resolver)"
@@ -1046,6 +1052,10 @@ msgstr "C~r~ear"
 #, python-brace-format
 msgid "DBGp error {code}"
 msgstr "Error DBGp {code}"
+
+#, python-brace-format
+msgid "DIV_NODES_ROOT: {root}"
+msgstr "DIV_NODES_ROOT: {root}"
 
 msgid "Data"
 msgstr "Datos"
@@ -5028,6 +5038,10 @@ msgid "in {count} places"
 msgstr "en {count} lugares"
 
 #, python-brace-format
+msgid "indexer {name} -> {index}"
+msgstr "indexador {name} -> {index}"
+
+#, python-brace-format
 msgid "is not JSON: {error}"
 msgstr "no es JSON: {error}"
 
@@ -5115,6 +5129,9 @@ msgstr "línea {n}/{total}"
 
 msgid "listened at"
 msgstr "escuchado en"
+
+msgid "log: on"
+msgstr "log: activado"
 
 msgid "looked at"
 msgstr "buscada en"
@@ -5384,6 +5401,10 @@ msgstr "guardado, {name}"
 msgid "says paused but has no _flow_state to resume from"
 msgstr "dice paused pero no tiene _flow_state desde donde reanudar"
 
+#, python-brace-format
+msgid "schema {schema}"
+msgstr "esquema {schema}"
+
 msgid "scope"
 msgstr "ámbito"
 
@@ -5651,6 +5672,10 @@ msgstr "tiempo agotado"
 
 msgid "too long: cut"
 msgstr "demasiado largo: recortado"
+
+#, python-brace-format
+msgid "trigger {event}"
+msgstr "trigger {event}"
 
 msgid "tripwire on"
 msgstr "tripwire activo"
@@ -6541,6 +6566,10 @@ msgstr "{root} no es una carpeta"
 #, python-brace-format
 msgid "{router} is not a file"
 msgstr "{router} no es un archivo"
+
+#, python-brace-format
+msgid "{schema} is not among the databases of the project"
+msgstr "{schema} no está entre las bases de datos del proyecto"
 
 #, python-brace-format
 msgid ""

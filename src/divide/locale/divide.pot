@@ -195,6 +195,9 @@ msgstr ""
 msgid "(no messages)"
 msgstr ""
 
+msgid "(no nodes instance reachable from this frame)"
+msgstr ""
+
 msgid "(no outline for this kind of file)"
 msgstr ""
 
@@ -208,6 +211,9 @@ msgid "(none yet)"
 msgstr ""
 
 msgid "(none)"
+msgstr ""
+
+msgid "(not a folder)"
 msgstr ""
 
 msgid "(not resolved)"
@@ -965,6 +971,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "DBGp error {code}"
+msgstr ""
+
+#, python-brace-format
+msgid "DIV_NODES_ROOT: {root}"
 msgstr ""
 
 msgid "Data"
@@ -4638,6 +4648,10 @@ msgid "in {count} places"
 msgstr ""
 
 #, python-brace-format
+msgid "indexer {name} -> {index}"
+msgstr ""
+
+#, python-brace-format
 msgid "is not JSON: {error}"
 msgstr ""
 
@@ -4720,6 +4734,9 @@ msgid "line {n}/{total}"
 msgstr ""
 
 msgid "listened at"
+msgstr ""
+
+msgid "log: on"
 msgstr ""
 
 msgid "looked at"
@@ -4986,6 +5003,10 @@ msgstr ""
 msgid "says paused but has no _flow_state to resume from"
 msgstr ""
 
+#, python-brace-format
+msgid "schema {schema}"
+msgstr ""
+
 msgid "scope"
 msgstr ""
 
@@ -5231,6 +5252,10 @@ msgid "timed out"
 msgstr ""
 
 msgid "too long: cut"
+msgstr ""
+
+#, python-brace-format
+msgid "trigger {event}"
 msgstr ""
 
 msgid "tripwire on"
@@ -6060,6 +6085,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{router} is not a file"
+msgstr ""
+
+#, python-brace-format
+msgid "{schema} is not among the databases of the project"
 msgstr ""
 
 #, python-brace-format

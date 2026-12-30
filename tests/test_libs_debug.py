@@ -183,3 +183,155 @@ async def test_the_divengine_window_while_paused(tmp_path, xdebug_settings):
         await pilot.press("ctrl+f2")
         await until(pilot, lambda: app.session is None, what="the program reset")
         await until(pilot, lambda: window.lines == ["(not running)"], what="the window emptied")
+
+
+NODES_STANDIN = """<?php
+namespace divengine;
+define('DIV_NODES_ROOT', __DIR__ . '/data/');
+class nodes
+{
+    static $__version = '3.0.0';
+    static bool $__log_mode = false;
+    private ?string $__instance_id = null;
+    private array $__triggers = [];
+    private array $__indexers = [];
+    private ?string $schema = null;
+
+    public function __construct(string $schema) { $this->schema = $schema; }
+    public function addTrigger(string $event, \\Closure $f): void { $this->__triggers[$event][] = $f; }
+    public function addIndexer(string $name, \\Closure $f, ?string $schema = null): void
+    {
+        $this->__indexers[$name] = (object) ['contentExtractor' => $f, 'schema' => $schema, 'indexSchema' => null, 'wholeWords' => false];
+    }
+}
+"""
+NODES_MAIN = """<?php
+require __DIR__ . '/nodes.php';
+use divengine\\nodes;
+class Shop { public $db; public function __construct() { $this->db = new nodes('shop/orders'); } }
+$db = new nodes('contacts');
+$db->addTrigger('__trigger_before_add', function ($node) {
+    return $node;
+});
+$db->addIndexer('names', fn($n) => $n['name']);
+$shop = new Shop();
+$same = $db;
+echo 'ok';
+"""
+
+
+async def paused_with_nodes(tmp_path: Path, main: str = NODES_MAIN, line: int = 12):
+    (tmp_path / "data").mkdir()
+    script = tmp_path / "main.php"
+    script.write_text(main)
+    ini = await dbgp.xdebug_ini(extension=XDEBUG)
+    session = dbgp.DebugSession(script, [], ini=ini)
+    await session.start()
+    await session.set_breakpoint(script, line)
+    await session.resume("run")
+    return session, script
+
+
+@needs_xdebug
+async def test_the_nodes_instances_the_frame_reaches(tmp_path):
+    (tmp_path / "nodes.php").write_text(NODES_STANDIN)
+    session, script = await paused_with_nodes(tmp_path)
+    try:
+        found = await libs.nodes_runtime(session, script.parent)
+    finally:
+        await session.stop()
+    assert found is not None and found.version == "3.0.0" and not found.log
+    assert found.root_path == (tmp_path / "data").resolve()
+    contacts, orders = found.instances
+    assert contacts.names == ["$db", "$same"] and contacts.schema == "contacts"  # the globals, named once
+    assert [(t.event, t.code.file.name, t.code.line) for t in contacts.triggers] == [("before add", "main.php", 6)]
+    assert [(i.name, i.schema, i.code.line) for i in contacts.indexers] == [("names", None, 9)]
+    assert orders.names == ["$shop->db"] and orders.schema == "shop/orders"
+
+
+@needs_xdebug
+async def test_no_nodes_loaded(tmp_path):
+    session, script = await paused_at_echo(tmp_path, None)
+    try:
+        assert await libs.nodes_runtime(session, script.parent) is None
+    finally:
+        await session.stop()
+
+
+NODES_PHP = os.environ.get("DIVIDE_NODES_PHP", "")
+
+
+@needs_xdebug
+@pytest.mark.skipif(not Path(NODES_PHP).is_file(), reason="DIVIDE_NODES_PHP (Nodes' src/nodes.php) needed")
+async def test_with_nodes_itself(tmp_path):
+    main = ("<?php\ndefine('DIV_NODES_ROOT', __DIR__ . '/data/');\nrequire " + json.dumps(NODES_PHP) + ";\n"
+            "$db = new divengine\\nodes('contacts');\n"
+            "$db->addTrigger(DIV_NODES_TRIGGER_AFTER_SET, function ($node) { return $node; });\n"
+            "$db->addIndexer('names', fn($n) => $n['name']);\n"
+            "$db->addNode(['name' => 'Ada'], 'ada');\n"
+            "echo 'ok';\n")
+    session, script = await paused_with_nodes(tmp_path, main, 8)
+    try:
+        found = await libs.nodes_runtime(session, script.parent)
+    finally:
+        await session.stop()
+    assert found is not None and found.version == "3.0.0"
+    (db,) = found.instances
+    assert db.schema == "contacts" and db.names[0] == "$db"
+    assert [(t.event, t.code.line) for t in db.triggers] == [("after set", 5)]
+    assert [(i.name, i.code.line) for i in db.indexers] == [("names", 6)]
+
+
+def test_the_rows_of_nodes(tmp_path):
+    from divide.ui.libsview import nodes_rows
+
+    (tmp_path / "data").mkdir()
+    found = libs.parse_nodes({
+        "version": "3.0.0", "root": str(tmp_path / "data") + "/", "root_path": str(tmp_path / "data"), "log": False,
+        "instances": [{"names": ["$db", "$same"], "schema": "contacts",
+                       "triggers": [{"event": "__trigger_before_add", "file": str(tmp_path / "main.php"), "line": 6}],
+                       "indexers": [{"name": "names", "schema": None, "index_schema": None, "whole_words": False,
+                                     "file": str(tmp_path / "main.php"), "line": 9}]}],
+    }, tmp_path)
+    rows = nodes_rows(found, tmp_path)
+    assert [text for text, _place in rows] == [
+        "── Nodes 3.0.0 ──",
+        "DIV_NODES_ROOT: data",
+        "$db, $same  schema contacts",
+        "  trigger before add  main.php:6",
+        "  indexer names -> contacts/.index  main.php:9",
+    ]
+    assert rows[2][1] == ("schema", tmp_path / "data", "contacts")
+
+
+@needs_xdebug
+async def test_the_divengine_window_shows_nodes_and_opens_its_schema(tmp_path, xdebug_settings):
+    from divide.app import Divide
+    from divide.ui.libsview import DivengineWindow
+    from waiting import until
+
+    (tmp_path / "nodes.php").write_text(NODES_STANDIN)
+    (tmp_path / "data" / "contacts").mkdir(parents=True)
+    (tmp_path / "data" / "contacts" / ".stats").write_bytes(b'a:1:{s:5:"count";i:0;}')
+    script = tmp_path / "main.php"
+    script.write_text(NODES_MAIN)
+    app = Divide(tmp_path, [script])
+    async with app.run_test(size=(120, 40)) as pilot:
+        await pilot.pause()
+        app.show_divengine()
+        await until(pilot, lambda: isinstance(app.divengine_window(), DivengineWindow), what="the window")
+        window = app.divengine_window()
+        app.breakpoints = {script.resolve(): {12}}
+        app.raise_window(app.window_for(script.resolve()))
+        await pilot.press("ctrl+f9")
+        await until(pilot, lambda: app.paused, tries=300, what="paused at the breakpoint")
+        await until(pilot, lambda: "── Nodes 3.0.0 ──" in window.lines, what=lambda: f"the Nodes section: {window.lines}")
+        index = next(i for i, line in enumerate(window.lines) if line.startswith("$db, $same"))
+        window.activate(index)
+        await until(pilot, lambda: app.nodes_window() is not None, what="Tools > Nodes")
+        nodes = app.nodes_window()
+        await until(pilot, lambda: nodes.nodes_tree.cursor_node is not None
+                    and str(nodes.nodes_tree.cursor_node.label).startswith("contacts"),
+                    what=lambda: f"the schema under the cursor: {nodes.lines}")
+        await pilot.press("ctrl+f2")
+        await until(pilot, lambda: app.session is None, what="the program reset")

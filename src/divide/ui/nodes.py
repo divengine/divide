@@ -121,7 +121,7 @@ class NodesWindow(TVWindow):
         tree.cursor_line = min(max(keep, 0), max(tree.last_line, 0))
 
     def _add_schema(self, parent, db: Path, schema: nodesdb.Schema) -> None:
-        node = parent.add(schema_label(schema, db), None, expand=False)
+        node = parent.add(schema_label(schema, db), ("schema", db, schema.path), expand=False)
         own = nodesdb.artifacts(db, schema.path)
         if own:
             group = node.add(_("Nodes' files ({count})").format(count=len(own)), None, expand=False)
@@ -142,10 +142,38 @@ class NodesWindow(TVWindow):
         else:
             parent.add_leaf(label, data)
 
+    def reveal_schema(self, database: Path, schema: str) -> bool:
+        """Unfolds the way to ``schema`` of ``database`` and puts the cursor on it; False when not listed."""
+        target = ("schema", Path(database).resolve(), schema)
+
+        def find(node):
+            data = node.data
+            if isinstance(data, tuple) and data[0] == "schema" and (Path(data[1]).resolve(), data[2]) == target[1:]:
+                return node
+            for child in node.children:
+                hit = find(child)
+                if hit is not None:
+                    return hit
+            return None
+
+        hit = find(self.nodes_tree.root)
+        if hit is None:
+            return False
+        parent = hit.parent
+        while parent is not None:
+            parent.expand()
+            parent = parent.parent
+        hit.expand()
+        self.nodes_tree._tree_lines  # noqa: B018 - lays the lines out now
+        self.nodes_tree.move_cursor(hit)
+        return True
+
     def on_tree_node_selected(self, event: Tree.NodeSelected) -> None:
         event.stop()
         data = event.node.data
-        if isinstance(data, tuple) and data[0] == "node":
+        if isinstance(data, tuple) and data[0] == "schema":
+            event.node.toggle()
+        elif isinstance(data, tuple) and data[0] == "node":
             self.app.run_worker(self.app.open_node(*data[1:]))  # type: ignore[attr-defined]
         elif isinstance(data, tuple):
             self.app.run_worker(self.app.open_nodes_file(*data[1:]))  # type: ignore[attr-defined]
@@ -155,7 +183,7 @@ class NodesWindow(TVWindow):
     def action_stored(self) -> None:
         node = self.nodes_tree.cursor_node
         data = node.data if node is not None else None
-        if isinstance(data, tuple):
+        if isinstance(data, tuple) and data[0] != "schema":
             rel = "/".join(p for p in (data[2], data[3]) if p) if data[0] == "node" else data[2]
             self.app.run_worker(self.app.open_stored(data[1], rel))  # type: ignore[attr-defined]
 
@@ -228,6 +256,13 @@ class NodesMixin:
             self.raise_window(window)  # type: ignore[attr-defined]
         await window.reload()
         window.nodes_tree.focus()
+        return window
+
+    async def open_nodes_at(self, database: Path, schema: str) -> NodesWindow:
+        """Tools > Nodes with ``schema`` of ``database`` unfolded and under the cursor (from the debugger)."""
+        window = await self.open_nodes()
+        if not window.reveal_schema(database, schema):
+            self.notify(_('{schema} is not among the databases of the project').format(schema=schema), timeout=4)  # type: ignore[attr-defined]
         return window
 
     async def open_node(self, database: Path, schema: str, node_id: str) -> NodeWindow | None:
