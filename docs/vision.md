@@ -170,8 +170,9 @@ Each library gets two kinds of tool: static analysis, which helps while
 writing code, and a view in the debugger, which detects the library in the
 running program and shows what it holds in its own terms. Ways has both
 since 0.15.0 (Tools > Ways, Debug > Divengine libraries). Nodes has its
-data tool, Tools > Nodes (its databases viewed and edited from their files);
-its view in the debugger comes next. Some libraries will need work of their own first, done in their own
+data tool, Tools > Nodes (its databases viewed and edited from their files),
+its view in the debugger and help in the PHP editor (checks and completion of
+its calls). Some libraries will need work of their own first, done in their own
 projects. A project uses a library for its own needs (Ways to expose HTTP
 operations, Nodes to manage its data), and that use does not make the
 library a subsystem of divide. None of these libraries was made only for

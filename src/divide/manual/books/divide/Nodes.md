@@ -57,3 +57,20 @@ The JSON is a view of the stored value:
 - An edit made in divide does not run the program's triggers or indexers, which only exist while the program runs. So the full-text index and the orders are not updated: the program updates them the next time it writes the node, or when it rebuilds its index.
 
 **Save as** writes a copy of the window's text to a file; the node stays where it was.
+
+## Writing PHP with Nodes
+
+In a PHP file that uses Nodes (it names `divengine\nodes`), the editor knows Nodes' calls. It reads the code and runs nothing.
+
+![Writing PHP with Nodes: the warning on a before-add trigger that returns nothing, and the fields of the stored contacts offered in a where](images/nodes-editor.png)
+
+**Warnings**, next to PHP's own errors (see [[Editing PHP]]):
+
+- **A before-add trigger that returns nothing.** Nodes saves what a `DIV_NODES_TRIGGER_BEFORE_ADD` trigger returns, and takes nothing (null) as a refusal: every `addNode` is cancelled without an error, and returns `DIV_NODES_ROLLBACK_TRANSACTION`. divide marks the `function` of such a trigger. Return the node, changed or not, or `DIV_NODES_ROLLBACK_TRANSACTION` to refuse it.
+- **A `where` that is empty or not PHP.** In `getNodes`, `getCount`, `delNodes` and `getRecursiveNodes`, Nodes replaces each `{field}` of the `where` with the node's value and runs the text with `eval()`, so a mistake there only shows when the program runs. divide checks the text as Nodes will run it. A `where` built with variables (`"{id} == '$x'"`) is not checked.
+
+**Completion** inside a string (Ctrl+Space, or as you type), before the language server's:
+
+- **Schemas**, from the project's databases: in `new nodes('...')`, in the schema argument of `addNode`, `getNode`, `setNode`, `getNodes` and the other calls that take one, and in `schema` and `foreign_schema` of `addReference`.
+- **Keys** of the parameters of `getNodes`, `getCount` and `delNodes` (`where`, `order`, `order_asc`, `offset`, `limit`, `fields`) and of `addReference` (`schema`, `property`, `foreign_schema`, `update_cascade`, `delete_cascade`), with what each one does.
+- **Fields**, after `{` in a `where` and as the `order`: the fields of the nodes stored in that schema, and `{id}`. The schema is the call's own schema argument, or the one its object was made with in the same file (`$db = new nodes('contacts')`). The fields come from the nodes on disk, so a new schema with no nodes offers none.

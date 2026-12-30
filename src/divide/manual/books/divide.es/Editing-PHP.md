@@ -32,6 +32,10 @@ Pon el cursor sobre una cadena que nombra un archivo y pulsa **Ctrl+Enter** (o C
 
 Con [phpactor](https://phpactor.readthedocs.io) o [intelephense](https://intelephense.com) instalado, el editor de PHP completa funciones, clases y métodos con su documentación, muestra la firma de la llamada que estás escribiendo, muestra qué es un símbolo en un recuadro bajo el cursor (**Ctrl+F1**), va a su definición (**Ctrl+Enter**) y añade los avisos del servidor a los errores de PHP. Consulta [[Servidores de lenguaje|Language Servers]].
 
+## Divengine Nodes
+
+En un archivo que usa [Nodes](https://github.com/divengine/nodes), el editor avisa de un trigger before-add que no devuelve nada y de un `where` que no es PHP, y completa esquemas, las claves de consultas y referencias, y los campos guardados en un `where`. Ver [[Escribir PHP con Nodes|Nodes#escribir-php-con-nodes]].
+
 ## Ejecución y depuración
 
 **Ctrl+F9** ejecuta el script y muestra lo que imprimió y los errores de PHP con su lugar (consulta [[Ejecutar PHP|Running PHP]]). **F8**, **F7** y **Ctrl+F8** lo recorren paso a paso con Xdebug, con puntos de ruptura, vigilancias y la pila de llamadas (consulta [[Depurar PHP|Debugging PHP]]).

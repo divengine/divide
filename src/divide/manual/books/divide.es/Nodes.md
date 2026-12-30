@@ -57,3 +57,20 @@ El JSON es una vista del valor guardado:
 - Una edición hecha en divide no ejecuta los triggers ni los indexadores del programa, que solo existen mientras el programa se ejecuta. Así que el índice de texto completo y los órdenes no se actualizan: el programa los actualiza la próxima vez que escribe el nodo, o cuando reconstruye su índice.
 
 **Guardar como** escribe una copia del texto de la ventana en un archivo; el nodo sigue donde estaba.
+
+## Escribir PHP con Nodes
+
+En un archivo PHP que usa Nodes (nombra `divengine\nodes`), el editor conoce las llamadas de Nodes. Lee el código y no ejecuta nada.
+
+![Escribir PHP con Nodes: el aviso en un trigger before-add que no devuelve nada, y los campos de los contactos guardados ofrecidos en un where](images/nodes-editor.png)
+
+**Avisos**, junto a los errores del propio PHP (ver [[Editar PHP|Editing PHP]]):
+
+- **Un trigger before-add que no devuelve nada.** Nodes guarda lo que devuelve un trigger `DIV_NODES_TRIGGER_BEFORE_ADD`, y toma nada (null) como un rechazo: todos los `addNode` se cancelan sin un error, y devuelven `DIV_NODES_ROLLBACK_TRANSACTION`. divide marca la `function` de ese trigger. Devuelve el nodo, cambiado o no, o `DIV_NODES_ROLLBACK_TRANSACTION` para rechazarlo.
+- **Un `where` vacío o que no es PHP.** En `getNodes`, `getCount`, `delNodes` y `getRecursiveNodes`, Nodes cambia cada `{campo}` del `where` por el valor del nodo y ejecuta el texto con `eval()`, así que un error ahí solo se ve cuando el programa se ejecuta. divide comprueba el texto tal como Nodes lo ejecutará. Un `where` construido con variables (`"{id} == '$x'"`) no se comprueba.
+
+**Autocompletado** dentro de una cadena (Ctrl+Espacio, o mientras escribes), antes que el del servidor de lenguaje:
+
+- **Esquemas**, de las bases de datos del proyecto: en `new nodes('...')`, en el argumento de esquema de `addNode`, `getNode`, `setNode`, `getNodes` y las demás llamadas que reciben uno, y en `schema` y `foreign_schema` de `addReference`.
+- **Claves** de los parámetros de `getNodes`, `getCount` y `delNodes` (`where`, `order`, `order_asc`, `offset`, `limit`, `fields`) y de `addReference` (`schema`, `property`, `foreign_schema`, `update_cascade`, `delete_cascade`), con lo que hace cada una.
+- **Campos**, después de `{` en un `where` y como el `order`: los campos de los nodos guardados en ese esquema, y `{id}`. El esquema es el argumento de esquema de la propia llamada, o aquel con el que se creó su objeto en el mismo archivo (`$db = new nodes('contacts')`). Los campos salen de los nodos en disco, así que un esquema nuevo sin nodos no ofrece ninguno.
