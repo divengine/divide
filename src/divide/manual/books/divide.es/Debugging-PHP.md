@@ -57,7 +57,7 @@ Sin puntos de ruptura, Ctrl+F9 ejecuta el script hasta el final; con uno, inicia
 
 ## Bibliotecas Divengine
 
-El depurador de divide también entiende las bibliotecas Divengine. **Depurar > Bibliotecas Divengine** abre una ventana abajo. Cada vez que el programa se detiene, muestra lo que tienen las bibliotecas Divengine cargadas en ese punto, en sus propios términos. Hoy es [Ways](https://github.com/divengine/ways):
+El depurador de divide también entiende las bibliotecas Divengine. **Depurar > Bibliotecas Divengine** abre una ventana abajo. Cada vez que el programa se detiene, muestra lo que tienen las bibliotecas Divengine cargadas en ese punto, en sus propios términos. Para [Ways](https://github.com/divengine/ways):
 
 - la way que se está ejecutando, cuántos controladores se han ejecutado y cuáles;
 - cada way con su método y su controlador, y dónde está su código: el archivo y la línea de una closure, o el método de una clase registrada;
@@ -68,6 +68,18 @@ El depurador de divide también entiende las bibliotecas Divengine. **Depurar > 
 ![Depurar > Bibliotecas Divengine, en pausa en un programa que usa Ways: las ways que registró, su hook y su regla](images/debug-divengine.png)
 
 divide lee todo esto con una sola pregunta a Ways, `ways::getRegistry()`, que solo lee. Ese método es nuevo en Ways 2.6. Un Ways anterior muestra solo sus ways y sus controladores, con una nota. Para ver las ways de un proyecto sin ejecutarlo, usa [[Herramientas > Ways|Ways]].
+
+Para [Nodes](https://github.com/divengine/nodes), que guarda su estado en cada objeto `nodes`, la ventana muestra:
+
+- la versión de Nodes y `DIV_NODES_ROOT`, la carpeta de sus bases de datos;
+- cada objeto `nodes` que alcanza el código en pausa, con los nombres por los que llega (`$db`, `$this->db`, `$shop->db`) y su esquema;
+- sus triggers (*before add*, *after set*...) y sus indexadores (su nombre y el índice donde escriben), cada uno con el archivo y la línea de su función.
+
+**Enter** en un trigger o un indexador abre su función. En un objeto, abre [[Herramientas > Nodes|Nodes]] con su esquema desplegado y bajo el cursor, para ver la base de datos en disco junto al programa que la usa.
+
+![Depurar > Bibliotecas Divengine, en pausa en un programa que usa Nodes: su objeto $db, con su trigger y su indexador](images/debug-nodes.png)
+
+divide encuentra esos objetos entre las variables del marco donde se detuvo el programa, un nivel dentro de sus arrays y objetos, las propiedades de `$this` y las globales. Los lee con la reflexión de PHP y no llama a nada de ellos. Un objeto que solo tiene otra función no se ve desde ese marco: elige esa función en la Pila de llamadas.
 
 ## Páginas web
 

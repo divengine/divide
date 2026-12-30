@@ -57,7 +57,7 @@ Without breakpoints, Ctrl+F9 runs the script to its end; with one, it starts the
 
 ## Divengine libraries
 
-divide's debugger also speaks the Divengine libraries. **Debug > Divengine libraries** opens a window at the bottom. Each time the program pauses, it shows what the Divengine libraries loaded at that point hold, in their own terms. Today that is [Ways](https://github.com/divengine/ways):
+divide's debugger also speaks the Divengine libraries. **Debug > Divengine libraries** opens a window at the bottom. Each time the program pauses, it shows what the Divengine libraries loaded at that point hold, in their own terms. For [Ways](https://github.com/divengine/ways):
 
 - the way being run, how many controllers have run, and which;
 - each way with its method and controller, and where its code is: a closure's file and line, or the method of a registered class;
@@ -68,6 +68,18 @@ divide's debugger also speaks the Divengine libraries. **Debug > Divengine libra
 ![Debug > Divengine libraries, paused in a program that uses Ways: the ways it registered, its hook and its rule](images/debug-divengine.png)
 
 divide reads all this through one question to Ways, `ways::getRegistry()`, which only reads. That method is new in Ways 2.6. An older Ways shows only its ways and controllers, with a note. To see a project's ways without running it, use [[Tools > Ways|Ways]].
+
+For [Nodes](https://github.com/divengine/nodes), which keeps its state in each `nodes` object, the window shows:
+
+- Nodes' version and `DIV_NODES_ROOT`, the folder of its databases;
+- each `nodes` object the paused code can reach, by the names that reach it (`$db`, `$this->db`, `$shop->db`), with its schema;
+- its triggers (*before add*, *after set*...) and its indexers (their name and the index they write), each with the file and line of its function.
+
+**Enter** on a trigger or an indexer opens its function. On an object, it opens [[Tools > Nodes|Nodes]] with its schema unfolded and under the cursor, so that you see the database on disk next to the program that uses it.
+
+![Debug > Divengine libraries, paused in a program that uses Nodes: its object $db, with its trigger and its indexer](images/debug-nodes.png)
+
+divide finds those objects among the variables of the frame where the program stopped, one level into their arrays and objects, the properties of `$this` and the globals. It reads them through PHP's reflection, and calls nothing on them. An object that only another function holds is not seen from that frame: choose that function in the Call stack.
 
 ## Web pages
 
