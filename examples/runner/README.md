@@ -1,6 +1,6 @@
 # Runner Flows
 
-Flows of [Divengine Runner](https://github.com/divengine/runner) to try in divide.
+Flows of [Divengine PHP Runner](https://github.com/divengine/runner) to try in divide.
 
 ```bash
 composer install          # divengine/runner from Packagist, in vendor/
